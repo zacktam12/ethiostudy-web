@@ -2,6 +2,8 @@ import { Star } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from '@/components/ui/button';
+import Link from "next/link";
+import Image from "next/image";
 
 export default function CoursePathways() {
   const categories = ["All Skills", "Technology & IT", "Business & Finance", "Engineering", "Healthcare", "Languages & Communication"];
@@ -14,7 +16,7 @@ export default function CoursePathways() {
       students: 420,
       price: "500 ETB",
       type: "Certified",
-      image: "", // Placeholder or use a colored div
+      image: "/course1.jpg", 
       color: "bg-green-800"
     },
     {
@@ -24,6 +26,7 @@ export default function CoursePathways() {
       students: 1200,
       price: "450 ETB",
       type: "Professional Dev",
+      image: "/course2.jpg",
       color: "bg-teal-800"
     },
     {
@@ -33,6 +36,7 @@ export default function CoursePathways() {
       students: 950,
       price: "Free",
       type: "Skill Building",
+      image: "/course3.jpg",
       color: "bg-gray-800"
     },
     {
@@ -42,7 +46,8 @@ export default function CoursePathways() {
       students: 2100,
       price: "300 ETB",
       type: "Language Mastery",
-      color: "bg-orange-100" // using a different visual style via class if needed
+      image: "/course4.jpg",
+      color: "bg-orange-100" 
     }
   ];
 
@@ -75,8 +80,13 @@ export default function CoursePathways() {
                 {courses.map((course, i) => (
                     <Card key={i} className="overflow-hidden border shadow-sm hover:shadow-md transition-shadow">
                         <div className={`h-40 w-full relative ${course.color || "bg-muted"}`}>
-                            {/* Placeholder for image */}
-                             <div className="absolute top-3 right-3">
+                            <Image 
+                                src={course.image} 
+                                alt={course.title} 
+                                fill 
+                                className="object-cover" 
+                            />
+                             <div className="absolute top-3 right-3 z-10">
                                 <Badge variant="secondary" className="bg-white/90 text-black shadow-sm font-normal text-xs">{course.type}</Badge>
                              </div>
                         </div>

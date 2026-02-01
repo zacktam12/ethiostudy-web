@@ -6,7 +6,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
+        <div className="flex h-18 items-center justify-between gap-4">
           <div className="flex items-center gap-8">
             <Link href="/" className="flex items-center space-x-2">
               <Logo />
@@ -33,14 +33,14 @@ export default function Header() {
             
             <div className="flex items-center gap-4">
               <Link 
-                href="/login" 
+                href="/auth/login" 
                 className="text-sm font-medium hover:text-primary"
               >
                 Sign In
               </Link>
               <Link 
-                href="/join" 
-                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
+                href="/auth/register" 
+                className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background shadow hover:bg-foreground/90"
               >
                 Join Now
               </Link>
