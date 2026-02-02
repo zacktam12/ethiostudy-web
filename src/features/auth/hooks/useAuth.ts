@@ -1,0 +1,23 @@
+"use client";
+
+import { useCurrentUser } from './useCurrentUser';
+import { useLogin } from './useLogin';
+import { useLogout } from './useLogout';
+
+export function useAuth() {
+  const { data: user, isLoading, error } = useCurrentUser();
+  const loginMutation = useLogin();
+  const logoutMutation = useLogout();
+
+  return {
+    user: user ?? null,
+    isLoading,
+    isAuthenticated: !!user,
+    role: user?.role,
+    login: loginMutation.mutate,
+    logout: logoutMutation.mutate,
+    isLoggingIn: loginMutation.isPending,
+    isLoggingOut: logoutMutation.isPending,
+    loginError: loginMutation.error,
+  };
+}

@@ -1,0 +1,72 @@
+
+> ethiostudy-web@0.1.0 build
+> next build
+
+▲ Next.js 16.1.6 (Turbopack)
+
+  Creating an optimized production build ...
+
+> Build error occurred
+Error: Turbopack build failed with 2 errors:
+./src/features/auth/hooks/useLogin.ts:5:10
+Ecmascript file had an error
+[0m [90m 3 |[39m [36mimport[39m { [33mUser[39m[33m,[39m [33mAuthResponse[39m } [36mfrom[39m [32m'../types'[39m[33m;[39m
+ [90m 4 |[39m [36mimport[39m { [33mUSER_QUERY_KEY[39m } [36mfrom[39m [32m'./useCurrentUser'[39m[33m;[39m
+[31m[1m>[22m[39m[90m 5 |[39m [36mimport[39m { useRouter } [36mfrom[39m [32m'next/navigation'[39m[33m;[39m
+ [90m   |[39m          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 6 |[39m
+ [90m 7 |[39m [36minterface[39m [33mLoginCredentials[39m {
+ [90m 8 |[39m   email[33m?[39m[33m:[39m string[33m;[39m[0m
+
+You're importing a component that needs `useRouter`. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the `"use client"` directive.
+
+ Learn more: https://nextjs.org/docs/app/api-reference/directives/use-client
+
+
+
+Import traces:
+  Client Component Browser:
+    ./src/features/auth/hooks/useLogin.ts [Client Component Browser]
+    ./src/app/auth/login/LoginForm.tsx [Client Component Browser]
+    ./src/app/auth/login/LoginForm.tsx [Server Component]
+    ./src/app/auth/login/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/features/auth/hooks/useLogin.ts [Client Component SSR]
+    ./src/app/auth/login/LoginForm.tsx [Client Component SSR]
+    ./src/app/auth/login/LoginForm.tsx [Server Component]
+    ./src/app/auth/login/page.tsx [Server Component]
+
+  Server Component:
+    ./src/features/auth/hooks/useLogin.ts
+    ./src/features/auth/hooks/useAuth.ts
+    ./src/components/common/Header.tsx
+    ./src/app/(main)/layout.tsx
+
+
+./src/features/auth/hooks/useLogout.ts:4:10
+Ecmascript file had an error
+[0m [90m 2 |[39m [36mimport[39m { api } [36mfrom[39m [32m'@/lib/api'[39m[33m;[39m
+ [90m 3 |[39m [36mimport[39m { [33mUSER_QUERY_KEY[39m } [36mfrom[39m [32m'./useCurrentUser'[39m[33m;[39m
+[31m[1m>[22m[39m[90m 4 |[39m [36mimport[39m { useRouter } [36mfrom[39m [32m'next/navigation'[39m[33m;[39m
+ [90m   |[39m          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 5 |[39m
+ [90m 6 |[39m [36masync[39m [36mfunction[39m logoutUser()[33m:[39m [33mPromise[39m[33m<[39m[36mvoid[39m[33m>[39m {
+ [90m 7 |[39m   [36mawait[39m api[33m.[39mpost([32m'/auth/logout'[39m)[33m;[39m[0m
+
+You're importing a component that needs `useRouter`. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the `"use client"` directive.
+
+ Learn more: https://nextjs.org/docs/app/api-reference/directives/use-client
+
+
+
+Import trace:
+  Server Component:
+    ./src/features/auth/hooks/useLogout.ts
+    ./src/features/auth/hooks/useAuth.ts
+    ./src/components/common/Header.tsx
+    ./src/app/(main)/layout.tsx
+
+
+    at <unknown> (./src/features/auth/hooks/useLogin.ts:5:10)
+    at <unknown> (./src/features/auth/hooks/useLogout.ts:4:10)

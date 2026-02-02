@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLogin } from "@/features/auth/hooks/useLogin";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import Logo from "@/components/common/Logo";
 
 const formSchema = z.object({
   emailOrUsername: z.string().min(1, {
@@ -33,7 +35,7 @@ const formSchema = z.object({
 export default function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const { mutate: login, isPending: isLoading } = useLogin();
 
   // 1. Define your form.
   type LoginFormValues = z.infer<typeof formSchema>;
@@ -48,34 +50,24 @@ export default function LoginForm() {
   });
 
   // 2. Define a submit handler.
-  async function onSubmit(values: LoginFormValues) {
-    setIsLoading(true);
-    // Simulate API call
-    console.log(values);
-    
-    setTimeout(() => {
-        // Mock success
-        const mockJwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdYiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ";
-        
-        if (values.rememberMe) {
-            localStorage.setItem("authToken", mockJwt);
-        } else {
-            sessionStorage.setItem("authToken", mockJwt);
+  function onSubmit(values: LoginFormValues) {
+    login(
+      { email: values.emailOrUsername, password: values.password },
+      {
+        onError: (error) => {
+           // You can handle specific errors here or in the hook
+           console.error("Login failed", error);
         }
-
-        setIsLoading(false);
-        // Redirect to dashboard/home
-        router.push("/");
-    }, 1500);
+      }
+    );
   }
 
   return (
     <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 lg:p-24 bg-[#fafafa]">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col space-y-2">
-           <div className="flex items-center gap-2 mb-6">
-                <div className="w-8 h-8 bg-primary rounded-tl-lg rounded-br-lg"></div>
-                <span className="font-bold text-xl text-foreground">EthioStudy</span>
+           <div className=" mb-6">
+                <Logo />
            </div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
             Welcome Back!
