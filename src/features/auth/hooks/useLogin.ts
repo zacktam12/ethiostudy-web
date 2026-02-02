@@ -11,21 +11,25 @@ interface LoginCredentials {
   password?: string;
 }
 
-async function loginUser(credentials: LoginCredentials): Promise<User> {
+async function loginUser(credentials: LoginCredentials & { role?: User['role'] }): Promise<User> {
   // Simulate API delay
   await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  const role = credentials.role || "student";
 
   // Mock successful login
   const mockUser: User = {
     id: "1",
     email: credentials.email || "test@example.com",
     name: "Test User",
-    role: "student",
+    role: role,
     avatar: "https://github.com/shadcn.png"
   };
 
-  // Simulate setting session cookie (using localStorage for mock persistence)
-  localStorage.setItem('mock_session', 'true');
+  // Simulate setting session cookie for middleware access
+  // In a real app, this would be HTTP-only set by the server
+  document.cookie = "session=true; path=/; max-age=86400"; // 1 day
+  document.cookie = `role=${mockUser.role}; path=/; max-age=86400`;
   
   return mockUser;
 }
@@ -39,8 +43,7 @@ export function useLogin() {
     onSuccess: (user) => {
       // Update cache instantly
       queryClient.setQueryData(USER_QUERY_KEY, user);
-      // Redirect to dashboard
-      router.push('/dashboard'); 
+      // Redirect logic moved to component for better control
     },
   });
 }

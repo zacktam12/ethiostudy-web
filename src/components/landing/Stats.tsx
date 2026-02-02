@@ -6,19 +6,25 @@ export default function Stats() {
   ]
 
   return (
-    <div className="bg-white py-12 sm:py-16 border-y">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <dl className="grid grid-cols-1 gap-x-8 gap-y-16 text-center lg:grid-cols-3">
-          {stats.map((stat) => (
-            <div key={stat.label} className="mx-auto flex max-w-xs flex-col gap-y-4">
-              <dt className="text-base leading-7 text-muted-foreground">{stat.label}</dt>
-              <dd className="order-first text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
-                {stat.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+  <div className="bg-white py-4 border-y">
+    <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <dl className="grid grid-cols-1 lg:grid-cols-3 text-center divide-y lg:divide-y-0 lg:divide-x">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="flex flex-col items-center justify-center py-8 gap-y-2"
+          >
+            <dt className="text-base text-muted-foreground">
+              {stat.label}
+            </dt>
+            <dd className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground">
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
-  )
+  </div>
+);
+
 }

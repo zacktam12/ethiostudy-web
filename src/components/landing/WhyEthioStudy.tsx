@@ -23,32 +23,49 @@ export default function WhyEthioStudy() {
       ]
 
   return (
-    <div className="bg-white py-24 sm:py-32">
+  <div className="bg-white py-20 sm:py-28">
     <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      
+      {/* Section header */}
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Why EthioStudy for Your Career Growth?</h2>
+        <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+          Why EthioStudy for Your Career Growth?
+        </h2>
         <p className="mt-6 text-lg leading-8 text-gray-600">
-          We provide a clear pathway for skill acquisition and career advancement, tailored for the Ethiopian professional landscape.
+          We provide a clear pathway for skill acquisition and career advancement,
+          tailored for the Ethiopian professional landscape.
         </p>
       </div>
-      <div className="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-none">
-        <dl className="grid max-w-xl grid-cols-1 gap-x-8 gap-y-16 lg:max-w-none lg:grid-cols-3">
+
+      {/* Features */}
+      <div className="mx-auto mt-16 sm:mt-20 lg:mt-24">
+        <dl className="grid grid-cols-1 gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => (
-            <div key={feature.name} className="flex flex-col items-center text-center">
-              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-lg bg-gray-50 border border-gray-100">
-                <feature.icon className="h-8 w-8 text-gray-900" aria-hidden="true" />
+            <div
+              key={feature.name}
+              className="flex flex-col items-center text-center px-6"
+            >
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl border border-gray-200 bg-gray-50">
+                <feature.icon
+                  className="h-7 w-7 text-gray-900"
+                  aria-hidden="true"
+                />
               </div>
-              <dt className="text-xl font-semibold leading-7 text-gray-900">
+
+              <dt className="text-lg font-semibold text-gray-900">
                 {feature.name}
               </dt>
-              <dd className="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-600">
-                <p className="flex-auto max-w-xs mx-auto text-sm text-balance">{feature.description}</p>
+
+              <dd className="mt-3 text-sm leading-6 text-gray-600 max-w-sm">
+                {feature.description}
               </dd>
             </div>
           ))}
         </dl>
       </div>
+
     </div>
   </div>
-  )
+);
+
 }
