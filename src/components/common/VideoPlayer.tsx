@@ -29,9 +29,13 @@ export function VideoPlayer({
     return <Skeleton className="w-full h-full aspect-video rounded-lg" />;
   }
 
+  // Cast to any to avoid React 19 type conflicts
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const Player = ReactPlayer as any;
+
   return (
     <div className="relative aspect-video rounded-lg overflow-hidden bg-black">
-      <ReactPlayer
+      <Player
         url={url}
         width={width}
         height={height}
