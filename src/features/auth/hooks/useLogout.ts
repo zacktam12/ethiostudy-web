@@ -8,8 +8,9 @@ import { useRouter } from 'next/navigation';
 async function logoutUser(): Promise<void> {
   // Simulate API delay
   await new Promise((resolve) => setTimeout(resolve, 500));
-  // Clear mock session
-  localStorage.removeItem('mock_session');
+  // Clear cookies
+  document.cookie = "session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  document.cookie = "role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
 }
 
 export function useLogout() {

@@ -10,8 +10,16 @@ async function fetchCurrentUser(): Promise<User | null> {
   // Simulate API delay
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  // Check for mock session
-  const hasSession = typeof window !== 'undefined' && localStorage.getItem('mock_session');
+  // Check for session cookie
+  const getCookie = (name: string) => {
+    if (typeof document === 'undefined') return null;
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift();
+    return null;
+  };
+
+  const hasSession = getCookie('session');
 
   if (!hasSession) {
     return null;
