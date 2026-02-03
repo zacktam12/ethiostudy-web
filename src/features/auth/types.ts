@@ -4,6 +4,7 @@ export interface User {
   name: string;
   role: 'student' | 'instructor' | 'admin';
   avatar?: string;
+  phone?: string;
 }
 
 export interface AuthResponse {

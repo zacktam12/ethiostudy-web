@@ -56,7 +56,7 @@
   --popover-foreground: oklch(0.145 0.01 145);
   --primary: oklch(66.138% 0.1133 192.551);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(95.397% 0.02634 179.294);
+  --secondary: oklch(95.453% 0.02567 184.977);
   --secondary-foreground: oklch(0.205 0.05 145);
   --muted: oklch(0.96 0.01 145);
   --muted-foreground: oklch(0.556 0.02 145);
@@ -118,6 +118,9 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  button, a, [role="button"] {
+    cursor: pointer;
   }
   body {
     @apply bg-background text-foreground;
