@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const sidebarItems = [
-  { icon: Home, label: "Dashboard", href: "/dashboard" },
+  { icon: Home, label: "Dashboard", href: "/student" },
   { icon: BookOpen, label: "Courses", href: "/courses" },
   { icon: Users, label: "Students", href: "/students" },
   { icon: Settings, label: "Settings", href: "/settings" },

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import Link from "next/link"
 
 export default function InstructorCTA() {
   return (
@@ -13,10 +14,13 @@ export default function InstructorCTA() {
                     <p className="mt-6 text-lg leading-8 text-gray-300">
                         Share your professional expertise and empower the next generation of Ethiopian talent. Earn by contributing to career advancement.
                     </p>
-                    <div className="mt-10 flex items-center gap-x-6">
-                        <Button className="bg-[#4ADE80] text-slate-900 hover:bg-[#4ADE80]/90 font-semibold h-12 px-8">
+                    <div className="mt-10 flex items-
+                    center gap-x-6">
+                        <Link href="/teach"><Button className="bg-[#4ADE80] text-slate-900 hover:bg-[#4ADE80]/90 font-semibold h-12 px-8">
                             Apply to Teach
                         </Button>
+                        </Link>
+                        
                     </div>
                 </div>
                 

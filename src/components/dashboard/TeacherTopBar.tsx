@@ -12,7 +12,7 @@ export default function TeacherTopBar() {
 
   return (
     <div className="flex items-center justify-end gap-4 px-10 py-4 bg-transparent">
-        <Link href="/dashboard/student" className="text-sm font-medium transition-colors hover:bg-muted rounded-md px-4 py-2">
+        <Link href="/student" className="text-sm font-medium transition-colors hover:bg-muted rounded-md px-4 py-2">
             Student
         </Link>
         

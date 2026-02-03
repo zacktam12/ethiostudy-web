@@ -36,7 +36,7 @@ export default function ProfileMenu({ user, logout }: ProfileMenuProps) {
   //   - Always show Student Menu (UI 1) without "Instructor Dashboard" link
 
   const isInstructor = user.role === 'instructor' || user.role === 'admin'; // Admin might want access too
-  const isInstructorView = isInstructor && pathname?.startsWith('/dashboard/teacher');
+  const isInstructorView = isInstructor && pathname?.startsWith('/teach');
 
   if (isInstructorView) {
     return <InstructorMenu user={user} logout={logout} />;
@@ -90,7 +90,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
             <DropdownMenuSeparator />
             <DropdownMenuGroup className='space-y-2'>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/dashboard/my-learning">
+                    <Link href="/my-learning">
                         <BookOpen className="mr-2 h-4 w-4" />
                         <span>My learning</span>
                     </Link>
@@ -104,7 +104,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
                 </DropdownMenuItem>
                 {isInstructor && (
                     <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                        <Link href="/dashboard/teacher">
+                        <Link href="/teach">
                             <LayoutDashboard className="mr-2 h-4 w-4" />
                             <span>Instructor dashboard</span>
                         </Link>
@@ -135,7 +135,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
             <DropdownMenuSeparator />
              <DropdownMenuGroup className='space-y-2'>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/dashboard/profile">
+                    <Link href="/profile">
                          <Settings className="mr-2 h-4 w-4" />
                         <span>Account settings</span>
                     </Link>
@@ -148,7 +148,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
             
                 
                  <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/dashboard/profile/edit">
+                    <Link href="/profile/edit">
                         <Settings className="mr-2 h-4 w-4" />
                         <span>Edit profile</span>
                     </Link>
@@ -218,7 +218,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/dashboard/student">
+                    <Link href="/student">
                          <span className="flex-1">Student Dashboard</span>
                     </Link>
                 </DropdownMenuItem>
@@ -238,7 +238,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/dashboard/profile">
+                    <Link href="/profile">
                          <Settings className="mr-2 h-4 w-4" />
                         <span>Account settings</span>
                     </Link>
@@ -249,7 +249,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
              <DropdownMenuGroup>
                
                  <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/dashboard/profile/edit">
+                    <Link href="/profile/edit">
                          <Settings className="mr-2 h-4 w-4" />
                         <span>Edit profile</span>
                     </Link>
