@@ -7,7 +7,7 @@ import { LayoutDashboard, BookOpen, Settings } from "lucide-react";
 export default function DashboardSidebar() {
   const pathname = usePathname();
   // Hide sidebar for student dashboard
-  if (pathname?.startsWith("/dashboard/student")) {
+  if (pathname?.startsWith("/student")) {
     return null;
   }
 
@@ -26,7 +26,7 @@ export default function DashboardSidebar() {
           <ul className="space-y-2">
             <li>
               <Link
-                href="/dashboard"
+                href="/student"
                 className="flex items-center p-2 hover:bg-gray-100 rounded text-gray-700 hover:text-indigo-600 transition-colors whitespace-nowrap overflow-hidden"
                 title="Overview"
               >
@@ -40,7 +40,7 @@ export default function DashboardSidebar() {
             </li>
             <li>
               <Link
-                href="/dashboard/courses"
+                href="/courses"
                 className="flex items-center p-2 hover:bg-gray-100 rounded text-gray-700 hover:text-indigo-600 transition-colors whitespace-nowrap overflow-hidden"
                 title="Courses"
               >
@@ -54,7 +54,7 @@ export default function DashboardSidebar() {
             </li>
             <li>
               <Link
-                href="/dashboard/profile"
+                href="/profile"
                 className="flex items-center p-2 hover:bg-gray-100 rounded text-gray-700 hover:text-indigo-600 transition-colors whitespace-nowrap overflow-hidden"
                 title="Profile"
               >

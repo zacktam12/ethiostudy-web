@@ -6,7 +6,7 @@ export function proxy(request: NextRequest) {
 
   // Define paths
   const isAuthPage = pathname.startsWith('/auth');
-  const isDashboardPage = pathname.startsWith('/dashboard');
+  const isDashboardPage = pathname.startsWith('/student') || pathname.startsWith('/teach') || pathname.startsWith('/courses') || pathname.startsWith('/my-learning');
   const isAdminPage = pathname.startsWith('/admin');
   const isProfilePage = pathname.startsWith('/profile');
 
@@ -16,7 +16,7 @@ export function proxy(request: NextRequest) {
 
   // 1. Redirect authenticated users away from auth pages
   if (isAuthPage && hasSession) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return NextResponse.redirect(new URL('/student', request.url));
   }
 
   // 2. Protect private routes
@@ -26,25 +26,25 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(loginUrl);
      }
 
-     // Redirect /dashboard to specific role dashboard
+     // Redirect /dashboard (legacy) to specific role dashboard
      if (pathname === '/dashboard') {
-         if (role === 'admin') return NextResponse.redirect(new URL('/dashboard/admin', request.url));
-         if (role === 'instructor') return NextResponse.redirect(new URL('/dashboard/teacher', request.url));
-         return NextResponse.redirect(new URL('/dashboard/student', request.url));
+         if (role === 'admin') return NextResponse.redirect(new URL('/admin', request.url));
+         if (role === 'instructor') return NextResponse.redirect(new URL('/teach', request.url));
+         return NextResponse.redirect(new URL('/student', request.url));
      }
 
      // Role-based protection for sub-routes
-     if (pathname.startsWith('/dashboard/admin') && role !== 'admin') {
-         return NextResponse.redirect(new URL('/dashboard', request.url));
+     if (pathname.startsWith('/admin') && role !== 'admin') {
+         return NextResponse.redirect(new URL('/student', request.url));
      }
-     if (pathname.startsWith('/dashboard/teacher') && role !== 'instructor') {
-         return NextResponse.redirect(new URL('/dashboard', request.url));
+     if (pathname.startsWith('/teach') && role !== 'instructor') {
+         return NextResponse.redirect(new URL('/student', request.url));
      }
   }
 
   // 3. RBAC for old /admin route (redirect to new one)
   if (isAdminPage) {
-      return NextResponse.redirect(new URL('/dashboard/admin', request.url));
+      return NextResponse.redirect(new URL('/admin', request.url));
   }
 
   return NextResponse.next();

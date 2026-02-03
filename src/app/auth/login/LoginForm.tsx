@@ -73,11 +73,11 @@ export default function LoginForm() {
         },
         onSuccess: (user) => {
             if (user.role === 'admin') {
-                router.push('/dashboard/admin');
+                router.push('/admin');
             } else if (user.role === 'instructor') {
-                router.push('/dashboard/teacher');
+                router.push('/teach');
             } else {
-                router.push('/dashboard/student');
+                router.push('/student');
             }
         }
       }

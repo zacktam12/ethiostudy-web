@@ -1,0 +1,57 @@
+"use client";
+
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Star } from "lucide-react";
+import Image from "next/image";
+
+export interface RecommendedCourse {
+  id: string;
+  title: string;
+  instructor: string;
+  imageUrl: string;
+  rating: number;
+  students: number;
+  price: number;
+}
+
+interface RecommendedCourseCardProps {
+  course: RecommendedCourse;
+}
+
+export function RecommendedCourseCard({ course }: RecommendedCourseCardProps) {
+  return (
+    <Card className="overflow-hidden flex flex-col h-full">
+      <div className="relative h-40 w-full transition-all hover:scale-105">
+        <Image
+          src={course.imageUrl}
+          alt={course.title}
+          fill
+          className="object-cover"
+        />
+      </div>
+      <CardContent className="flex flex-col flex-1 p-3 gap-2">
+         <h3 className="font-semibold text-sm line-clamp-2 leading-tight">{course.title}</h3>
+         <p className="text-xs text-muted-foreground">{course.instructor}</p>
+         
+         <div className="flex items-center gap-1 mt-auto">
+            <span className="font-bold text-sm text-amber-500">{course.rating}</span>
+            <div className="flex">
+                {[1, 2, 3, 4, 5].map((star) => (
+                    <Star 
+                        key={star} 
+                        className={`h-3 w-3 ${star <= Math.round(course.rating) ? "fill-amber-500 text-amber-500" : "text-gray-300"}`} 
+                    />
+                ))}
+            </div>
+            <span className="text-xs text-muted-foreground ml-1">({course.students})</span>
+         </div>
+         <div className="flex items-center justify-between mt-2">
+             <span className="font-bold">{course.price === 0 ? "Free" : `$${course.price}`}</span>
+             {/* Could add a 'View' button or similar here */}
+         </div>
+      </CardContent>
+    </Card>
+  );
+}

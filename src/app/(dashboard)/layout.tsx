@@ -12,7 +12,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isStudent = pathname?.startsWith("/dashboard/student");
+  const isStudent = pathname?.startsWith("/student");
 
   if (isStudent) {
     return (
@@ -36,7 +36,7 @@ export default function DashboardLayout({
         
       </div>
       <div className="flex flex-1 flex-col overflow-hidden">
-        {!pathname?.startsWith("/dashboard/admin") && <TeacherTopBar />}
+        {!pathname?.startsWith("/admin") && <TeacherTopBar />}
         <main className="flex-1 overflow-y-auto p-8">{children}</main>
       </div>
     </div>
