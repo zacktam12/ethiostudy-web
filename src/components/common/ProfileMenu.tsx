@@ -135,7 +135,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
             <DropdownMenuSeparator />
              <DropdownMenuGroup className='space-y-2'>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/profile/settings">
+                    <Link href="/dashboard/profile">
                          <Settings className="mr-2 h-4 w-4" />
                         <span>Account settings</span>
                     </Link>
@@ -148,7 +148,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
             
                 
                  <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/profile/edit">
+                    <Link href="/dashboard/profile/edit">
                         <Settings className="mr-2 h-4 w-4" />
                         <span>Edit profile</span>
                     </Link>
@@ -238,7 +238,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/profile/settings">
+                    <Link href="/dashboard/profile">
                          <Settings className="mr-2 h-4 w-4" />
                         <span>Account settings</span>
                     </Link>
@@ -249,7 +249,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
              <DropdownMenuGroup>
                
                  <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                    <Link href="/profile/edit">
+                    <Link href="/dashboard/profile/edit">
                          <Settings className="mr-2 h-4 w-4" />
                         <span>Edit profile</span>
                     </Link>
