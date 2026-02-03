@@ -23,7 +23,7 @@ export interface CourseCardProps {
 
 export function CourseCard({ course }: { course: CourseCardProps }) {
   return (
-    <Card className="group flex flex-col h-full bg-white rounded-xl border border-border/50 overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
+    <Card className="group flex flex-col h-full bg-card rounded-xl border border-border/50 overflow-hidden transition-all hover:shadow-lg">
       
       {/* Image */}
       <div className="relative aspect-video w-full overflow-hidden">
@@ -37,12 +37,12 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
         {/* Top badges */}
         <div className="absolute top-2 left-2 flex gap-2">
           {course.isPremium && (
-            <Badge className="bg-[#5A32A3] text-white text-[10px] px-2 py-0.5 rounded-md font-semibold">
+            <Badge className="bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-md font-semibold">
               Premium
             </Badge>
           )}
           {course.isBestseller && (
-            <Badge className="bg-[#b4d4cf] text-[#1c4d47] text-[10px] px-2 py-0.5 rounded-md font-semibold">
+            <Badge className="bg-secondary text-secondary-foreground text-[10px] px-2 py-0.5 rounded-md font-semibold">
               Bestseller
             </Badge>
           )}
@@ -51,12 +51,12 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
 
       {/* Content */}
       <CardContent className="flex flex-col gap-2 p-4 flex-1">
-        <h3 className="font-semibold text-sm text-gray-900 leading-snug line-clamp-2 min-h-[2.5rem]">
+        <h3 className="font-semibold text-sm text-card-foreground leading-snug line-clamp-2 min-h-[2.5rem]">
           {course.title}
         </h3>
 
         {course.description && (
-          <p className="text-xs text-gray-600 line-clamp-2">
+          <p className="text-xs text-muted-foreground line-clamp-2">
             {course.description}
           </p>
         )}
@@ -65,9 +65,8 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
           {course.instructor}
         </p>
 
-        {/* Rating */}
         <div className="flex items-center gap-1 text-xs">
-          <span className="font-semibold text-yellow-700">
+          <span className="font-semibold text-primary">
             {course.rating.toFixed(1)}
           </span>
           <div className="flex">
@@ -76,8 +75,8 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
                 key={star}
                 className={`h-3 w-3 ${
                   star <= Math.round(course.rating)
-                    ? "fill-yellow-500 text-yellow-500"
-                    : "text-gray-300"
+                    ? "fill-primary text-primary"
+                    : "text-muted"
                 }`}
               />
             ))}
@@ -87,9 +86,8 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
           </span>
         </div>
 
-        {/* Price */}
         <div className="flex items-center gap-2 mt-auto pt-2">
-          <span className="font-bold text-base text-gray-900">
+          <span className="font-bold text-base text-card-foreground">
             {course.currentPrice === 0 ? "Free" : `$${course.currentPrice}`}
           </span>
 

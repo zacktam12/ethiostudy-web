@@ -6,7 +6,7 @@ export function proxy(request: NextRequest) {
 
   // Define paths
   const isAuthPage = pathname.startsWith('/auth');
-  const isDashboardPage = pathname.startsWith('/student') || pathname.startsWith('/teach') || pathname.startsWith('/courses') || pathname.startsWith('/my-learning');
+  const isDashboardPage = pathname.startsWith('/student') || pathname.startsWith('/teach') || pathname.startsWith('/my-learning');
   const isAdminPage = pathname.startsWith('/admin');
   const isProfilePage = pathname.startsWith('/profile');
 
