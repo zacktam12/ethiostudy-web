@@ -1,0 +1,110 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { getCourseBySlug } from "@/services/courseService";
+import { CourseDetailHero } from "@/components/courses/CourseDetailHero";
+import { CourseSidebar } from "@/components/courses/CourseSidebar";
+import { CourseCurriculum } from "@/components/courses/CourseCurriculum";
+import { InstructorSection } from "@/components/courses/InstructorSection";
+import { StudentFeedback } from "@/components/courses/StudentFeedback";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Check } from "lucide-react";
+import { useParams } from "next/navigation";
+
+export default function CourseDetailPage() {
+  const { slug } = useParams() as { slug: string };
+
+  const { data: course, isLoading, isError } = useQuery({
+    queryKey: ["course", slug],
+    queryFn: () => getCourseBySlug(slug),
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+         <div className="h-[400px] w-full bg-muted animate-pulse" />
+         <div className="container mx-auto px-6 py-8">
+            <div className="max-w-4xl space-y-8">
+                <Skeleton className="h-12 w-3/4" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+         </div>
+      </div>
+    );
+  }
+
+  if (isError || !course) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold">Course not found</h2>
+          <p className="text-muted-foreground">The course you are looking for does not exist.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background pb-20">
+      {/* Hero Section */}
+      <CourseDetailHero course={course} />
+
+      <div className="container mx-auto px-4 md:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-12 relative">
+          
+          {/* Main Content (Left Column) */}
+          <div className="lg:col-span-2 space-y-10">
+            
+            {/* What you'll learn */}
+            <div className="border border-border p-6 rounded-lg bg-card">
+              <h2 className="text-2xl font-bold mb-4">What you'll learn</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
+                {course.learningObjectives.map((objective, index) => (
+                  <div key={index} className="flex items-start gap-2">
+                    <Check className="h-5 w-5 text-gray-500 shrink-0 mt-0.5" />
+                    <span className="text-sm text-foreground/90">{objective}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Course Content */}
+            <CourseCurriculum curriculum={course.curriculum} />
+
+            {/* Requirements - Placeholder for now if not in mock data */}
+            <div className="space-y-4">
+                <h2 className="text-2xl font-bold">Requirements</h2>
+                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                    <li>No prior knowledge required.</li>
+                    <li>A computer with internet access.</li>
+                    <li>Passion to learn!</li>
+                </ul>
+            </div>
+
+             {/* Description */}
+             <div className="space-y-4">
+                <h2 className="text-2xl font-bold">Description</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line mb-4">
+                    {course.description}
+                </p>
+                {/* Collapsible description could go here for very long texts */}
+             </div>
+
+            {/* Instructor */}
+            <InstructorSection instructor={course.instructorDetails} />
+
+            {/* Student Feedback */}
+            <StudentFeedback rating={course.rating} ratingCount={course.ratingCount} />
+
+          </div>
+
+          {/* Sidebar (Right Column) */}
+          <div className="lg:col-span-1">
+             <CourseSidebar course={course} />
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}

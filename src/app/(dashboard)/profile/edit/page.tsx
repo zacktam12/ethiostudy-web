@@ -59,7 +59,7 @@ export default function EditProfilePage() {
       // login({ ...user, ...data } as any); // Optimistic update if login supports it
 
       toast.success("Profile updated successfully!");
-      router.push("/dashboard/profile");
+      router.push("/profile");
       router.refresh(); 
     } catch (error) {
       toast.error("Failed to update profile.");
@@ -72,7 +72,7 @@ export default function EditProfilePage() {
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/dashboard/profile">
+          <Link href="/profile">
             <ChevronLeft className="h-4 w-4" />
           </Link>
         </Button>

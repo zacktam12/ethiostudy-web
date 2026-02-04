@@ -6,7 +6,7 @@ export function proxy(request: NextRequest) {
 
   // Define paths
   const isAuthPage = pathname.startsWith('/auth');
-  const isDashboardPage = pathname.startsWith('/student') || pathname.startsWith('/teach') || pathname.startsWith('/courses') || pathname.startsWith('/my-learning');
+  const isDashboardPage = pathname.startsWith('/student') || pathname.startsWith('/my-learning') || pathname.startsWith('/instructor') || pathname.startsWith('/teacher-apply');
   const isAdminPage = pathname.startsWith('/admin');
   const isProfilePage = pathname.startsWith('/profile');
 
@@ -29,7 +29,7 @@ export function proxy(request: NextRequest) {
      // Redirect /dashboard (legacy) to specific role dashboard
      if (pathname === '/dashboard') {
          if (role === 'admin') return NextResponse.redirect(new URL('/admin', request.url));
-         if (role === 'instructor') return NextResponse.redirect(new URL('/teach', request.url));
+         if (role === 'instructor') return NextResponse.redirect(new URL('/instructor', request.url));
          return NextResponse.redirect(new URL('/student', request.url));
      }
 
@@ -37,7 +37,7 @@ export function proxy(request: NextRequest) {
      if (pathname.startsWith('/admin') && role !== 'admin') {
          return NextResponse.redirect(new URL('/student', request.url));
      }
-     if (pathname.startsWith('/teach') && role !== 'instructor') {
+     if (pathname.startsWith('/instructor') && role !== 'instructor') {
          return NextResponse.redirect(new URL('/student', request.url));
      }
   }

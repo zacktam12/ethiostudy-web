@@ -75,7 +75,7 @@ export default function TeachIntroPage() {
           </div>
         </div>
 
-        <Link href="/dashboard/teach/apply">
+        <Link href="/teacher-apply">
           <Button size="lg" className="px-10 h-12 text-base">
             Start your application
           </Button>
