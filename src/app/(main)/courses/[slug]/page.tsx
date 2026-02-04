@@ -94,7 +94,7 @@ export default function CourseDetailPage() {
             <InstructorSection instructor={course.instructorDetails} />
 
             {/* Student Feedback */}
-            <StudentFeedback rating={course.rating} ratingCount={course.ratingCount} />
+            <StudentFeedback rating={course.rating} ratingCount={course.ratingCount} reviews={course.reviews} />
 
           </div>
 
