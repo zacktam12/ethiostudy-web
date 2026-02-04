@@ -57,7 +57,7 @@ export default function Header() {
                 <>
                   <nav className="hidden md:flex items-center">
                      {isInstructorView ? (
-                        <Link href="/dashboard/student" className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
+                        <Link href="/student" className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
                           Student
                         </Link>
                      ) : (
@@ -66,7 +66,7 @@ export default function Header() {
                         </Link>
                      )}
                      {!isInstructorView && (
-                       <Link href="/dashboard/my-learning" className="transition-colors hover:bg-muted px-3 py-2 rounded-md whitespace-nowrap">
+                       <Link href="/my-learning" className="transition-colors hover:bg-muted px-3 py-2 rounded-md whitespace-nowrap">
                          My learning
                        </Link>
                      )}
@@ -74,16 +74,16 @@ export default function Header() {
 
                   <div className="hidden md:flex items-center gap-1 text-muted-foreground">
                       {!isInstructorView && (
-                          <button className="hover:bg-muted px-3 py-2 rounded-md cursor-pointer">
+                          <Link href="/wishlist" className="hover:bg-muted px-3 py-2 rounded-md cursor-pointer">
                             <Heart className="h-5 w-5" />
                             <span className="sr-only">Wishlist</span>
-                          </button>
+                          </Link>
                       )}
-                      <button className="hover:bg-muted px-3 py-2 rounded-md relative cursor-pointer">
+                      <Link href="/notifications" className="hover:bg-muted px-3 py-2 rounded-md relative cursor-pointer">
                         <Bell className="h-5 w-5" />
                          <span className="absolute top-1.5 right-2.5 h-2.5 w-2.5 rounded-full bg-blue-600" />
                         <span className="sr-only">Notifications</span>
-                      </button>
+                      </Link>
                   </div>
 
 <ProfileMenu user={user} logout={logout} />
