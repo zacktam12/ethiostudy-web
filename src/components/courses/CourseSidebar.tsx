@@ -1,0 +1,100 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { PlayCircle, Download, FileText, Smartphone, Award, Infinity } from "lucide-react";
+import dynamic from 'next/dynamic';
+import { Course } from "@/lib/mock-courses";
+import { useState, useEffect } from "react";
+
+// Dynamically import ReactPlayer to avoid hydration mismatch
+const ReactPlayer = dynamic(() => import("react-player"), { ssr: false }) as any;
+
+export function CourseSidebar({ course }: { course: Course }) {
+  const [mounted, setMounted] = useState(false);
+  const [showPlayer, setShowPlayer] = useState(false);
+
+  useEffect(() => {
+     setMounted(true);
+  }, []);
+
+  console.log("CourseSidebar rendering with:", course);
+
+  return (
+    <Card className="sticky top-24 overflow-hidden border-0 shadow-xl z-20">
+      {/* Video Preview */}
+      <div className="relative aspect-video w-full bg-black">
+  {mounted && showPlayer && (
+    <ReactPlayer
+      url="https://www.youtube.com/watch?v=Ijxq7pxoDcA"
+      width="100%"
+      height="100%"
+      controls
+    />
+  )}
+
+  {!showPlayer && (
+    <div
+      className="absolute inset-0 cursor-pointer"
+      onClick={() => setShowPlayer(true)}
+    >
+      <img
+        src={course.imageUrl}
+        className="w-full h-full object-cover"
+        alt=""
+      />
+      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+        <span className="bg-transparent text-white px-5 py-2 rounded-full font-semibold">
+          ▶ Preview this course
+        </span>
+      </div>
+    </div>
+  )}
+</div>
+
+
+      <CardContent className="p-6 space-y-6">
+        <div className="space-y-1">
+            <h3 className="text-3xl font-bold">ETB {course.currentPrice > 0 ? course.currentPrice : 'Free'}</h3>
+             {course.originalPrice > course.currentPrice && (
+                 <p className="text-muted-foreground line-through text-sm">ETB {course.originalPrice}</p>
+             )}
+        </div>
+
+        <Button className="w-full h-12 text-md font-bold" size="lg">
+          Enroll Now
+        </Button>
+
+        <div className="space-y-4 pt-4">
+           <p className="font-bold text-sm">This course includes:</p>
+           <ul className="space-y-2 text-sm text-muted-foreground">
+              <li className="flex items-center gap-3">
+                  <PlayCircle className="h-4 w-4" />
+                  <span>14.5 hours on-demand video</span>
+              </li>
+              <li className="flex items-center gap-3">
+                  <FileText className="h-4 w-4" />
+                  <span>5 articles</span>
+              </li>
+              <li className="flex items-center gap-3">
+                   <Download className="h-4 w-4" />
+                   <span>15 downloadable resources</span>
+              </li>
+               <li className="flex items-center gap-3">
+                   <Smartphone className="h-4 w-4" />
+                   <span>Access on mobile</span>
+              </li>
+              <li className="flex items-center gap-3">
+                   <Infinity className="h-4 w-4" />
+                   <span>Full lifetime access</span>
+              </li>
+              <li className="flex items-center gap-3">
+                   <Award className="h-4 w-4" />
+                   <span>Certificate of completion</span>
+              </li>
+           </ul>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
