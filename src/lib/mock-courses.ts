@@ -21,6 +21,15 @@ export interface Instructor {
   avatarUrl: string;
 }
 
+export interface Review {
+  id: string;
+  user: string;
+  avatarUrl: string;
+  rating: number;
+  date: string;
+  comment: string;
+}
+
 export interface Course {
   id: string;
   slug: string;
@@ -42,6 +51,7 @@ export interface Course {
   lastUpdated: string;
   language: string;
   curriculum: CurriculumSection[];
+  reviews?: Review[];
 }
 
 export const MOCK_COURSES: Course[] = [
@@ -103,6 +113,48 @@ export const MOCK_COURSES: Course[] = [
           { id: "l6", title: "Introduction to CSS", duration: "12:00", type: "video" },
           { id: "l7", title: "CSS Selectors", duration: "18:45", type: "video" }
         ]
+      }
+    ],
+    reviews: [
+      {
+        id: "r1",
+        user: "James Sullivan",
+        avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026024d",
+        rating: 5,
+        date: "2 weeks ago",
+        comment: "This course was absolutely amazing! I went from knowing nothing about web development to building my own full-stack applications. Angela is a fantastic teacher."
+      },
+      {
+        id: "r2",
+        user: "Sarah Jenkins",
+        avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
+        rating: 4,
+        date: "1 month ago",
+        comment: "Great content, but some of the tools used in the early sections are a bit outdated. However, the core concepts are explained very well."
+      },
+      {
+         id: "r3",
+         user: "Michael Chen",
+         avatarUrl: "https://i.pravatar.cc/150?u=a04258114e29026302d",
+         rating: 5,
+         date: "2 months ago",
+         comment: "The Web3 section alone is worth the price of the course. Highly recommended!"
+      },
+      {
+        id: "r4",
+        user: "Emily Rodriguez",
+        avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026024d",
+        rating: 5,
+        date: "3 weeks ago",
+        comment: "I love how the course is structured. The challenges really help reinforce what you learn."
+      },
+      {
+        id: "r5",
+        user: "David Kim",
+         avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
+        rating: 3,
+        date: "4 months ago",
+        comment: "Good course for beginners, but I felt the pace was a bit too slow for me."
       }
     ]
   },
