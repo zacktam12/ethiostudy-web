@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Eye, EyeOff, Mail } from "lucide-react";
+import { Eye, EyeOff, Mail, Loader2 } from "lucide-react";
+import { useRegister } from "@/features/auth/hooks/useRegister";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,8 +23,11 @@ import Logo from "@/components/common/Logo";
 
 const formSchema = z
   .object({
-    fullName: z.string().min(2, {
-      message: "Full name must be at least 2 characters.",
+    firstName: z.string().min(2, {
+      message: "First name must be at least 2 characters.",
+    }),
+    lastName: z.string().min(2, {
+      message: "Last name must be at least 2 characters.",
     }),
     email: z.string().email({
       message: "Please enter a valid email address.",
@@ -49,7 +53,8 @@ export default function RegisterForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fullName: "",
+      firstName: "",
+      lastName: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -57,12 +62,11 @@ export default function RegisterForm() {
     },
   });
 
+  const { mutate: register, isPending } = useRegister();
+
   // 2. Define a submit handler.
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(values);
-    // Here you would typically make an API call to register the user
+    register(values);
   }
 
   return (
@@ -116,23 +120,44 @@ export default function RegisterForm() {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="e.g. Dawit Tadesse"
-                      {...field}
-                      className="bg-white"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>First Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g. Dawit"
+                        {...field}
+                        className="bg-white"
+                        disabled={isPending}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Last Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g. Tadesse"
+                        {...field}
+                        className="bg-white"
+                        disabled={isPending}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <FormField
               control={form.control}
@@ -146,6 +171,7 @@ export default function RegisterForm() {
                         placeholder="name@example.com"
                         {...field}
                         className="bg-white pr-10"
+                        disabled={isPending}
                       />
                       <Mail className="absolute right-3 top-2.5 h-5 w-5 text-muted-foreground" />
                     </div>
@@ -169,6 +195,7 @@ export default function RegisterForm() {
                           placeholder="Password"
                           {...field}
                           className="bg-white pr-10"
+                          disabled={isPending}
                         />
                         <button
                           type="button"
@@ -201,6 +228,7 @@ export default function RegisterForm() {
                           placeholder="Confirm Password"
                           {...field}
                           className="bg-white pr-10"
+                          disabled={isPending}
                         />
                         <button
                           type="button"
@@ -263,8 +291,16 @@ export default function RegisterForm() {
               type="submit"
               size="lg"
               className="w-full h-12 text-base font-bold"
+              disabled={isPending}
             >
-              Create Account
+              {isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating Account...
+                </>
+              ) : (
+                "Create Account"
+              )}
             </Button>
           </form>
         </Form>

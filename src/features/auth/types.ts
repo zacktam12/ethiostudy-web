@@ -7,7 +7,25 @@ export interface User {
   phone?: string;
 }
 
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+}
+
+export interface Tokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
 export interface AuthResponse {
-  user: User;
-  message?: string;
+  success: boolean;
+  message: string;
+  data: {
+    user: User;
+    tokens: Tokens;
+  };
 }
