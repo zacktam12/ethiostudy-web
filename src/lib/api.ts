@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Defaults to standard Next.js API route path
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
 
 export const api = axios.create({
   baseURL: BASE_URL,
