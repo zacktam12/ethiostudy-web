@@ -3,6 +3,8 @@ export interface CurriculumItem {
   title: string;
   duration: string;
   type: 'video' | 'quiz' | 'assignment';
+  isFreePreview?: boolean;
+  videoUrl?: string;
 }
 
 export interface CurriculumSection {
@@ -38,6 +40,7 @@ export interface Course {
   instructor: string; 
   instructorDetails: Instructor;
   imageUrl: string;
+  promoVideoUrl?: string;
   rating: number;
   ratingCount: number;
   currentPrice: number;
@@ -71,6 +74,7 @@ export const MOCK_COURSES: Course[] = [
       avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop"
     },
     imageUrl: "https://images.unsplash.com/photo-1593720213428-28a5b9e94613?q=80&w=2940&auto=format&fit=crop",
+    promoVideoUrl: "/video1.mp4",
     rating: 4.8,
     ratingCount: 12500,
     currentPrice: 19.99,
@@ -93,8 +97,22 @@ export const MOCK_COURSES: Course[] = [
         id: "s1",
         title: "Introduction",
         lectures: [
-          { id: "l1", title: "Welcome to the Course", duration: "05:20", type: "video" },
-          { id: "l2", title: "How to get the most out of the course", duration: "10:15", type: "video" }
+          { 
+              id: "l1", 
+              title: "Welcome to the Course", 
+              duration: "05:20", 
+              type: "video",
+              isFreePreview: true,
+              videoUrl: "/video1.mp4"
+          },
+          { 
+              id: "l2", 
+              title: "How to get the most out of the course", 
+              duration: "10:15", 
+              type: "video",
+              isFreePreview: true,
+              videoUrl: "/video2.mp4" 
+          }
         ]
       },
       {

@@ -10,9 +10,17 @@ import { StudentFeedback } from "@/components/courses/StudentFeedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useState } from "react";
+import { PreviewModal } from "@/components/courses/PreviewModal";
 
 export default function CourseDetailPage() {
   const { slug } = useParams() as { slug: string };
+  const [previewVideo, setPreviewVideo] = useState<{url: string, title: string} | null>(null);
+
+  const handlePreview = (url: string, title: string) => {
+    setPreviewVideo({ url, title });
+  };
+
 
   const { data: course, isLoading, isError } = useQuery({
     queryKey: ["course", slug],
@@ -69,7 +77,7 @@ export default function CourseDetailPage() {
             </div>
 
             {/* Course Content */}
-            <CourseCurriculum curriculum={course.curriculum} />
+            <CourseCurriculum curriculum={course.curriculum} onPreview={handlePreview} />
 
             {/* Requirements - Placeholder for now if not in mock data */}
             <div className="space-y-4">
@@ -100,11 +108,18 @@ export default function CourseDetailPage() {
 
           {/* Sidebar (Right Column) */}
           <div className="lg:col-span-1">
-             <CourseSidebar course={course} />
+             <CourseSidebar course={course} shouldPause={!!previewVideo} />
           </div>
 
         </div>
       </div>
+
+      <PreviewModal 
+        isOpen={!!previewVideo} 
+        onClose={() => setPreviewVideo(null)} 
+        videoUrl={previewVideo?.url || ""} 
+        title={previewVideo?.title || ""} 
+      />
     </div>
   );
 }

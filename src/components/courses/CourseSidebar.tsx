@@ -3,20 +3,26 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlayCircle, Download, FileText, Smartphone, Award, Infinity } from "lucide-react";
-import dynamic from 'next/dynamic';
 import { Course } from "@/lib/mock-courses";
 import { useState, useEffect } from "react";
 
-// Dynamically import ReactPlayer to avoid hydration mismatch
-const ReactPlayer = dynamic(() => import("react-player"), { ssr: false }) as any;
+import ReactPlayer from 'react-player';
 
-export function CourseSidebar({ course }: { course: Course }) {
+export function CourseSidebar({ course, shouldPause }: { course: Course; shouldPause?: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
+
+  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
      setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (shouldPause) {
+        setIsPlaying(false);
+    }
+  }, [shouldPause]);
 
   console.log("CourseSidebar rendering with:", course);
 
@@ -26,17 +32,32 @@ export function CourseSidebar({ course }: { course: Course }) {
       <div className="relative aspect-video w-full bg-black">
   {mounted && showPlayer && (
     <ReactPlayer
-      url="https://www.youtube.com/watch?v=Ijxq7pxoDcA"
+      src={course.promoVideoUrl || "/video1.mp4"}
       width="100%"
       height="100%"
       controls
+      config={{
+        file: {
+            attributes: {
+                controlsList: 'nodownload',
+                controlslist: 'nodownload',
+                onContextMenu: (e: React.SyntheticEvent) => e.preventDefault()
+            }
+        }
+      } as any}
+      playing={isPlaying}
+      onPlay={() => setIsPlaying(true)}
+      onPause={() => setIsPlaying(false)}
     />
   )}
 
   {!showPlayer && (
     <div
       className="absolute inset-0 cursor-pointer"
-      onClick={() => setShowPlayer(true)}
+      onClick={() => {
+        setShowPlayer(true);
+        setIsPlaying(true);
+      }}
     >
       <img
         src={course.imageUrl}

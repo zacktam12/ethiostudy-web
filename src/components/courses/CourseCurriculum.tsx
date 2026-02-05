@@ -1,10 +1,16 @@
 "use client";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { PlayCircle, FileText, HelpCircle } from "lucide-react";
+import { PlayCircle, FileText, HelpCircle, Lock, MonitorPlay } from "lucide-react";
 import { CurriculumSection } from "@/lib/mock-courses";
+import { Button } from "@/components/ui/button";
 
-export function CourseCurriculum({ curriculum }: { curriculum: CurriculumSection[] }) {
+interface CourseCurriculumProps {
+  curriculum: CurriculumSection[];
+  onPreview: (videoUrl: string, title: string) => void;
+}
+
+export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProps) {
   if (!curriculum || curriculum.length === 0) return null;
 
   return (
@@ -22,14 +28,41 @@ export function CourseCurriculum({ curriculum }: { curriculum: CurriculumSection
             </AccordionTrigger>
             <AccordionContent className="bg-white dark:bg-black p-0">
                {section.lectures.map((lecture) => (
-                 <div key={lecture.id} className="flex items-center justify-between p-4 border-b last:border-0 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
+                 <div key={lecture.id} className="flex items-center justify-between p-4 border-b last:border-0 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors group">
                     <div className="flex items-center gap-3">
                         {lecture.type === 'video' && <PlayCircle className="h-4 w-4 text-muted-foreground" />}
                         {lecture.type === 'assignment' && <FileText className="h-4 w-4 text-muted-foreground" />}
                         {lecture.type === 'quiz' && <HelpCircle className="h-4 w-4 text-muted-foreground" />}
-                        <span className="text-sm">{lecture.title}</span>
+                        
+                        <div className="flex flex-col">
+                            <span className={`text-sm ${lecture.isFreePreview ? 'text-primary font-medium' : 'text-foreground'}`}>
+                                {lecture.title}
+                            </span>
+                            {lecture.isFreePreview && (
+                                <span className="text-[10px] text-primary hidden sm:inline-block">Free Preview</span>
+                            )}
+                        </div>
                     </div>
-                    <span className="text-xs text-muted-foreground">{lecture.duration}</span>
+
+                    <div className="flex items-center gap-4">
+                        {lecture.isFreePreview ? (
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-8 text-primary hover:text-primary hover:bg-primary/10"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if(lecture.videoUrl) onPreview(lecture.videoUrl, lecture.title);
+                                }}
+                            >
+                                <MonitorPlay className="h-4 w-4 mr-2" />
+                                <span className="hidden sm:inline">Preview</span>
+                            </Button>
+                        ) : (
+                            <Lock className="h-4 w-4 text-muted-foreground/50" />
+                        )}
+                        <span className="text-xs text-muted-foreground w-12 text-right">{lecture.duration}</span>
+                    </div>
                  </div>
                ))}
             </AccordionContent>

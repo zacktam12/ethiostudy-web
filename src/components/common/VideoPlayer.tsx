@@ -36,11 +36,20 @@ export function VideoPlayer({
   return (
     <div className="relative aspect-video rounded-lg overflow-hidden bg-black">
       <Player
-        url={url}
+        src={url}
         width={width}
         height={height}
         playing={playing}
         controls={controls}
+        config={{
+            file: {
+                attributes: {
+                    controlsList: 'nodownload',
+                    controlslist: 'nodownload',
+                    onContextMenu: (e: React.SyntheticEvent) => e.preventDefault()
+                }
+            }
+        } as any}
         className="absolute top-0 left-0"
       />
     </div>
