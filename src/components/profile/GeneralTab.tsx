@@ -1,126 +1,215 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, User as UserIcon, Calendar, Shield, Phone, Edit } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Loader2, CircleHelp, Mail, Phone, Pencil } from "lucide-react";
+
 import { User } from "@/features/auth/types";
-import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Card, CardContent } from "@/components/ui/card";
+import { profileSchema, ProfileFormValues } from "@/lib/validators/profile";
 
 interface GeneralTabProps {
   user: User;
 }
 
 export function GeneralTab({ user }: GeneralTabProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+
+  // Initialize form with user data
+  // Note: We are splitting name into first/last if possible, or using provided fields
+  const defaultValues: Partial<ProfileFormValues> = {
+    firstName: user.firstName || user.name?.split(" ")[0] || "",
+    lastName: user.lastName || user.name?.split(" ").slice(1).join(" ") || "",
+    email: user.email || "",
+    phoneNumber: user.phoneNumber || "",
+    bio: user.bio || "",
+    name: user.name, // Keep existing fields to satisfy schema if needed
+  };
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues,
+  });
+
+  async function onSubmit(data: ProfileFormValues) {
+    setIsLoading(true);
+    try {
+      // Simulate API update
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      console.log("Updated profile:", data);
+      toast.success("Profile updated successfully!");
+      setIsEditing(false); // Exit edit mode on success
+    } catch (error) {
+      toast.error("Failed to update profile.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row gap-6 md:items-start justify-between">
-        <div className="flex flex-col md:flex-row gap-6 md:items-start">
-          <div className="flex-shrink-0">
-            <Avatar className="h-32 w-32 border-4 border-white shadow-lg">
-              <AvatarImage src={user.avatarUrl || undefined} alt={user.name || "User"} />
-              <AvatarFallback className="text-4xl bg-primary text-primary-foreground">
-                {(user.name || user.firstName || "U").charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-          </div>
-          <div className="flex-1 space-y-2 pt-2 text-center md:text-left">
-            <h1 className="text-3xl font-bold">{user.name || `${user.firstName} ${user.lastName}`}</h1>
-            <p className="text-muted-foreground">{user.email}</p>
-            <div className="flex flex-wrap gap-2 justify-center md:justify-start pt-2">
-              <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary ring-1 ring-inset ring-primary/20 capitalize">
-                {user.role}
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="pt-2">
-           <Button asChild className="bg-primary text-primary-foreground">
-            <Link href="profile/edit">
-              <Edit className="mr-2 h-4 w-4" />
-              Edit Profile
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        
+        
+        
+         <Card className="border shadow-sm">
+          <CardContent className="space-y-8 p-6">
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="pt-6">
-          <CardHeader>
-            <CardTitle>Personal Information</CardTitle>
-            <CardDescription>Your personal details and contact info.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="rounded-full bg-muted p-2">
-                <UserIcon className="h-5 w-5 text-muted-foreground" />
-              </div>
+            {/* Header */}
+            <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium leading-none">Full Name</p>
-                <p className="text-sm text-muted-foreground">{user.name || `${user.firstName} ${user.lastName}`}</p>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  Profile Information
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Update your personal and contact details
+                </p>
               </div>
+              {!isEditing && (
+                <Button type="button" variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Edit Profile
+                </Button>
+              )}
             </div>
-            <div className="flex items-center gap-4">
-              <div className="rounded-full bg-muted p-2">
-                <Mail className="h-5 w-5 text-muted-foreground" />
+
+            {/* Form Fields Wrapper */}
+            <fieldset disabled={!isEditing} className="group space-y-8">
+                {/* Contact Info */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-gray-700">
+                    Contact Information
+                  </h3>
+
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                            <Input {...field} disabled={true} className="bg-muted" /> 
+                            {/* Email always disabled usually, or only admin can change */}
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone</FormLabel>
+                          <FormControl>
+                            <Input placeholder="+251 91 234 5678" {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                <hr />
+
+                {/* Basic Info */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-gray-700">
+                    Basic Information
+                  </h3>
+
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="firstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>First Name</FormLabel>
+                          <FormControl>
+                            <Input {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Last Name</FormLabel>
+                          <FormControl>
+                            <Input {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="md:col-span-2">
+                      <FormField
+                        control={form.control}
+                        name="bio"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Bio</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                {...field}
+                                placeholder="Short professional bio..."
+                                className="min-h-[120px] group-disabled:bg-muted/50 group-disabled:text-muted-foreground"
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
+            </fieldset>
+
+            {/* Footer */}
+            {isEditing && (
+              <div className="flex justify-end gap-2">
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  disabled={isLoading} 
+                  onClick={() => setIsEditing(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="bg-[#10b981] text-white hover:bg-[#059669]"
+                >
+                  {isLoading && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Save Changes
+                </Button>
               </div>
-              <div>
-                <p className="text-sm font-medium leading-none">Email Address</p>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="rounded-full bg-muted p-2">
-                <Phone className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-medium leading-none">Phone Number</p>
-                <p className="text-sm text-muted-foreground">{user.phoneNumber || "Not provided"}</p>
-              </div>
-            </div>
+            )}
+
           </CardContent>
         </Card>
 
-        <Card className="pt-6">
-          <CardHeader>
-            <CardTitle>Account Details</CardTitle>
-            <CardDescription>Information about your account type and status.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-             <div className="flex items-center gap-4">
-              <div className="rounded-full bg-muted p-2">
-                <Shield className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-medium leading-none">Role</p>
-                <p className="text-sm text-muted-foreground capitalize">{user.role}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="rounded-full bg-muted p-2">
-                <Calendar className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-medium leading-none">Joined</p>
-                <p className="text-sm text-muted-foreground">
-                   {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "Member"}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="rounded-full bg-muted p-2">
-                <UserIcon className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-medium leading-none">Enrollments</p>
-                <p className="text-sm text-muted-foreground">
-                   {user.enrollmentCount || 0} Courses
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+      </form>
+    </Form>
   );
 }

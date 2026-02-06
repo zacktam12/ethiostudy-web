@@ -178,7 +178,7 @@ export default function StudentDashboardPage() {
   const completedCount = 12; // Mock
 
   return (
-    <RoleGuard allowedRoles={['STUDENT', 'TEACHER', 'INSTRUCTOR', 'ADMIN']}>
+    <RoleGuard allowedRoles={['STUDENT', 'TEACHER', 'INSTRUCTOR']}>
     <div className="space-y-10 px-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between">
