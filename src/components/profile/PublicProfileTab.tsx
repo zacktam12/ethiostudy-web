@@ -3,6 +3,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useState } from "react";
+import { CircleHelp, Pencil, Loader2 } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -19,7 +21,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 const publicProfileSchema = z.object({
   headline: z.string().max(100, "Headline must be 100 characters or less").optional(),
-  bio: z.string().max(500, "Bio must be 500 characters or less").optional(),
   website: z.string().url("Invalid URL").optional().or(z.literal("")),
   twitter: z.string().url("Invalid URL").optional().or(z.literal("")),
   linkedin: z.string().url("Invalid URL").optional().or(z.literal("")),
@@ -30,27 +31,38 @@ export function PublicProfileTab() {
     resolver: zodResolver(publicProfileSchema),
     defaultValues: {
       headline: "",
-      bio: "",
       website: "",
       twitter: "",
       linkedin: "",
     },
   });
 
-  function onSubmit(values: z.infer<typeof publicProfileSchema>) {
+  const [isEditing, setIsEditing] = useState(false);
+
+  async function onSubmit(values: z.infer<typeof publicProfileSchema>) {
     console.log(values);
     // TODO: Implement profile update logic
+    setIsEditing(false);
   }
 
   return (
     <Card className="pt-6">
-      <CardHeader>
-        <CardTitle>Public Profile</CardTitle>
-        <CardDescription>Information visible to other users.</CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <div className="space-y-1">
+          <CardTitle>Public Profile</CardTitle>
+          <CardDescription>Information visible to other users.</CardDescription>
+        </div>
+        {!isEditing && (
+           <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+             <Pencil className="mr-2 h-4 w-4" />
+             Edit Public Profile
+           </Button>
+        )}
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+           <fieldset disabled={!isEditing} className="group space-y-4">
             <FormField
               control={form.control}
               name="headline"
@@ -58,32 +70,14 @@ export function PublicProfileTab() {
                 <FormItem>
                   <FormLabel>Headline</FormLabel>
                   <FormControl>
-                    <Input placeholder="Instructor & Software Engineer" {...field} />
+                    <Input placeholder="Instructor & Software Engineer" {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
                   </FormControl>
                   <FormDescription>A short description of what you do.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="bio"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Bio</FormLabel>
-                   <FormControl>
-                    {/* Using a styled textarea since Textarea component is missing */}
-                    <textarea 
-                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      placeholder="Tell us a little bit about yourself" 
-                      {...field} 
-                    />
-                  </FormControl>
-                  <FormDescription>Your professional biography.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
             <div className="grid gap-4 md:grid-cols-2">
                  <FormField
                   control={form.control}
@@ -92,7 +86,7 @@ export function PublicProfileTab() {
                     <FormItem>
                       <FormLabel>Website</FormLabel>
                       <FormControl>
-                        <Input placeholder="https://example.com" {...field} />
+                        <Input placeholder="https://example.com" {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -105,7 +99,7 @@ export function PublicProfileTab() {
                     <FormItem>
                       <FormLabel>Twitter</FormLabel>
                       <FormControl>
-                        <Input placeholder="https://twitter.com/username" {...field} />
+                        <Input placeholder="https://twitter.com/username" {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -119,15 +113,20 @@ export function PublicProfileTab() {
                 <FormItem>
                   <FormLabel>LinkedIn</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://linkedin.com/in/username" {...field} />
+                    <Input placeholder="https://linkedin.com/in/username" {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="flex justify-end">
-              <Button type="submit">Save Changes</Button>
-            </div>
+            </fieldset>
+
+            {isEditing && (
+              <div className="flex justify-end gap-2">
+                 <Button type="button" variant="ghost" onClick={() => setIsEditing(false)}>Cancel</Button>
+                 <Button type="submit">Save Changes</Button>
+              </div>
+            )}
           </form>
         </Form>
       </CardContent>

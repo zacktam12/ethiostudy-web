@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import Header from "@/components/common/Header";
 import TeacherTopBar from "@/components/dashboard/TeacherTopBar";
-import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
+import InstructorSidebar from "@/components/dashboard/InstructorSidebar";
+import AdminSidebar from "@/components/dashboard/AdminSidebar";
 import Footer from "@/components/common/Footer";
 
 export default function DashboardLayout({
@@ -16,19 +17,26 @@ export default function DashboardLayout({
   const { user } = useAuth();
   
   const isStudentPath = pathname?.startsWith("/student");
-  const isProfilePath = pathname?.startsWith("/profile");
+  // const isProfilePath = pathname?.startsWith("/profile"); // Profile is shared
+  const isAdminPath = pathname?.startsWith("/admin");
+  const isInstructorPath = pathname?.startsWith("/instructor");
+
+  // Determine which layout to show
+  // Admin Sidebar for admin routes or admin role
+  const showAdminSidebar = isAdminPath || (user?.role === 'ADMIN' && !isStudentPath);
   
-  // Show student layout if:
-  // 1. We are on a /student path
-  // 2. We are on /profile path AND the user is a STUDENT (or not logged in yet/loading, default to student view)
-  const isStudentLayout = isStudentPath || (isProfilePath && (user?.role === 'STUDENT' || !user));
- 
+  // Instructor Sidebar for instructor routes or instructor/teacher role (if not admin)
+  const showInstructorSidebar = !showAdminSidebar && (isInstructorPath || (user?.role === 'TEACHER' && !isStudentPath) || (user?.role === 'INSTRUCTOR' && !isStudentPath));
+
+  // Student layout serves as default or specific student path
+  const isStudentLayout = isStudentPath || (!showAdminSidebar && !showInstructorSidebar);
+
   if (isStudentLayout) {
     return (
       <div className="flex min-h-screen flex-col">
         <Header />
+        {/* No sidebar for student as requested, just main content area */}
         <div className="flex flex-1 bg-gray-100">
-          <DashboardSidebar />
           <main className="flex-1 overflow-y-auto p-8">{children}</main>
         </div>
         <Footer/>
@@ -37,19 +45,17 @@ export default function DashboardLayout({
   }
 
   return (
-    <div >
-
-    <div className="flex h-screen bg-gray-100 overflow-hidden">
-      <DashboardSidebar />
-      <div>
+    <div>
+      <div className="flex h-screen bg-gray-100 overflow-hidden">
+        {showAdminSidebar && <AdminSidebar />}
+        {showInstructorSidebar && <InstructorSidebar />}
         
+        <div className="flex flex-1 flex-col overflow-hidden">
+          <TeacherTopBar />
+          <main className="flex-1 overflow-y-auto p-8">{children}</main>
+        </div>
       </div>
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {!pathname?.startsWith("/admin") && <TeacherTopBar />}
-        <main className="flex-1 overflow-y-auto p-8">{children}</main>
-      </div>
-    </div>
-    <Footer/>
+      <Footer/>
     </div>
   );
 }

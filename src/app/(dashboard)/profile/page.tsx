@@ -5,6 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GeneralTab } from "@/components/profile/GeneralTab";
 import { SecurityTab } from "@/components/profile/SecurityTab";
 import { PublicProfileTab } from "@/components/profile/PublicProfileTab";
+import { ProfileHero } from "@/components/profile/ProfileHero";
+import { Medal, User as UserIcon, Shield, Globe } from "lucide-react";
 
 export default function ProfilePage() {
   const { data: user, isLoading } = useCurrentUser();
@@ -19,39 +21,50 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-         <h1 className="text-3xl font-bold tracking-tight">Profile & Settings</h1>
-      </div>
+      <ProfileHero user={user} />
       
-      <Tabs defaultValue="general" className="space-y-4 font-semibold">
-        <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0">
+      <Tabs defaultValue="profile" className="space-y-6">
+        <TabsList className="flex w-full items-center justify-start gap-8 rounded-none border-b bg-transparent p-0 overflow-x-auto h-12">
           <TabsTrigger 
-            value="general"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+            value="profile"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-[#20B486] data-[state=active]:text-[#20B486] data-[state=active]:shadow-none"
           >
-            Personal Information
-          </TabsTrigger>
-          <TabsTrigger 
-            value="security"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
-          >
-            Account Security
+            <UserIcon className="h-4 w-4" />
+            Profile
           </TabsTrigger>
           <TabsTrigger 
             value="public-profile"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-[#20B486] data-[state=active]:text-[#20B486] data-[state=active]:shadow-none"
           >
+            <Globe className="h-4 w-4" />
             Public Profile
           </TabsTrigger>
+          <TabsTrigger 
+            value="security"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-[#20B486] data-[state=active]:text-[#20B486] data-[state=active]:shadow-none"
+          >
+            <Shield className="h-4 w-4" />
+            Account Security
+          </TabsTrigger>
+          <TabsTrigger 
+            value="badges"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-[#20B486] data-[state=active]:text-[#20B486] data-[state=active]:shadow-none"
+          >
+            <Medal className="h-4 w-4" />
+            Badges & Certificates
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="general" className="space-y-4">
+        <TabsContent value="profile" className="space-y-4">
            <GeneralTab user={user} />
+        </TabsContent>
+        <TabsContent value="public-profile" className="space-y-4">
+          <PublicProfileTab />
         </TabsContent>
         <TabsContent value="security" className="space-y-4">
           <SecurityTab />
         </TabsContent>
-        <TabsContent value="public-profile" className="space-y-4">
-          <PublicProfileTab />
+        <TabsContent value="badges" className="min-h-[200px] p-4 text-center text-muted-foreground">
+          Badges & Certificates Content
         </TabsContent>
       </Tabs>
     </div>

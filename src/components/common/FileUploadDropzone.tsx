@@ -12,6 +12,7 @@ interface FileUploadDropzoneProps {
   accept?: Record<string, string[]>;
   maxSize?: number;
   disabled?: boolean;
+  variant?: "default" | "avatar";
 }
 
 export function FileUploadDropzone({
@@ -24,6 +25,7 @@ export function FileUploadDropzone({
   },
   maxSize = 5 * 1024 * 1024, // 5MB
   disabled = false,
+  variant = "default",
 }: FileUploadDropzoneProps) {
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -54,59 +56,83 @@ export function FileUploadDropzone({
       <div
         {...getRootProps()}
         className={cn(
-          "border-2 border-dashed rounded-lg p-6 transition-colors cursor-pointer flex flex-col items-center justify-center text-center hover:bg-muted/50",
+          "border-2 border-dashed p-6 transition-colors cursor-pointer flex flex-col items-center justify-center text-center hover:bg-muted/50",
           isDragActive ? "border-primary bg-primary/5" : "border-muted-foreground/25",
           disabled && "opacity-50 cursor-not-allowed hover:bg-background",
-          value && "border-solid border-border"
+          value && "border-solid border-border",
+          variant === "avatar" ? "rounded-full aspect-square w-32 mx-auto p-0" : "rounded-lg"     
         )}
       >
         <input {...getInputProps()} />
 
         {value ? (
-          <div className="relative w-full flex items-center gap-4 p-2">
-             <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex items-center justify-center border shrink-0">
-               {isImage ? (
-                 <div className="relative h-full w-full">
-                    {/* Using a simple img tag for object URL previews to avoid next/image loader issues with blob URLs 
-                        or we can just show a generic icon if we don't want to deal with object URLs cleanup 
-                    */}
-                    <FileIcon className="h-6 w-6 text-muted-foreground" />
-                 </div>
-               ) : (
-                 <FileIcon className="h-6 w-6 text-muted-foreground" />
-               )}
+           variant === "avatar" ? (
+             <div className="relative h-full w-full flex items-center justify-center overflow-hidden rounded-full">
+                {isImage ? (
+                   /* eslint-disable-next-line @next/next/no-img-element */
+                   <img 
+                      src={URL.createObjectURL(value)} 
+                      alt="Preview" 
+                      className="h-full w-full object-cover"
+                      onLoad={(e) => URL.revokeObjectURL(e.currentTarget.src)}
+                   />
+                ) : (
+                   <FileIcon className="h-8 w-8 text-muted-foreground" />
+                )}
+                
+                {/* Overlay remove button for avatar */}
+                <div onClick={removeFile} className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity hover:opacity-100">
+                    <X className="h-6 w-6 text-white" />
+                </div>
              </div>
-             
-             <div className="flex-1 text-left overflow-hidden">
-               <p className="text-sm font-medium truncate">{value.name}</p>
-               <p className="text-xs text-muted-foreground">
-                 {(value.size / 1024 / 1024).toFixed(2)} MB
-               </p>
-             </div>
+           ) : (
+            <div className="relative w-full flex items-center gap-4 p-2">
+              <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex items-center justify-center border shrink-0">
+                {isImage ? (
+                  <div className="relative h-full w-full">
+                      <FileIcon className="h-6 w-6 text-muted-foreground" />
+                  </div>
+                ) : (
+                  <FileIcon className="h-6 w-6 text-muted-foreground" />
+                )}
+              </div>
+              
+              <div className="flex-1 text-left overflow-hidden">
+                <p className="text-sm font-medium truncate">{value.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {(value.size / 1024 / 1024).toFixed(2)} MB
+                </p>
+              </div>
 
-             <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                onClick={removeFile}
-             >
-               <X className="h-4 w-4" />
-             </Button>
-          </div>
+              <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                  onClick={removeFile}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+           )
         ) : (
           <div className="flex flex-col items-center gap-2 py-4">
-            <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center mb-2">
-              <Upload className="h-5 w-5 text-muted-foreground" />
+            <div className={cn("rounded-full bg-muted flex items-center justify-center mb-2", variant === "avatar" ? "h-12 w-12" : "h-10 w-10")}>
+              <Upload className={cn("text-muted-foreground", variant === "avatar" ? "h-6 w-6" : "h-5 w-5")} />
             </div>
-            <div className="space-y-1">
-              <p className="text-sm font-medium">
-                {isDragActive ? "Drop the file here" : "Click or drag to upload"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                PDF, JPG, or PNG (max 5MB)
-              </p>
-            </div>
+            {variant !== "avatar" && (
+              <div className="space-y-1">
+                <p className="text-sm font-medium">
+                  {isDragActive ? "Drop the file here" : "Click or drag to upload"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  PDF, JPG, or PNG (max 5MB)
+                </p>
+              </div>
+            )}
+             {variant === "avatar" && (
+               <p className="text-xs text-muted-foreground px-2">Upload Photo</p>
+            )}
           </div>
         )}
       </div>
