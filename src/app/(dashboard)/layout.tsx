@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import Header from "@/components/common/Header";
 import TeacherTopBar from "@/components/dashboard/TeacherTopBar";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
@@ -12,9 +13,17 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isStudent = pathname?.startsWith("/student");
-
-  if (isStudent) {
+  const { user } = useAuth();
+  
+  const isStudentPath = pathname?.startsWith("/student");
+  const isProfilePath = pathname?.startsWith("/profile");
+  
+  // Show student layout if:
+  // 1. We are on a /student path
+  // 2. We are on /profile path AND the user is a STUDENT (or not logged in yet/loading, default to student view)
+  const isStudentLayout = isStudentPath || (isProfilePath && (user?.role === 'STUDENT' || !user));
+ 
+  if (isStudentLayout) {
     return (
       <div className="flex min-h-screen flex-col">
         <Header />

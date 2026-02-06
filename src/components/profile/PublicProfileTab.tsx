@@ -43,7 +43,7 @@ export function PublicProfileTab() {
   }
 
   return (
-    <Card>
+    <Card className="pt-6">
       <CardHeader>
         <CardTitle>Public Profile</CardTitle>
         <CardDescription>Information visible to other users.</CardDescription>

@@ -4,13 +4,19 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { USER_QUERY_KEY } from './useCurrentUser';
 import { useRouter } from 'next/navigation';
+import { AuthService } from '@/services/auth.services';
 
 async function logoutUser(): Promise<void> {
-  // Simulate API delay
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  // Clear cookies
-  document.cookie = "session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-  document.cookie = "role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  // Call backend to invalidate token
+  await AuthService.logout();
+  
+  // Clear storage
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  localStorage.removeItem("user");
+  sessionStorage.removeItem("accessToken");
+  sessionStorage.removeItem("refreshToken");
+  sessionStorage.removeItem("user");
 }
 
 export function useLogout() {

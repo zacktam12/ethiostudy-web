@@ -49,7 +49,7 @@ export function SecurityTab() {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="pt-6">
         <CardHeader>
           <CardTitle>Password</CardTitle>
           <CardDescription>Update your password to keep your account secure.</CardDescription>
@@ -115,7 +115,7 @@ export function SecurityTab() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="pt-6">
         <CardHeader>
           <CardTitle>Multi-Factor Authentication</CardTitle>
           <CardDescription>Add an extra layer of security to your account.</CardDescription>

@@ -1,10 +1,18 @@
+export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'INSTRUCTOR';
+
 export interface User {
   id: string;
   email: string;
-  name: string;
-  role: 'student' | 'instructor' | 'admin';
-  avatar?: string;
-  phone?: string;
+  firstName: string;
+  lastName: string;
+  name?: string; // Kept for compatibility, can be derived
+  role: UserRole;
+  phoneNumber?: string;
+  avatarUrl?: string | null;
+  bio?: string | null;
+  enrollmentCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface RegisterRequest {
@@ -13,6 +21,11 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   phoneNumber?: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
 }
 
 export interface Tokens {
