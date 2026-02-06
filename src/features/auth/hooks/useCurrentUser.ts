@@ -2,37 +2,34 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { AuthService } from '@/services/auth.services';
 import { User } from '../types';
 
 export const USER_QUERY_KEY = ['currentUser'];
 
 async function fetchCurrentUser(): Promise<User | null> {
-  // Simulate API delay
-  await new Promise((resolve) => setTimeout(resolve, 500));
-
-  // Check for session cookie
-  const getCookie = (name: string) => {
-    if (typeof document === 'undefined') return null;
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(';').shift();
-    return null;
+  const getAccessToken = () => {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
   };
 
-  const hasSession = getCookie('session');
+  const token = getAccessToken();
 
-  if (!hasSession) {
+  if (!token) {
     return null;
   }
 
-  // Return mock user
-  return {
-    id: "1",
-    email: "test@example.com",
-    name: "Test User",
-    role: "student",
-    avatar: "https://github.com/shadcn.png"
-  };
+  try {
+    const user = await AuthService.getCurrentUser();
+    // Helper to ensure 'name' exists for UI compatibility
+    if (!user.name) {
+      user.name = `${user.firstName} ${user.lastName}`;
+    }
+    return user;
+  } catch (error) {
+    // If 401, return null so the app knows we are not logged in
+    return null;
+  }
 }
 
 export function useCurrentUser() {

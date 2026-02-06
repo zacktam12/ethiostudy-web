@@ -13,8 +13,9 @@ import ProfileMenu from './ProfileMenu';
 export default function Header() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const pathname = usePathname();
-  const isInstructor = user?.role === 'instructor' || user?.role === 'admin';
-  const isInstructorView = isInstructor && pathname?.startsWith('/dashboard/teacher');
+  const userRole = (user?.role || '').toString().toUpperCase();
+  const isInstructor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || userRole === 'ADMIN';
+  const isInstructorView = isInstructor && (pathname?.startsWith('/teacher') || pathname?.startsWith('/instructor'));
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 text-secondary-foreground/80 text-md font-medium">
@@ -61,8 +62,8 @@ export default function Header() {
                           Student
                         </Link>
                      ) : (
-                        <Link href="/teach" className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
-                          Instructor
+                        <Link href={isInstructor ? "/instructor" : "/teach"} className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
+                          {isInstructor ? "Instructor" : "Become an Expert"}
                         </Link>
                      )}
                      {!isInstructorView && (

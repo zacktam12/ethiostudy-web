@@ -20,13 +20,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import Logo from "@/components/common/Logo";
 
 const formSchema = z.object({
@@ -37,7 +30,6 @@ const formSchema = z.object({
     message: "Password is required.",
   }),
   rememberMe: z.boolean(),
-  role: z.enum(["student", "instructor", "admin"]),
 });
 
 export default function LoginForm() {
@@ -54,34 +46,19 @@ export default function LoginForm() {
       emailOrUsername: "",
       password: "",
       rememberMe: false,
-      role: "student",
     },
   });
 
   // 2. Define a submit handler.
+  // 2. Define a submit handler.
   function onSubmit(values: LoginFormValues) {
-    login(
-      { 
-        email: values.emailOrUsername, 
+    login({
+      data: {
+        email: values.emailOrUsername,
         password: values.password,
-        role: values.role 
       },
-      {
-        onError: (error) => {
-           // You can handle specific errors here or in the hook
-           console.error("Login failed", error);
-        },
-        onSuccess: (user) => {
-            if (user.role === 'admin') {
-                router.push('/admin');
-            } else if (user.role === 'instructor') {
-                router.push('/instructor');
-            } else {
-                router.push('/student');
-            }
-        }
-      }
-    );
+      rememberMe: values.rememberMe,
+    });
   }
 
   return (
@@ -173,28 +150,7 @@ export default function LoginForm() {
                 </Link>
             </div>
 
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Dev Role (For Testing)</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="student">Student</SelectItem>
-                      <SelectItem value="instructor">Instructor</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
 
             <Button type="submit" size="lg" className="w-full h-12 text-base font-bold" disabled={isLoading}>
               {isLoading ? "Logging in..." : "Log In"}

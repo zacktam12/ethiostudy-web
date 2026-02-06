@@ -7,6 +7,7 @@ import { CourseCard, CourseCardProps } from "@/components/dashboard/CourseCard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ChevronRight } from "lucide-react";
+import RoleGuard from "@/features/auth/components/RoleGuard";
 
 // Mock Data
 const resumeCourse: ResumeCourse = {
@@ -68,13 +69,14 @@ const trendingCourses: CourseCardProps[] = [
     id: "t1",
     title: "AI Engineer Agentic Track: The Complete Agent & MCP Course",
     instructor: "Ed Donner, Ligency",
-    imageUrl: "/img1.jpg", 
+    imageUrl: "/img1.jpg",
     rating: 4.7,
     ratingCount: 29661,
     currentPrice: 9.99,
     originalPrice: 19.99,
     isPremium: true,
     isBestseller: true,
+    slug: ""
   },
   {
     id: "t2",
@@ -87,31 +89,34 @@ const trendingCourses: CourseCardProps[] = [
     originalPrice: 89.99,
     isPremium: true,
     isBestseller: true,
+    slug: ""
   },
    {
-    id: "t3",
-    title: "[NEW] Ultimate AWS Certified Cloud Practitioner CLF-C02...",
-    instructor: "Stephane Maarek | AWS Certified Cloud...",
-    imageUrl: "/course3.jpg",
-    rating: 4.7,
-    ratingCount: 279051,
-    currentPrice: 12.99,
-    originalPrice: 89.99,
-    isPremium: true,
-    isBestseller: true,
-  },
+     id: "t3",
+     title: "[NEW] Ultimate AWS Certified Cloud Practitioner CLF-C02...",
+     instructor: "Stephane Maarek | AWS Certified Cloud...",
+     imageUrl: "/course3.jpg",
+     rating: 4.7,
+     ratingCount: 279051,
+     currentPrice: 12.99,
+     originalPrice: 89.99,
+     isPremium: true,
+     isBestseller: true,
+     slug: ""
+   },
     {
-    id: "t4",
-    title: "AI Engineer Core Track: LLM Engineering, RAG, QLoRA...",
-    instructor: "Ligency, Ed Donner",
-    imageUrl: "/course4.jpg",
-    rating: 4.7,
-    ratingCount: 27081,
-    currentPrice: 9.99,
-    originalPrice: 64.99,
-    isPremium: true,
-    isBestseller: true,
-  },
+      id: "t4",
+      title: "AI Engineer Core Track: LLM Engineering, RAG, QLoRA...",
+      instructor: "Ligency, Ed Donner",
+      imageUrl: "/course4.jpg",
+      rating: 4.7,
+      ratingCount: 27081,
+      currentPrice: 9.99,
+      originalPrice: 64.99,
+      isPremium: true,
+      isBestseller: true,
+      slug: ""
+    },
 ];
 
 const recommendedCourses: CourseCardProps[] = [
@@ -126,6 +131,7 @@ const recommendedCourses: CourseCardProps[] = [
     currentPrice: 19.99,
     originalPrice: 49.99,
     isBestseller: true,
+    slug: ""
   },
   {
     id: "5",
@@ -137,43 +143,48 @@ const recommendedCourses: CourseCardProps[] = [
     ratingCount: 8500,
     currentPrice: 14.99,
     originalPrice: 29.99,
+    slug: ""
   },
    {
-    id: "6",
-    title: "Geography for Exams",
-    description: "Comprehensive guide to ace your geography final exams.",
-    instructor: "Prep",
-    imageUrl: "/img3.jpg",
-    rating: 4.2,
-    ratingCount: 3200,
-    currentPrice: 0,
-    isPremium: false,
-  },
+     id: "6",
+     title: "Geography for Exams",
+     description: "Comprehensive guide to ace your geography final exams.",
+     instructor: "Prep",
+     imageUrl: "/img3.jpg",
+     rating: 4.2,
+     ratingCount: 3200,
+     currentPrice: 0,
+     isPremium: false,
+     slug: ""
+   },
     {
-    id: "7",
-    title: "Study Skills Masterclass",
-    description: "Techniques to improve your memory, reading speed, and focus.",
-    instructor: "Personal Dev",
-    imageUrl: "/img4.jpg",
-    rating: 4.9,
-    ratingCount: 1500,
-    currentPrice: 49.99,
-    originalPrice: 99.99,
-    isPremium: true,
-  },
+      id: "7",
+      title: "Study Skills Masterclass",
+      description: "Techniques to improve your memory, reading speed, and focus.",
+      instructor: "Personal Dev",
+      imageUrl: "/img4.jpg",
+      rating: 4.9,
+      ratingCount: 1500,
+      currentPrice: 49.99,
+      originalPrice: 99.99,
+      isPremium: true,
+      slug: ""
+    },
 ];
+
 
 export default function StudentDashboardPage() {
   const { user } = useAuth();
   const completedCount = 12; // Mock
 
   return (
+    <RoleGuard allowedRoles={['STUDENT', 'TEACHER', 'INSTRUCTOR', 'ADMIN']}>
     <div className="space-y-10 px-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-             Welcome back, {user?.name || "Abebe"}!
+             Welcome back, {user?.name}!
           </h1>
         </div>
         <Card className="border-none shadow-sm bg-white pt-6">
@@ -248,6 +259,7 @@ export default function StudentDashboardPage() {
           ))}
         </div>
       </div>
-    </div>
+      </div>
+    </RoleGuard>
   );
 }

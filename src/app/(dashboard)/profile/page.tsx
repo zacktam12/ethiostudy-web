@@ -1,16 +1,20 @@
 "use client";
 
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GeneralTab } from "@/components/profile/GeneralTab";
 import { SecurityTab } from "@/components/profile/SecurityTab";
 import { PublicProfileTab } from "@/components/profile/PublicProfileTab";
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { data: user, isLoading } = useCurrentUser();
+
+  if (isLoading) {
+    return <div>Loading profile...</div>;
+  }
 
   if (!user) {
-    return <div>Loading...</div>;
+    return <div>User not found. Please log in.</div>;
   }
 
   return (

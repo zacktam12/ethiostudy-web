@@ -35,8 +35,9 @@ export default function ProfileMenu({ user, logout }: ProfileMenuProps) {
   // - If user is student:
   //   - Always show Student Menu (UI 1) without "Instructor Dashboard" link
 
-  const isInstructor = user.role === 'instructor' || user.role === 'admin'; // Admin might want access too
-  const isInstructorView = isInstructor && pathname?.startsWith('/teach');
+  const userRole = (user.role || '').toString().toUpperCase();
+  const isInstructor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || userRole === 'ADMIN'; 
+  const isInstructorView = isInstructor && (pathname?.startsWith('/instructor'));
 
   if (isInstructorView) {
     return <InstructorMenu user={user} logout={logout} />;
@@ -64,13 +65,15 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
     <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
             <Button variant="ghost" className="relative h-10 w-10 rounded-full ml-5 cursor-pointer">
-            {user?.avatar ? (
+            {user?.avatarUrl ? (
                 <Avatar className="h-10 w-10">
-                    <AvatarImage src={user.avatar} alt={user.name} />
+                    <AvatarImage src={user.avatarUrl} alt={user.name} />
                     <AvatarFallback className='bg-primary text-primary-foreground'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
             ) : (
-                    <span className="text-xs font-bold ">{user?.name?.substring(0,2).toUpperCase()}</span>
+                    <Avatar className="h-10 w-10">
+                        <AvatarFallback className='bg-primary text-primary-foreground'>{user.name?.substring(0,2).toUpperCase()}</AvatarFallback>
+                    </Avatar>
             )}
             </Button>
         </DropdownMenuTrigger>
@@ -78,7 +81,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
             <DropdownMenuLabel className="font-normal bg-primary/10">
                 <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12">
-                         <AvatarImage src={user.avatar} alt={user.name} />
+                         <AvatarImage src={user.avatarUrl} alt={user.name} />
                          <AvatarFallback className='bg-primary text-primary-foreground text-lg'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col space-y-1">
@@ -104,7 +107,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
                 </DropdownMenuItem>
                 {isInstructor && (
                     <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
-                        <Link href="/teach">
+                        <Link href="/instructor">
                             <LayoutDashboard className="mr-2 h-4 w-4" />
                             <span>Instructor dashboard</span>
                         </Link>
@@ -192,13 +195,15 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
     <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
              <Button variant="ghost" className="relative h-10 w-10 rounded-full ml-5 cursor-pointer">
-                {user?.avatar ? (
+                {user?.avatarUrl ? (
                     <Avatar className="h-10 w-10">
-                        <AvatarImage src={user.avatar} alt={user.name} />
+                        <AvatarImage src={user.avatarUrl} alt={user.name} />
                          <AvatarFallback className='bg-primary text-primary-foreground'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                 ) : (
-                        <span className="text-xs font-bold ">{user?.name?.substring(0,2).toUpperCase()}</span>
+                    <Avatar className="h-10 w-10">
+                        <AvatarFallback className='bg-primary text-primary-foreground'>{user.name?.substring(0,2).toUpperCase()}</AvatarFallback>
+                    </Avatar>
                 )}
             </Button>
         </DropdownMenuTrigger>
@@ -206,7 +211,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
              <DropdownMenuLabel className="font-normal">
                 <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12">
-                         <AvatarImage src={user.avatar} alt={user.name} />
+                         <AvatarImage src={user.avatarUrl} alt={user.name} />
                          <AvatarFallback className='bg-primary text-primary-foreground text-lg'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col space-y-1">

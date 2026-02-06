@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { RegisterRequest, AuthResponse } from "@/features/auth/types";
+import { RegisterRequest, AuthResponse, LoginRequest, User } from "@/features/auth/types";
 import { AxiosError } from "axios";
 
 export const AuthService = {
@@ -9,11 +9,51 @@ export const AuthService = {
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(error.response.data.message || "Registration failed");
+         // Pass the specific backend message (e.g., "Credentials taken")
+         const message = error.response.data?.message || "Registration failed";
+         throw new Error(message);
       }
-      throw error;
+      throw new Error("Network error. Please try again.");
     }
   },
 
-  // Future methods: login, logout, etc.
+  login: async (data: LoginRequest): Promise<AuthResponse> => {
+  try {
+    const response = await api.post<AuthResponse>("/auth/login", data);
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError && error.response) {
+      if (
+        error.response.status === 401 ||
+        error.response.status === 403
+      ) {
+        throw new Error("Email or password is not correct");
+      }
+
+      throw new Error(
+        error.response.data?.message || "Login failed"
+      );
+    }
+
+    throw new Error("Network error. Please try again.");
+  }
+  },
+
+  logout: async (): Promise<void> => {
+    try {
+      // The interceptor will attach the token required by @UseGuards(JwtGuard)
+      await api.post("/auth/logout", {}); 
+    } catch (error) {
+      console.error("Logout failed", error);
+    }
+  },
+
+  getCurrentUser: async (): Promise<User> => {
+    try {
+      const response = await api.get<{ success: boolean; data: User }>("/users/me");
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
 };

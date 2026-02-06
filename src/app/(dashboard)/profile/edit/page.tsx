@@ -79,13 +79,13 @@ export default function EditProfilePage() {
         <h1 className="text-3xl font-bold">Edit Profile</h1>
       </div>
 
-      <Card>
+      <Card className="pt-6">
         <CardHeader>
           <CardTitle>Profile Information</CardTitle>
           <CardDescription>Update your photo and personal details.</CardDescription>
         </CardHeader>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 ">
             
             {/* Avatar Upload */}
             <div className="flex items-center gap-6">
@@ -155,9 +155,9 @@ export default function EditProfilePage() {
             </div>
 
           </CardContent>
-          <CardFooter className="flex justify-between">
+          <CardFooter className="flex justify-between pt-6">
             <Button variant="outline" asChild disabled={isLoading}>
-                <Link href="/dashboard/profile">Cancel</Link>
+                <Link href="/profile">Cancel</Link>
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
