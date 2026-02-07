@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Star, Award, Users, PlayCircle } from "lucide-react";
 import { Instructor } from "@/lib/mock-courses";
+import { getAvatarUrl } from "@/lib/utils";
 
 export function InstructorSection({ instructor }: { instructor: Instructor }) {
   return (
@@ -13,7 +14,7 @@ export function InstructorSection({ instructor }: { instructor: Instructor }) {
         
         <div className="flex items-center gap-6">
             <Avatar className="h-28 w-28 border-2 border-border">
-                <AvatarImage src={instructor.avatarUrl} alt={instructor.name} />
+                <AvatarImage src={getAvatarUrl(instructor.avatarUrl)} alt={instructor.name} />
                 <AvatarFallback>{instructor.name.charAt(0)}</AvatarFallback>
             </Avatar>
             

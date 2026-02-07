@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
-import { Loader2, CircleHelp, Mail, Phone, Pencil } from "lucide-react";
+import { Loader2, Pencil } from "lucide-react";
 
 import { User } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
@@ -16,28 +15,28 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
 } from "@/components/ui/form";
 import { Card, CardContent } from "@/components/ui/card";
 import { profileSchema, ProfileFormValues } from "@/lib/validators/profile";
+import { UpdateProfileData } from "@/features/profile/types";
+import { useUpdateProfile } from "@/features/profile/hooks/useUpdateProfile";
 
 interface GeneralTabProps {
   user: User;
 }
 
 export function GeneralTab({ user }: GeneralTabProps) {
-  const [isLoading, setIsLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const { mutate: updateProfile, isPending: isLoading } = useUpdateProfile();
 
   // Initialize form with user data
-  // Note: We are splitting name into first/last if possible, or using provided fields
   const defaultValues: Partial<ProfileFormValues> = {
     firstName: user.firstName || user.name?.split(" ")[0] || "",
     lastName: user.lastName || user.name?.split(" ").slice(1).join(" ") || "",
     email: user.email || "",
     phoneNumber: user.phoneNumber || "",
     bio: user.bio || "",
-    name: user.name, // Keep existing fields to satisfy schema if needed
+    name: user.name, 
   };
 
   const form = useForm<ProfileFormValues>({
@@ -45,26 +44,27 @@ export function GeneralTab({ user }: GeneralTabProps) {
     defaultValues,
   });
 
-  async function onSubmit(data: ProfileFormValues) {
-    setIsLoading(true);
-    try {
-      // Simulate API update
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      console.log("Updated profile:", data);
-      toast.success("Profile updated successfully!");
-      setIsEditing(false); // Exit edit mode on success
-    } catch (error) {
-      toast.error("Failed to update profile.");
-    } finally {
-      setIsLoading(false);
-    }
+  function onSubmit(data: ProfileFormValues) {
+    const updateData: UpdateProfileData = {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      phoneNumber: data.phoneNumber,
+      bio: data.bio,
+    };
+
+    updateProfile(
+      { data: updateData },
+      {
+        onSuccess: () => {
+          setIsEditing(false);
+        },
+      }
+    );
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        
-        
         
          <Card className="border shadow-sm">
           <CardContent className="space-y-8 p-6">
@@ -104,7 +104,6 @@ export function GeneralTab({ user }: GeneralTabProps) {
                           <FormLabel>Email</FormLabel>
                           <FormControl>
                             <Input {...field} disabled={true} className="bg-muted" /> 
-                            {/* Email always disabled usually, or only admin can change */}
                           </FormControl>
                         </FormItem>
                       )}

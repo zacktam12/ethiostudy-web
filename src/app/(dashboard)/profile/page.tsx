@@ -1,6 +1,7 @@
 "use client";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GeneralTab } from "@/components/profile/GeneralTab";
 import { SecurityTab } from "@/components/profile/SecurityTab";
@@ -12,7 +13,7 @@ export default function ProfilePage() {
   const { data: user, isLoading } = useCurrentUser();
 
   if (isLoading) {
-    return <div>Loading profile...</div>;
+    return <ProfileSkeleton />;
   }
 
   if (!user) {
