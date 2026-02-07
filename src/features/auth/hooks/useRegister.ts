@@ -12,10 +12,7 @@ export const useRegister = () => {
   return useMutation({
     mutationFn: (data: RegisterRequest) => AuthService.register(data),
     onSuccess: () => {
-      // Do not store tokens, require user to login
       toast.success("Registration successful! Please log in.");
-      
-      // Redirect to login
       router.push("/auth/login"); 
     },
     onError: (error: Error) => {

@@ -3,5 +3,5 @@ export interface UpdateProfileData {
   lastName?: string;
   phoneNumber?: string;
   bio?: string;
-  email?: string; // Often read-only
+  email?: string; 
 }

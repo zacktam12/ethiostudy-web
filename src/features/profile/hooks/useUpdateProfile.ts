@@ -23,8 +23,6 @@ export function useUpdateProfile() {
       // Update the user data in the cache immediately
       queryClient.setQueryData(USER_QUERY_KEY, updatedUser);
       
-      // Also update local storage if it's being used for persistence
-      // (This mimics what useLogin does)
       const storedUser = localStorage.getItem('user');
       if (storedUser) {
         localStorage.setItem('user', JSON.stringify(updatedUser));
@@ -34,7 +32,6 @@ export function useUpdateProfile() {
         sessionStorage.setItem('user', JSON.stringify(updatedUser));
       }
 
-      // Invalidate to ensure freshness
       queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
       
       toast.success("Profile updated successfully!");

@@ -26,7 +26,6 @@ export default function WhyEthioStudy() {
   <div className="bg-background py-20 sm:py-28">
     <div className="mx-auto max-w-7xl px-6 lg:px-8">
       
-      {/* Section header */}
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
           Why EthioStudy for Your Career Growth?
@@ -37,7 +36,6 @@ export default function WhyEthioStudy() {
         </p>
       </div>
 
-      {/* Features */}
       <div className="mx-auto mt-16 sm:mt-20 lg:mt-24">
         <dl className="grid grid-cols-1 gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => (

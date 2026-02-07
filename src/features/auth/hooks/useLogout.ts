@@ -7,10 +7,8 @@ import { useRouter } from 'next/navigation';
 import { AuthService } from '@/services/auth.services';
 
 async function logoutUser(): Promise<void> {
-  // Call backend to invalidate token
   await AuthService.logout();
   
-  // Clear storage
   localStorage.removeItem("accessToken");
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("user");
@@ -26,10 +24,8 @@ export function useLogout() {
   return useMutation({
     mutationFn: logoutUser,
     onSuccess: () => {
-      // Clear user from cache
       queryClient.setQueryData(USER_QUERY_KEY, null);
       queryClient.removeQueries({ queryKey: USER_QUERY_KEY });
-      // Redirect to login
       router.push('/auth/login');
     },
   });

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface RoleGuardProps {
-  allowedRoles: string[]; // e.g., ['ADMIN']
+  allowedRoles: string[];
   children: React.ReactNode;
 }
 
@@ -16,7 +16,7 @@ export default function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
     try {
       const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
       if (!userStr) {
-        router.replace('/auth/login'); // redirect if no user logged in
+        router.replace('/auth/login');
         return;
       }
 
@@ -24,7 +24,7 @@ export default function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
       const role = (user.role || '').toString().toUpperCase();
 
       if (!allowedRoles.includes(role)) {
-        router.replace('/unauthorized'); // redirect if role not allowed
+        router.replace('/unauthorized');
         return;
       }
 
@@ -35,7 +35,7 @@ export default function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
     }
   }, [router, allowedRoles]);
 
-  if (!authorized) return null; // or a loading spinner
+  if (!authorized) return null;
 
   return <>{children}</>;
 }

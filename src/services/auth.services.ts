@@ -9,7 +9,6 @@ export const AuthService = {
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-         // Pass the specific backend message (e.g., "Credentials taken")
          const message = error.response.data?.message || "Registration failed";
          throw new Error(message);
       }
@@ -41,7 +40,6 @@ export const AuthService = {
 
   logout: async (): Promise<void> => {
     try {
-      // The interceptor will attach the token required by @UseGuards(JwtGuard)
       await api.post("/auth/logout", {}); 
     } catch (error) {
       console.error("Logout failed", error);
