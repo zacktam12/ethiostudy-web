@@ -23,11 +23,7 @@ export const userService = {
     }
 
     try {
-      const response = await api.put<any>('/users/me', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await api.put<any>('/users/me', formData);
 
       return response.data.data; 
     } catch (error) {
