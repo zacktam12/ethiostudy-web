@@ -87,6 +87,26 @@ api.interceptors.response.use(
       }
     }
 
+    // If we are here, it means we got an error that wasn't a 401 we could refresh,
+    // OR we tried to refresh and failed (handled above),
+    // OR we had no refresh token to begin with.
+
+    // Global 401 "Catch-all": If status is 401 and we are not retrying (meaning we gave up or never started),
+    // force a logout/redirect. This handles cases where local storage was cleared or refresh token is missing.
+    if (error.response?.status === 401 && !originalRequest._retry) {
+       if (typeof window !== 'undefined') {
+          // Clean up any stale data just in case
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('user');
+          sessionStorage.removeItem('accessToken');
+          sessionStorage.removeItem('refreshToken');
+          sessionStorage.removeItem('user');
+          
+          window.location.href = '/auth/login';
+       }
+    }
+
     return Promise.reject(error);
   }
 );

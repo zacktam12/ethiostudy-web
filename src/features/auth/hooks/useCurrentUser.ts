@@ -21,13 +21,11 @@ async function fetchCurrentUser(): Promise<User | null> {
 
   try {
     const user = await AuthService.getCurrentUser();
-    // Helper to ensure 'name' exists for UI compatibility
     if (!user.name) {
       user.name = `${user.firstName} ${user.lastName}`;
     }
     return user;
   } catch (error) {
-    // If 401, return null so the app knows we are not logged in
     return null;
   }
 }
@@ -36,7 +34,7 @@ export function useCurrentUser() {
   return useQuery({
     queryKey: USER_QUERY_KEY,
     queryFn: fetchCurrentUser,
-    retry: false, // Don't retry if 401
+    retry: false,
     staleTime: 1000 * 60 * 30, // 30 mins
   });
 }

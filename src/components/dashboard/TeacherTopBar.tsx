@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import ProfileMenu from "@/components/common/ProfileMenu";
+import { ModeToggle } from "@/components/common/ThemeToggle";
+import ProfileMenu from "../common/ProfileMenu";
 
 export default function TeacherTopBar() {
   const { user, logout } = useAuth();
@@ -20,6 +21,8 @@ export default function TeacherTopBar() {
                 Student
             </Link>
         )}
+        
+        <ModeToggle />
         
         <button className="relative p-2 hover:bg-muted rounded-full transition-colors cursor-pointer">
             <Bell className="h-5 w-5 text-muted-foreground" />

@@ -15,6 +15,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { User } from '@/features/auth/types';
+import { getAvatarUrl } from '@/lib/utils';
 
 interface ProfileMenuProps {
   user: User;
@@ -64,7 +65,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
                     <span className="text-xs text-muted-foreground font-medium">{user.role ? (user.role.charAt(0) + user.role.slice(1).toLowerCase()) : "Student"}</span>
                 </div>
                 <Avatar className="h-10 w-10 ring-2 ring-[#4ade80] ring-offset-2">
-                    <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
+                    <AvatarImage src={getAvatarUrl(user.avatarUrl)} alt={user.name} />
                     <AvatarFallback className='bg-primary text-primary-foreground'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
             </div>
@@ -73,7 +74,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
             <DropdownMenuLabel className="font-normal bg-primary/10">
                 <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12">
-                         <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
+                         <AvatarImage src={getAvatarUrl(user.avatarUrl)} alt={user.name} />
                          <AvatarFallback className='bg-primary text-primary-foreground text-lg'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col space-y-1">
@@ -191,7 +192,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
              <DropdownMenuLabel className="font-normal">
                 <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12">
-                         <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
+                         <AvatarImage src={getAvatarUrl(user.avatarUrl)} alt={user.name} />
                          <AvatarFallback className='bg-primary text-primary-foreground text-lg'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col space-y-1">
@@ -284,7 +285,7 @@ function AdminMenu({ user, logout }: { user: User; logout: () => void }) {
              <DropdownMenuLabel className="font-normal">
                 <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12">
-                         <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
+                         <AvatarImage src={getAvatarUrl(user.avatarUrl)} alt={user.name} />
                          <AvatarFallback className='bg-primary text-primary-foreground text-lg'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col space-y-1">

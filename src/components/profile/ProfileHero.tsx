@@ -14,6 +14,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { FileUploadDropzone } from "@/components/common/FileUploadDropzone";
 import { toast } from "sonner";
+import { userService } from "@/services/userService";
+import { getApiErrorMessage, getAvatarUrl } from "@/lib/utils";
 
 interface ProfileHeroProps {
   user: User;
@@ -28,19 +30,26 @@ export function ProfileHero({ user }: ProfileHeroProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
+  // ... inside component
+  
   const handleUpload = async () => {
     if (!selectedFile) return;
 
     setIsUploading(true);
     try {
-      // Simulate API upload
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      console.log("Uploading file:", selectedFile);
+      // Send only the file, no text fields needed for this separate action
+      const updatedUser = await userService.updateProfile({}, selectedFile);
+      
+      console.log("Uploaded avatar:", updatedUser.avatarUrl);
       toast.success("Profile photo updated successfully!");
       setIsUploadOpen(false);
       setSelectedFile(null);
-    } catch (error) {
-      toast.error("Failed to update profile photo.");
+      
+      // Force a reload or update context to show new image instantly
+      window.location.reload(); 
+    } catch (error: any) {
+      console.error("Avatar upload error:", error);
+      toast.error(getApiErrorMessage(error));
     } finally {
       setIsUploading(false);
     }
@@ -48,20 +57,15 @@ export function ProfileHero({ user }: ProfileHeroProps) {
 
   return (
     <div className="relative w-full overflow-hidden rounded-lg bg-[#0E4F51] text-white">
-      {/* Background Pattern Overlay (Optional gradient/pattern to match image depth) */}
-      <div className="absolute inset-0 bg-[linear-gradient(110deg,#0E4F51_0%,#136264_100%)] opacity-50" />
+      {/* ... */}
       
-      {/* Decorative Circles (Approximation of background) */}
-      <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/5 opacity-50 blur-3xl" />
-      <div className="absolute right-32 top-10 h-32 w-32 rounded-full bg-primary/10 opacity-30 blur-2xl" />
-
       <div className="relative flex flex-col items-center gap-6 px-6 py-8 md:flex-row md:justify-between md:px-10 md:py-10">
         
         {/* Left: Avatar & Info */}
         <div className="flex flex-col items-center gap-6 md:flex-row">
           <div className="relative">
             <Avatar className="h-28 w-28 border-4 border-[#1F6B6D] bg-white">
-              <AvatarImage src={user.avatarUrl || ""} alt={user.name} />
+              <AvatarImage src={getAvatarUrl(user.avatarUrl)} alt={user.name} />
               <AvatarFallback className="text-3xl font-bold text-[#0E4F51]">
                 {(user.name || user.firstName || "U").charAt(0).toUpperCase()}
               </AvatarFallback>
@@ -69,7 +73,7 @@ export function ProfileHero({ user }: ProfileHeroProps) {
             
             <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
               <DialogTrigger asChild>
-                <button className="absolute bottom-1 right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#20B486] text-white ring-2 ring-[#0E4F51] transition-transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-[#20B486]/50">
+                <button className="absolute bottom-1 right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background transition-transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-primary/50">
                   <Camera className="h-4 w-4" />
                 </button>
               </DialogTrigger>
@@ -95,7 +99,7 @@ export function ProfileHero({ user }: ProfileHeroProps) {
                    <Button 
                       onClick={handleUpload} 
                       disabled={!selectedFile || isUploading}
-                      className="bg-[#20B486] hover:bg-[#188e6b]"
+                      className="bg-primary hover:bg-primary/90"
                     >
                       {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       Save Changes

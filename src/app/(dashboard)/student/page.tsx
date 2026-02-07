@@ -183,18 +183,18 @@ export default function StudentDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2 text-foreground">
              Welcome back, {user?.name}!
           </h1>
         </div>
-        <Card className="border-none shadow-sm bg-white pt-6">
+        <Card className="border-none shadow-sm bg-card pt-6">
             <CardContent className="flex items-center space-x-4 px-4">
                 <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
                     <CheckCircle2 className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                     <p className="text-xs font-semibold text-primary uppercase tracking-wider">Completed</p>
-                    <p className="text-lg font-bold">{completedCount} Courses</p>
+                    <p className="text-lg font-bold text-foreground">{completedCount} Courses</p>
                 </div>
             </CardContent>
         </Card>
@@ -202,14 +202,14 @@ export default function StudentDashboardPage() {
 
       {/* Hero Section */}
       <div className="space-y-4">
-        <h2 className="text-xl font-bold text-gray-800">Pick up where you left off</h2>
+        <h2 className="text-xl font-bold text-foreground">Pick up where you left off</h2>
         <ResumeCourseCard course={resumeCourse} />
       </div>
 
       {/* Enrolled Courses */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-           <h2 className="text-xl font-bold text-gray-800">Your Courses</h2>
+           <h2 className="text-xl font-bold text-foreground">Your Courses</h2>
            <a href="#" className="text-sm font-bold text-primary hover:underline flex items-center">
              View All <span className="ml-1">›</span>
            </a>
@@ -220,12 +220,12 @@ export default function StudentDashboardPage() {
           ))}
         </div>
       </div>
-<div className="text-xl font-bold text-gray-800 pt-6">What to learn next</div>
+       <div className="text-xl font-bold text-foreground pt-6">What to learn next</div>
        
 
       {/* More Recommendations */}
       <div className="space-y-4">
-         <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+         <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
             Recommended For you
          </h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -237,14 +237,14 @@ export default function StudentDashboardPage() {
 
       {/* Topics Recommended */}
        <div className="space-y-4">
-        <h2 className="text-xl font-bold text-gray-800">Topics recommended for you</h2>
+        <h2 className="text-xl font-bold text-foreground">Topics recommended for you</h2>
         <div className="flex flex-wrap gap-3">
             {recommendedTopics.map((topic) => (
-                <Button key={topic} variant="outline" className="h-12 px-6 text-base font-semibold border-gray-300 hover:border-gray-900 hover:bg-transparent">
+                <Button key={topic} variant="outline" className="h-12 px-6 text-base font-semibold border-border hover:border-foreground hover:bg-accent/50 text-foreground">
                     {topic}
                 </Button>
             ))}
-            <Button variant="ghost" className="h-12 w-12 rounded-full border border-gray-200 p-0">
+            <Button variant="ghost" className="h-12 w-12 rounded-full border border-border p-0 text-muted-foreground hover:text-foreground">
                 <ChevronRight className="h-6 w-6" />
             </Button>
         </div>
@@ -252,7 +252,7 @@ export default function StudentDashboardPage() {
 
        {/* Trending Courses */}
        <div className="space-y-4">
-        <h2 className="text-xl font-bold text-gray-800">Trending courses</h2>
+        <h2 className="text-xl font-bold text-foreground">Trending courses</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {trendingCourses.map((course) => (
              <CourseCard key={course.id} course={course} />

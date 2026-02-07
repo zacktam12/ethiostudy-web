@@ -9,6 +9,7 @@ import Logo from './Logo';
 import { SearchInput } from './SearchInput';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import ProfileMenu from './ProfileMenu';
+import { ModeToggle } from './ThemeToggle';
 
 export default function Header() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -27,7 +28,7 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 text-secondary-foreground/80 text-md font-medium">
+    <header className="sticky top-0 z-50 w-full border-b bg-muted/95 backdrop-blur supports-[backdrop-filter]:bg-muted/30 text-secondary-foreground/80 text-md font-medium">
       <div className="mx-auto px-2 sm:px-4 lg:px-6">
         <div className="flex h-18 items-center justify-between gap-10">
           <div className="flex items-center gap-10 flex-1">
@@ -46,6 +47,7 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-4">
+            <ModeToggle />
             {!isInstructorView && (
                 <Link href="/courses" className="transition-colors hover:bg-muted px-3 py-2 rounded-md">
                   Programs
@@ -54,8 +56,8 @@ export default function Header() {
             {!isLoading && !isAuthenticated && (
               <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
                 
-                <Link href="/teach" className="transition-colors hover:bg-muted px-3 py-2 rounded-md">
-                  Become an Expert
+                <Link href="/teacher-apply" className="transition-colors hover:bg-muted px-3 py-2 rounded-md">
+                  Teach on EthioStudy
                 </Link>
               </nav>
             )}
@@ -73,7 +75,7 @@ export default function Header() {
                                 Student
                               </Link>
                            ) : (
-                              <Link href={isInstructor ? "/instructor" : "/teach"} className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
+                              <Link href={isInstructor ? "/instructor" : "/teacher-apply"} className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
                                 {isInstructor ? "Instructor" : "Become an Expert"}
                               </Link>
                            )}

@@ -28,7 +28,7 @@ export function CourseProgressCard({ course }: CourseProgressCardProps) {
   
   
   return (
-    <Card className="group flex flex-col h-full bg-white rounded-xl border border-border/50 overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
+    <Card className="group flex flex-col h-full bg-card rounded-xl border border-border overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
       <div className="relative h-48 w-full overflow-hidden">
         <Image
           src={course.imageUrl}
@@ -39,15 +39,15 @@ export function CourseProgressCard({ course }: CourseProgressCardProps) {
       </div>
       <CardContent className="flex flex-col flex-1 p-5 gap-3">
          <div className="space-y-1">
-            <span className={`text-[10px] font-bold uppercase tracking-wider ${course.categoryColor || "text-blue-600"}`}>
+            <span className={`text-[10px] font-bold uppercase tracking-wider ${course.categoryColor || "text-primary"}`}>
                 {course.category}
             </span>
-            <h3 className="font-bold text-lg leading-tight text-gray-900">{course.title}</h3>
+            <h3 className="font-bold text-lg leading-tight text-foreground">{course.title}</h3>
             <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
         </div>
         
         <div className="mt-auto space-y-3 pt-2">
-            <div className="flex justify-between text-xs font-semibold text-gray-500">
+            <div className="flex justify-between text-xs font-semibold text-muted-foreground">
                 <span>{course.progress}% Completed</span>
                 <span>{course.completedLessons}/{course.totalLessons} Lessons</span>
             </div>

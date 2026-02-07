@@ -26,7 +26,7 @@ export interface CourseCardProps {
 export function CourseCard({ course }: { course: CourseCardProps }) {
   return (
     <Link href={`/courses/${course.slug}`}>
-      <Card className="group flex flex-col h-full bg-card rounded-xl border border-border/50 overflow-hidden transition-all hover:shadow-lg h-full cursor-pointer">
+      <Card className="group flex flex-col h-full bg-card rounded-xl border border-border overflow-hidden transition-all hover:shadow-lg h-full cursor-pointer">
         
         {/* Image */}
         <div className="relative aspect-video w-full overflow-hidden">
@@ -69,7 +69,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
           </p>
 
           <div className="flex items-center gap-1 text-xs">
-            <span className="font-semibold text-primary">
+            <span className="font-semibold text-foreground/80">
               {course.rating.toFixed(1)}
             </span>
             <div className="flex">
@@ -78,8 +78,8 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
                   key={star}
                   className={`h-3 w-3 ${
                     star <= Math.round(course.rating)
-                      ? "fill-primary text-primary"
-                      : "text-muted"
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "text-muted-foreground/30"
                   }`}
                 />
               ))}

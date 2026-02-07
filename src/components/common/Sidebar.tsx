@@ -35,7 +35,7 @@ export function Sidebar() {
       </Sheet>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex h-screen w-64 flex-col border-r bg-white">
+      <aside className="hidden md:flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar">
         <SidebarContent pathname={pathname} />
       </aside>
     </>
@@ -49,9 +49,9 @@ interface SidebarContentProps {
 
 function SidebarContent({ pathname, setIsOpen }: SidebarContentProps) {
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center px-6 border-b">
-        <Link href="/" className="flex items-center gap-2 font-bold text-xl text-blue-600">
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      <div className="flex h-16 items-center px-6 border-b border-sidebar-border">
+        <Link href="/" className="flex items-center gap-2 font-bold text-xl text-sidebar-foreground">
           EthioStudy
         </Link>
       </div>
@@ -65,8 +65,8 @@ function SidebarContent({ pathname, setIsOpen }: SidebarContentProps) {
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 pathname === item.href
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-700 hover:bg-gray-100/50"
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
               )}
             >
               <item.icon className="h-4 w-4" />
@@ -75,8 +75,8 @@ function SidebarContent({ pathname, setIsOpen }: SidebarContentProps) {
           ))}
         </nav>
       </div>
-      <div className="border-t p-4">
-        <Button variant="ghost" className="w-full justify-start gap-3 text-red-600 hover:text-red-700 hover:bg-red-50">
+      <div className="border-t border-sidebar-border p-4">
+        <Button variant="ghost" className="w-full justify-start gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
           <LogOut className="h-4 w-4" />
           Log Out
         </Button>

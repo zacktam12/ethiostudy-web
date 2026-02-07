@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import type { Review } from "@/lib/mock-courses";
+import { getAvatarUrl } from "@/lib/utils";
 
 interface StudentFeedbackProps {
   rating: number;
@@ -101,7 +102,7 @@ export function StudentFeedback({ rating, ratingCount, reviews = [] }: StudentFe
                     <div key={review.id} className="border-b border-border last:border-0 pb-6 last:pb-0">
                         <div className="flex gap-4">
                             <Avatar>
-                                <AvatarImage src={review.avatarUrl} alt={review.user} />
+                                <AvatarImage src={getAvatarUrl(review.avatarUrl)} alt={review.user} />
                                 <AvatarFallback>{review.user.substring(0, 2).toUpperCase()}</AvatarFallback>
                             </Avatar>
                             <div className="flex-1 space-y-2">

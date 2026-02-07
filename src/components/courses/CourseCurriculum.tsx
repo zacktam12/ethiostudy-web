@@ -22,13 +22,13 @@ export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProp
 
       <Accordion type="multiple" defaultValue={[curriculum[0]?.id]} className="w-full border rounded-lg">
         {curriculum.map((section) => (
-          <AccordionItem key={section.id} value={section.id} className="bg-slate-50 dark:bg-slate-900 border-b last:border-0 px-2">
-            <AccordionTrigger className="hover:no-underline hover:bg-slate-100 dark:hover:bg-slate-800 px-4 py-3">
+          <AccordionItem key={section.id} value={section.id} className="bg-muted/50 border-b last:border-0 px-2">
+            <AccordionTrigger className="hover:no-underline hover:bg-accent/50 px-4 py-3 text-foreground">
               <span className="font-semibold text-left">{section.title}</span>
             </AccordionTrigger>
-            <AccordionContent className="bg-white dark:bg-black p-0">
+            <AccordionContent className="bg-background p-0">
                {section.lectures.map((lecture) => (
-                 <div key={lecture.id} className="flex items-center justify-between p-4 border-b last:border-0 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors group">
+                 <div key={lecture.id} className="flex items-center justify-between p-4 border-b last:border-0 hover:bg-accent/50 transition-colors group">
                     <div className="flex items-center gap-3">
                         {lecture.type === 'video' && <PlayCircle className="h-4 w-4 text-muted-foreground" />}
                         {lecture.type === 'assignment' && <FileText className="h-4 w-4 text-muted-foreground" />}

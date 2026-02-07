@@ -70,7 +70,7 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 lg:p-24 bg-[#fafafa]">
+    <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 lg:p-24 bg-background">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col space-y-2">
           <div className=" mb-6">
@@ -87,7 +87,7 @@ export default function RegisterForm() {
         {/* Google Sign in */}
         <Button
           variant="outline"
-          className="w-full h-12 text-base font-normal bg-white border-gray-200 hover:bg-gray-50 text-gray-700 mb-6"
+          className="w-full h-12 text-base font-normal bg-background border-border hover:bg-muted text-foreground mb-6"
         >
           <svg
             className="mr-2 h-5 w-5"
@@ -109,10 +109,10 @@ export default function RegisterForm() {
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
+            <span className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-[#fafafa] px-2 text-muted-foreground">
+            <span className="bg-background px-2 text-muted-foreground">
               Or continue with email
             </span>
           </div>
@@ -131,7 +131,7 @@ export default function RegisterForm() {
                       <Input
                         placeholder="e.g. Dawit"
                         {...field}
-                        className="bg-white"
+                        className="bg-background"
                         disabled={isPending}
                       />
                     </FormControl>
@@ -149,7 +149,7 @@ export default function RegisterForm() {
                       <Input
                         placeholder="e.g. Tadesse"
                         {...field}
-                        className="bg-white"
+                        className="bg-background"
                         disabled={isPending}
                       />
                     </FormControl>
@@ -170,7 +170,7 @@ export default function RegisterForm() {
                       <Input
                         placeholder="name@example.com"
                         {...field}
-                        className="bg-white pr-10"
+                        className="bg-background pr-10"
                         disabled={isPending}
                       />
                       <Mail className="absolute right-3 top-2.5 h-5 w-5 text-muted-foreground" />
@@ -194,7 +194,7 @@ export default function RegisterForm() {
                           type={showPassword ? "text" : "password"}
                           placeholder="Password"
                           {...field}
-                          className="bg-white pr-10"
+                          className="bg-background pr-10"
                           disabled={isPending}
                         />
                         <button
@@ -227,7 +227,7 @@ export default function RegisterForm() {
                           type={showConfirmPassword ? "text" : "password"}
                           placeholder="Confirm Password"
                           {...field}
-                          className="bg-white pr-10"
+                          className="bg-background pr-10"
                           disabled={isPending}
                         />
                         <button

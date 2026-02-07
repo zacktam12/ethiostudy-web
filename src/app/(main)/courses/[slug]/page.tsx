@@ -53,7 +53,7 @@ export default function CourseDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-muted/30 pb-20">
       {/* Hero Section */}
       <CourseDetailHero course={course} />
 
@@ -69,7 +69,7 @@ export default function CourseDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
                 {course.learningObjectives.map((objective, index) => (
                   <div key={index} className="flex items-start gap-2">
-                    <Check className="h-5 w-5 text-gray-500 shrink-0 mt-0.5" />
+                    <Check className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                     <span className="text-sm text-foreground/90">{objective}</span>
                   </div>
                 ))}
