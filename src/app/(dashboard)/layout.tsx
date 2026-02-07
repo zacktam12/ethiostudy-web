@@ -36,7 +36,7 @@ export default function DashboardLayout({
       <div className="flex min-h-screen flex-col">
         <Header />
         {/* No sidebar for student as requested, just main content area */}
-        <div className="flex flex-1 bg-gray-100">
+        <div className="flex flex-1 bg-muted/40">
           <main className="flex-1 overflow-y-auto p-8">{children}</main>
         </div>
         <Footer/>
@@ -46,7 +46,7 @@ export default function DashboardLayout({
 
   return (
     <div>
-      <div className="flex h-screen bg-gray-100 overflow-hidden">
+      <div className="flex h-screen bg-muted/40 overflow-hidden">
         {showAdminSidebar && <AdminSidebar />}
         {showInstructorSidebar && <InstructorSidebar />}
         

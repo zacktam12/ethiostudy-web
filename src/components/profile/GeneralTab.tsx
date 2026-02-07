@@ -72,7 +72,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
             {/* Header */}
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">
+                <h2 className="text-xl font-semibold text-foreground">
                   Profile Information
                 </h2>
                 <p className="text-sm text-muted-foreground">
@@ -91,7 +91,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
             <fieldset disabled={!isEditing} className="group space-y-8">
                 {/* Contact Info */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-gray-700">
+                  <h3 className="text-sm font-medium text-foreground">
                     Contact Information
                   </h3>
 
@@ -129,7 +129,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
 
                 {/* Basic Info */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-gray-700">
+                  <h3 className="text-sm font-medium text-foreground">
                     Basic Information
                   </h3>
 
@@ -196,7 +196,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="bg-[#10b981] text-white hover:bg-[#059669]"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {isLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

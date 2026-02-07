@@ -23,15 +23,15 @@ export default function WhyEthioStudy() {
       ]
 
   return (
-  <div className="bg-white py-20 sm:py-28">
+  <div className="bg-background py-20 sm:py-28">
     <div className="mx-auto max-w-7xl px-6 lg:px-8">
       
       {/* Section header */}
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+        <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
           Why EthioStudy for Your Career Growth?
         </h2>
-        <p className="mt-6 text-lg leading-8 text-gray-600">
+        <p className="mt-6 text-lg leading-8 text-muted-foreground">
           We provide a clear pathway for skill acquisition and career advancement,
           tailored for the Ethiopian professional landscape.
         </p>
@@ -45,18 +45,18 @@ export default function WhyEthioStudy() {
               key={feature.name}
               className="flex flex-col items-center text-center px-6"
             >
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl border border-gray-200 bg-gray-50">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted">
                 <feature.icon
-                  className="h-7 w-7 text-gray-900"
+                  className="h-7 w-7 text-foreground"
                   aria-hidden="true"
                 />
               </div>
 
-              <dt className="text-lg font-semibold text-gray-900">
+              <dt className="text-lg font-semibold text-foreground">
                 {feature.name}
               </dt>
 
-              <dd className="mt-3 text-sm leading-6 text-gray-600 max-w-sm">
+              <dd className="mt-3 text-sm leading-6 text-muted-foreground max-w-sm">
                 {feature.description}
               </dd>
             </div>

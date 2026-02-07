@@ -69,7 +69,7 @@ export function ProfileHero({ user }: ProfileHeroProps) {
             
             <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
               <DialogTrigger asChild>
-                <button className="absolute bottom-1 right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#20B486] text-white ring-2 ring-[#0E4F51] transition-transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-[#20B486]/50">
+                <button className="absolute bottom-1 right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background transition-transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-primary/50">
                   <Camera className="h-4 w-4" />
                 </button>
               </DialogTrigger>
@@ -95,7 +95,7 @@ export function ProfileHero({ user }: ProfileHeroProps) {
                    <Button 
                       onClick={handleUpload} 
                       disabled={!selectedFile || isUploading}
-                      className="bg-[#20B486] hover:bg-[#188e6b]"
+                      className="bg-primary hover:bg-primary/90"
                     >
                       {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       Save Changes

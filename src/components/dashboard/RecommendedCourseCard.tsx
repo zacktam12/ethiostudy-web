@@ -36,12 +36,12 @@ export function RecommendedCourseCard({ course }: RecommendedCourseCardProps) {
          <p className="text-xs text-muted-foreground">{course.instructor}</p>
          
          <div className="flex items-center gap-1 mt-auto">
-            <span className="font-bold text-sm text-amber-500">{course.rating}</span>
+            <span className="font-bold text-sm text-foreground/80">{course.rating}</span>
             <div className="flex">
                 {[1, 2, 3, 4, 5].map((star) => (
                     <Star 
                         key={star} 
-                        className={`h-3 w-3 ${star <= Math.round(course.rating) ? "fill-amber-500 text-amber-500" : "text-gray-300"}`} 
+                        className={`h-3 w-3 ${star <= Math.round(course.rating) ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} 
                     />
                 ))}
             </div>

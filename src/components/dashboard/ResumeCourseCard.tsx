@@ -21,7 +21,7 @@ interface ResumeCourseCardProps {
 
 export function ResumeCourseCard({ course }: ResumeCourseCardProps) {
   return (
-    <div className="flex flex-col md:flex-row bg-white rounded-xl overflow-hidden border border-border/50 shadow-sm transition-all hover:shadow-md">
+    <div className="flex flex-col md:flex-row bg-card rounded-xl overflow-hidden border border-border shadow-sm transition-all hover:shadow-md">
       <div className="relative w-full md:w-1/3 aspect-video md:aspect-auto min-h-[200px]">
         <Image
           src={course.imageUrl}
@@ -38,7 +38,7 @@ export function ResumeCourseCard({ course }: ResumeCourseCardProps) {
           <span className="text-primary font-bold text-sm uppercase tracking-wide">
             {course.category} • {course.currentLesson}
           </span>
-          <h2 className="text-3xl font-bold mt-2 text-gray-900">{course.title}</h2>
+          <h2 className="text-3xl font-bold mt-2 text-foreground">{course.title}</h2>
           <p className="text-muted-foreground mt-2 line-clamp-2">
             {course.description}
           </p>

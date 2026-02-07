@@ -84,40 +84,40 @@ export default function CoursesPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20">
+    <div className="min-h-screen bg-muted/50 pb-20 text-foreground">
       <CourseHero />
 
       <div className="container mx-auto px-4 md:px-6 lg:px-8 py-5 space-y-8">
-         <Suspense fallback={<div className="w-full h-12 bg-gray-100 rounded-lg animate-pulse" />}>
+         <Suspense fallback={<div className="w-full h-12 bg-muted rounded-lg animate-pulse" />}>
           <CourseFilters totalResults={filteredCourses.length} />
          </Suspense>
          
          <div className="space-y-12">
             {!hasFilters && (
               <>
-                <section className="border-t border-gray-200 pt-8">
+                <section className="border-t border-border pt-8">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">Trending Courses</h2>
+                    <h2 className="text-2xl font-bold text-foreground">Trending Courses</h2>
                   </div>
                   <CourseGrid courses={trendingCourses} />
                 </section>
 
-                <section className="border-t border-gray-200 pt-8">
+                <section className="border-t border-border pt-8">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">Featured Courses</h2>
+                    <h2 className="text-2xl font-bold text-foreground">Featured Courses</h2>
                   </div>
                   <CourseGrid courses={featuredCourses} />
                 </section>
 
-                <section className="border-t border-gray-200 pt-8">
+                <section className="border-t border-border pt-8">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">New Courses</h2>
+                    <h2 className="text-2xl font-bold text-foreground">New Courses</h2>
                   </div>
                   <CourseGrid courses={newCourses} />
                 </section>
 
-                <div className="border-t border-gray-200 pt-8">
-                   <h2 className="text-2xl font-bold text-gray-900 mb-6">All Courses</h2>
+                <div className="border-t border-border pt-8">
+                   <h2 className="text-2xl font-bold text-foreground mb-6">All Courses</h2>
                 </div>
               </>
             )}

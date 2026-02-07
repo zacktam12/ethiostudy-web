@@ -17,7 +17,7 @@ export default function CoursePathways() {
       price: "500 ETB",
       type: "Certified",
       image: "/course1.jpg", 
-      color: "bg-green-800"
+      color: "bg-course-tech/10"
     },
     {
       title: "Project Management Professional (PMP) Prep",
@@ -27,7 +27,7 @@ export default function CoursePathways() {
       price: "450 ETB",
       type: "Professional Dev",
       image: "/course2.jpg",
-      color: "bg-teal-800"
+      color: "bg-course-business/10"
     },
     {
       title: "Foundational Python for Data Science (Amharic)",
@@ -37,7 +37,7 @@ export default function CoursePathways() {
       price: "Free",
       type: "Skill Building",
       image: "/course3.jpg",
-      color: "bg-gray-800"
+      color: "bg-course-skill/10"
     },
     {
       title: "Business English for Global Communication",
@@ -47,12 +47,12 @@ export default function CoursePathways() {
       price: "300 ETB",
       type: "Language Mastery",
       image: "/course4.jpg",
-      color: "bg-orange-100" 
+      color: "bg-course-lang/10" 
     }
   ];
 
   return (
-    <div className="py-24 sm:py-32">
+    <div className="py-24 sm:py-32 bg-muted/30">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <div className="flex justify-between items-end mb-8">
                 <div>

@@ -71,7 +71,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-gray-900">
+        <h2 className="text-xl font-bold text-foreground">
             {totalResults} Courses Found
         </h2>
 
@@ -79,7 +79,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             <span className="text-sm text-muted-foreground mr-2">Sort by:</span>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="font-bold text-sm h-8 px-2 hover:bg-transparent">
+                    <Button variant="ghost" className="font-bold text-sm h-8 px-2 hover:bg-transparent text-foreground">
                         Most Popular <ChevronDown className="ml-1 h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -90,8 +90,8 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <div className="flex items-center border rounded-md ml-4">
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-none rounded-l-md bg-gray-100">
+            <div className="flex items-center border rounded-md ml-4 border-border">
+                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-none rounded-l-md bg-muted">
                     <LayoutGrid className="h-4 w-4" />
                 </Button>
                 <Separator orientation="vertical" className="h-9" />
@@ -108,7 +108,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Categories */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-gray-300 h-10 px-4 font-normal hover:bg-gray-50 bg-white">
+                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
                         Explore Topics <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -130,7 +130,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Level */}
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-gray-300 h-10 px-4 font-normal hover:bg-gray-50 bg-white">
+                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
                         Learning Journey <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -152,7 +152,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Ratings */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-gray-300 h-10 px-4 font-normal hover:bg-gray-50 bg-white">
+                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
                         Star Ratings <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -174,7 +174,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
              {/* Price */}
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-gray-300 h-10 px-4 font-normal hover:bg-gray-50 bg-white">
+                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
                         Price Range <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>

@@ -37,6 +37,13 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-course-tech: var(--course-tech);
+  --color-course-business: var(--course-business);
+  --color-course-skill: var(--course-skill);
+  --color-course-lang: var(--course-lang);
+  --color-course-hero-bg: var(--course-hero-bg);
+  --color-course-hero-text: var(--course-hero-text);
+  --color-course-hero-subtext: var(--course-hero-subtext);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -71,6 +78,10 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+  --course-tech: var(--chart-1); /* Orange in light mode? Chart-1 is 41 hue (orange/red) */
+  --course-business: var(--chart-2); /* Greenish */
+  --course-skill: var(--chart-4); /* Purple */
+  --course-lang: var(--chart-3); /* Blueish? 227 hue */
   --sidebar: oklch(0.985 0.005 145);
   --sidebar-foreground: oklch(0.145 0.01 145);
   --sidebar-primary: oklch(67.414% 0.12502 177.041);
@@ -79,40 +90,51 @@
   --sidebar-accent-foreground: oklch(0.205 0.05 145);
   --sidebar-border: oklch(0.92 0.02 145);
   --sidebar-ring: oklch(66.752% 0.11351 199.316);
+  --course-hero-bg: #0F2926;
+  --course-hero-text: oklch(0.985 0 0);
+  --course-hero-subtext: #d1fae5;
 }
 
 .dark {
-  --background: oklch(0.145 0.02 145);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.2 0.03 145);
+  --background: oklch(0.12 0.01 260);     /* Very dark grey/blue for main background */
+  --foreground: oklch(0.985 0 0);         /* White text */
+  --card: oklch(0.17 0.015 260);          /* Lighter dark grey for cards */
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.2 0.03 145);
+  --popover: oklch(0.17 0.015 260);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(66.138% 0.1133 192.551);
-  --primary-foreground: oklch(0.145 0.02 145);
-  --secondary: oklch(23.783% 0.00239 146.028);
+  --primary: oklch(0.72 0.16 200);        /* Bright Cyan for buttons/active states */
+  --primary-foreground: oklch(0.1 0.05 260); /* Dark text on primary button */
+  --secondary: oklch(0.22 0.02 260);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.27 0.02 145);
-  --muted-foreground: oklch(0.7 0.02 145);
-  --accent: oklch(0.27 0.05 145);
+  --muted: oklch(0.22 0.02 260);
+  --muted-foreground: oklch(0.65 0.02 260);
+  --accent: oklch(0.25 0.02 260);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.27 0.02 145);
-  --input: oklch(0.27 0.02 145);
-  --ring: oklch(65.564% 0.11471 186.607);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.2 0.03 145);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(67.414% 0.12502 177.041);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.27 0.05 145);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.27 0.02 145);
-  --sidebar-ring: oklch(66.752% 0.11351 199.316);
+  --destructive: oklch(0.6 0.25 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.25 0.02 260);
+  --input: oklch(0.25 0.02 260);
+  --ring: oklch(0.72 0.16 200);           /* Match primary */
+  --chart-1: oklch(0.72 0.16 200);        /* Cyan */
+  --chart-2: oklch(0.6 0.15 160);         /* Greenish */
+  --chart-3: oklch(0.5 0.15 30);          /* Orange/Red */
+  --chart-4: oklch(0.6 0.15 280);         /* Purple */
+  --chart-5: oklch(0.7 0.15 140);
+  --course-tech: var(--chart-1);
+  --course-business: var(--chart-2);
+  --course-skill: var(--chart-4);
+  --course-lang: var(--chart-3);
+  --sidebar: oklch(0.15 0.015 260);       /* Distinct dark sidebar (slightly lighter than bg, darker than card) */
+  --sidebar-foreground: oklch(0.7 0.01 260);   /* Grey text for inactive items */
+  --sidebar-primary: oklch(0.72 0.16 200);     /* Cyan for active item background */
+  --sidebar-primary-foreground: oklch(0.1 0.05 260); /* Dark text for active item */
+  --sidebar-accent: oklch(0.2 0.015 260);      /* Hover background */
+  --sidebar-accent-foreground: oklch(0.985 0 0); /* White text on hover */
+  --sidebar-border: oklch(0.25 0.02 260);      /* Border color */
+  --sidebar-ring: oklch(0.72 0.16 200);
+  --course-hero-bg: var(--background);
+  --course-hero-text: var(--foreground);
+  --course-hero-subtext: var(--muted-foreground);
 }
 
 @layer base {
