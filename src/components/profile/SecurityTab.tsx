@@ -15,9 +15,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-// Switch is missing, using Checkbox
-// import { Checkbox } from "@/components/ui/checkbox"; 
-// Replacing Checkbox with visual button interaction requested by user
 import { CheckCircle2, XCircle } from "lucide-react";
 
 const passwordSchema = z.object({

@@ -13,55 +13,36 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { FileUploadDropzone } from "@/components/common/FileUploadDropzone";
-import { toast } from "sonner";
-import { userService } from "@/services/userService";
-import { getApiErrorMessage, getAvatarUrl } from "@/lib/utils";
+import { getAvatarUrl } from "@/lib/utils";
+import { useUpdateProfile } from "@/features/profile/hooks/useUpdateProfile";
 
 interface ProfileHeroProps {
   user: User;
 }
 
 export function ProfileHero({ user }: ProfileHeroProps) {
-  // Debug to check what data is actually coming in
-  // eslint-disable-next-line
-  console.log("ProfileHero User Data:", user);
-  
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-
-  // ... inside component
+  const { mutate: updateProfile, isPending: isUploading } = useUpdateProfile();
   
-  const handleUpload = async () => {
+  const handleUpload = () => {
     if (!selectedFile) return;
 
-    setIsUploading(true);
-    try {
-      // Send only the file, no text fields needed for this separate action
-      const updatedUser = await userService.updateProfile({}, selectedFile);
-      
-      console.log("Uploaded avatar:", updatedUser.avatarUrl);
-      toast.success("Profile photo updated successfully!");
-      setIsUploadOpen(false);
-      setSelectedFile(null);
-      
-      // Force a reload or update context to show new image instantly
-      window.location.reload(); 
-    } catch (error: any) {
-      console.error("Avatar upload error:", error);
-      toast.error(getApiErrorMessage(error));
-    } finally {
-      setIsUploading(false);
-    }
+    updateProfile(
+      { data: {}, file: selectedFile },
+      {
+        onSuccess: () => {
+          setIsUploadOpen(false);
+          setSelectedFile(null);
+        },
+      }
+    );
   };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-lg bg-[#0E4F51] text-white">
-      {/* ... */}
-      
+    <div className="relative w-full overflow-hidden rounded-lg bg-[#0E4F51] text-white">      
       <div className="relative flex flex-col items-center gap-6 px-6 py-8 md:flex-row md:justify-between md:px-10 md:py-10">
         
-        {/* Left: Avatar & Info */}
         <div className="flex flex-col items-center gap-6 md:flex-row">
           <div className="relative">
             <Avatar className="h-28 w-28 border-4 border-[#1F6B6D] bg-white">
@@ -114,7 +95,6 @@ export function ProfileHero({ user }: ProfileHeroProps) {
             <p className="text-sm font-medium text-gray-200">Welcome,</p>
             <h1 className="text-3xl font-bold capitalize">{user.name || `${user.firstName} ${user.lastName}`}</h1>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-2 md:justify-start">
-               {/* Role Badge */}
                <span className="rounded bg-[#1F6B6D] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-white">
                 {user.role || "LEARNER"}
               </span>
@@ -127,11 +107,10 @@ export function ProfileHero({ user }: ProfileHeroProps) {
           </div>
         </div>
 
-        {/* Right: Stats */}
         <div className="flex items-center gap-4 rounded-xl bg-white/10 px-6 py-4 backdrop-blur-sm">
            <div className="flex flex-col items-center border-r border-white/20 pr-6">
              <div className="flex items-center gap-2">
-               <BadgeCheck className="h-5 w-5 text-[#FDB022]" /> {/* Gold color for badge icon */}
+               <BadgeCheck className="h-5 w-5 text-[#FDB022]" />
                <span className="text-2xl font-bold">1</span>
              </div>
              <span className="text-xs uppercase tracking-wide text-gray-300">Badges Earned</span>
@@ -139,7 +118,7 @@ export function ProfileHero({ user }: ProfileHeroProps) {
            
            <div className="flex flex-col items-center pl-2">
              <div className="flex items-center gap-2">
-               <BookOpen className="h-5 w-5 text-[#C89DFD]" /> {/* Purple color for book icon */}
+               <BookOpen className="h-5 w-5 text-[#C89DFD]" />
                <span className="text-2xl font-bold">1</span>
              </div>
              <span className="text-xs uppercase tracking-wide text-gray-300">Courses Completed</span>
@@ -147,7 +126,7 @@ export function ProfileHero({ user }: ProfileHeroProps) {
 
            <div className="flex flex-col items-center border-l border-white/20 pl-6">
              <div className="flex items-center gap-2">
-               <GraduationCap className="h-5 w-5 text-[#4ade80]" /> {/* Green color for cap icon */}
+               <GraduationCap className="h-5 w-5 text-[#4ade80]" />
                <span className="text-2xl font-bold">{user.enrollmentCount !== undefined ? user.enrollmentCount : 2}</span>
              </div>
              <span className="text-xs uppercase tracking-wide text-gray-300">Total Enrollments</span>

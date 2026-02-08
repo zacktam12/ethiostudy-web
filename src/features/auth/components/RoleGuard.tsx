@@ -1,41 +1,46 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
+import { useEffect } from 'react';
 
 interface RoleGuardProps {
-  allowedRoles: string[]; // e.g., ['ADMIN']
+  allowedRoles: string[];
   children: React.ReactNode;
 }
 
 export default function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
   const router = useRouter();
-  const [authorized, setAuthorized] = useState(false);
+  const { user, isLoading, isAuthenticated } = useAuth();
 
   useEffect(() => {
-    try {
-      const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
-      if (!userStr) {
-        router.replace('/auth/login'); // redirect if no user logged in
-        return;
-      }
+    if (isLoading) return;
 
-      const user = JSON.parse(userStr);
-      const role = (user.role || '').toString().toUpperCase();
+    if (!isAuthenticated || !user) {
+      router.replace('/auth/login');
+      return;
+    }
 
-      if (!allowedRoles.includes(role)) {
-        router.replace('/unauthorized'); // redirect if role not allowed
-        return;
-      }
-
-      setAuthorized(true); // user is allowed
-    } catch (err) {
-      console.error('RoleGuard error:', err);
+    const role = (user.role || '').toString().toUpperCase();
+    if (!allowedRoles.includes(role)) {
       router.replace('/unauthorized');
     }
-  }, [router, allowedRoles]);
+  }, [isLoading, isAuthenticated, user, allowedRoles, router]);
 
-  if (!authorized) return null; // or a loading spinner
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // If redirected, don't show children
+  if (!isAuthenticated || !user) return null;
+
+  const role = (user.role || '').toString().toUpperCase();
+  if (!allowedRoles.includes(role)) return null;
 
   return <>{children}</>;
 }

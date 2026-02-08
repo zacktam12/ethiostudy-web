@@ -10,29 +10,21 @@ export function getAvatarUrl(url?: string | null) {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("https")) return url;
   
-  // Assuming backend is at process.env.NEXT_PUBLIC_API_URL or default
-  // We need the BASE URL (e.g. localhost:3000), not necessarily /api/v1
-  // If NEXT_PUBLIC_API_URL includes /api/v1, we might need to strip it or us a separate env var.
-  // For now, let's assume relative paths need to be prepended with the backend origin.
-  
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-  // Remove /api/v1 if present to get base host for static files
   const baseUrl = apiUrl.replace('/api/v1', '');
   
   // Ensure url starts with /
   const cleanPath = url.startsWith('/') ? url : `/${url}`;
   
-  return `${baseUrl}${cleanPath}`;
+  return `${baseUrl}${cleanPath}?t=${new Date().getTime()}`;
 }
 
 export function getApiErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
     if (error.response) {
-      // Prioritize backend message if available
       const backendMessage = error.response.data?.message;
       if (backendMessage) return backendMessage;
 
-      // Fallback based on status code
       switch (error.response.status) {
         case 400:
           return "Bad Request. Please check your input.";

@@ -69,7 +69,6 @@ export function GeneralTab({ user }: GeneralTabProps) {
          <Card className="border shadow-sm">
           <CardContent className="space-y-8 p-6">
 
-            {/* Header */}
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-semibold text-foreground">
@@ -87,9 +86,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
               )}
             </div>
 
-            {/* Form Fields Wrapper */}
             <fieldset disabled={!isEditing} className="group space-y-8">
-                {/* Contact Info */}
                 <div className="space-y-4">
                   <h3 className="text-sm font-medium text-foreground">
                     Contact Information
@@ -126,7 +123,6 @@ export function GeneralTab({ user }: GeneralTabProps) {
 
                 <hr />
 
-                {/* Basic Info */}
                 <div className="space-y-4">
                   <h3 className="text-sm font-medium text-foreground">
                     Basic Information
@@ -181,7 +177,6 @@ export function GeneralTab({ user }: GeneralTabProps) {
                 </div>
             </fieldset>
 
-            {/* Footer */}
             {isEditing && (
               <div className="flex justify-end gap-2">
                 <Button 

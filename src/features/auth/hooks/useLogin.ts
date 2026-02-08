@@ -7,69 +7,66 @@ import { AuthService } from "@/services/auth.services";
 import { LoginRequest, AuthResponse, Tokens, User } from "../types";
 import { USER_QUERY_KEY } from "./useCurrentUser";
 
+interface LoginVariables {
+  data: LoginRequest;
+  rememberMe: boolean;
+}
+
 export function useLogin() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const resolveAuthPayload = (
-    response: AuthResponse,
-  ): { user?: User; tokens?: Tokens } => {
-    if (response?.data?.user && response?.data?.tokens) {
-      return response.data;
-    }
+  const getFullName = (user: User) =>
+    user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim();
 
-    return response as unknown as { user?: User; tokens?: Tokens };
-  };
-
-  return useMutation({
-    mutationFn: (variables: { data: LoginRequest; rememberMe: boolean }) =>
+  return useMutation<AuthResponse, Error, LoginVariables>({
+    mutationFn: (variables: LoginVariables) =>
       AuthService.login(variables.data),
-    onSuccess: (response: AuthResponse, variables) => {
-      const { user, tokens } = resolveAuthPayload(response);
+
+    onSuccess: (response: AuthResponse, variables: LoginVariables) => {
+      const user = response.data?.user || (response as unknown as { user: User }).user;
+      const tokens = response.data?.tokens || (response as unknown as { tokens: Tokens }).tokens;
 
       if (!user || !tokens) {
-        toast.error(
-          "Login succeeded but response payload is missing user or tokens.",
-        );
+        toast.error("Login succeeded but response is missing user or tokens.");
         return;
       }
 
-      // Store tokens based on "Remember Me"
-      // Store tokens based on "Remember Me"
+      // Constuct consistent user object
+      const userWithDerivedName = {
+        ...user,
+        name: user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim(),
+      };
+
+      // Store tokens and user
       const storage = variables.rememberMe ? localStorage : sessionStorage;
       storage.setItem("accessToken", tokens.accessToken);
       storage.setItem("refreshToken", tokens.refreshToken);
-      
-      // Ensure 'name' property exists for UI compatibility
-      if (!user.name && user.firstName && user.lastName) {
-        user.name = `${user.firstName} ${user.lastName}`;
-      }
-      
-      storage.setItem("user", JSON.stringify(user));
+      storage.setItem("user", JSON.stringify(userWithDerivedName));
 
-      // Update cache with login data for immediate UI feedback
-      queryClient.setQueryData(USER_QUERY_KEY, user);
-      
-      // Invalidate the query to trigger a refetch of the full user profile 
-      // (in case login response is a summary and misses details like bio, phone, etc.)
+      // Update cache
+      queryClient.setQueryData(USER_QUERY_KEY, userWithDerivedName);
       queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
 
       toast.success("Login successful! Redirecting...");
 
-      // Role-based redirection
-      // Ensure role comparison is case-insensitive to be safe
+      // Role-based redirect
       const role = (user.role || "").toString().toUpperCase();
-      
-      if (role === "ADMIN") {
-        router.push("/admin");
-      } else if (role === "TEACHER") {
-        router.push("/instructor");
-      } else if (role === "STUDENT") {
-        router.push("/student");
-      } else {
-        router.push("/");
+      switch (role) {
+        case "ADMIN":
+          router.push("/admin");
+          break;
+        case "TEACHER":
+          router.push("/instructor");
+          break;
+        case "STUDENT":
+          router.push("/student");
+          break;
+        default:
+          router.push("/");
       }
     },
+
     onError: (error: Error) => {
       toast.error(error.message || "Invalid credentials. Please try again.");
     },

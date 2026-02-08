@@ -42,14 +42,12 @@ export default function InstructorCTA() {
 
   return (
     <section className="py-24 bg-muted/20 relative overflow-hidden">
-      {/* Decorative background elements */}
       <div className="absolute top-10 left-10 h-32 w-32 rounded-full bg-primary/5 -translate-x-1/2 -translate-y-1/2 blur-3xl" />
       <div className="absolute bottom-10 right-10 h-40 w-40 rounded-full bg-secondary/5 translate-x-1/2 translate-y-1/2 blur-3xl" />
 
       <div className="mx-auto max-w-6xl px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center rounded-2xl border bg-background p-8 lg:p-12 shadow-lg">
           
-          {/* Left Content */}
           <div className="max-w-lg">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Become an Instructor
@@ -58,7 +56,6 @@ export default function InstructorCTA() {
               Share your expertise, inspire learners across Ethiopia, and earn by teaching what you know best.
             </p>
 
-            {/* Benefit Points */}
             <div className="mt-5 space-y-2">
               <div className="flex items-center gap-3">
                 <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10">
@@ -80,7 +77,6 @@ export default function InstructorCTA() {
               </div>
             </div>
 
-            {/* Buttons */}
             <div className="mt-6 flex flex-col sm:flex-row gap-4">
               <Link href="/teacher-apply" className="inline-block">
                 <Button 
@@ -95,7 +91,6 @@ export default function InstructorCTA() {
             </div>
           </div>
 
-          {/* Right Visual - Carousel */}
           <div className="relative group">
             <div className="rounded-xl border bg-gradient-to-br from-muted/20 to-background p-3 shadow-md transition-all duration-500">
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
@@ -110,7 +105,6 @@ export default function InstructorCTA() {
                   priority={true}
                 />
                 
-                {/* Navigation Arrows */}
                 <button 
                   onClick={(e) => { e.preventDefault(); prev(); }}
                   className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/30 text-white hover:bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -126,7 +120,6 @@ export default function InstructorCTA() {
                   <ChevronRight className="h-5 w-5" />
                 </button>
 
-                {/* Dots Indicator */}
                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
                   {testimonials.map((_, idx) => (
                     <div 
@@ -137,7 +130,6 @@ export default function InstructorCTA() {
                 </div>
               </div>
 
-              {/* Testimonial Text */}
               <div className="mt-3 min-h-[4rem] transition-opacity duration-300">
                 <p className="text-xs sm:text-sm font-medium text-foreground italic line-clamp-2">
                   "{testimonials[current].quote}"
