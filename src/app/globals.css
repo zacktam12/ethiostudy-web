@@ -55,7 +55,7 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0.005 145);
+  --background: oklch(100% 0.00011 271.152);
   --foreground: oklch(0.145 0.01 145);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0.01 145);
@@ -65,7 +65,7 @@
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(95.453% 0.02567 184.977);
   --secondary-foreground: oklch(0.205 0.05 145);
-  --muted: oklch(0.96 0.01 145);
+  --muted: oklch(98.2% 0.00499 146.58);
   --muted-foreground: oklch(0.556 0.02 145);
   --accent: oklch(0.94 0.05 145);
   --accent-foreground: oklch(0.205 0.05 145);

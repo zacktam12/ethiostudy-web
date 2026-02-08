@@ -19,23 +19,33 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: ({ data, file }: UpdateProfileVariables) =>
       userService.updateProfile(data, file),
+
     onSuccess: (updatedUser: User) => {
-      // Update the user data in the cache immediately
-      queryClient.setQueryData(USER_QUERY_KEY, updatedUser);
-      
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        localStorage.setItem('user', JSON.stringify(updatedUser));
-      }
-      const sessionUser = sessionStorage.getItem('user');
-      if (sessionUser) {
-        sessionStorage.setItem('user', JSON.stringify(updatedUser));
+      // 1️⃣ Construct derived fields (consistency with useCurrentUser)
+      const userWithDerivedName = {
+        ...updatedUser,
+        name: updatedUser.name || `${updatedUser.firstName || ""} ${updatedUser.lastName || ""}`.trim(),
+      };
+
+      // 2️⃣ Update react-query cache
+      queryClient.setQueryData(USER_QUERY_KEY, userWithDerivedName);
+
+      // 3️⃣ Invalidate to ensure fresh data
+      queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+
+      // 4️⃣ Sync local/session storage
+      if (typeof window !== "undefined") {
+        if (localStorage.getItem("user")) {
+          localStorage.setItem("user", JSON.stringify(userWithDerivedName));
+        }
+        if (sessionStorage.getItem("user")) {
+          sessionStorage.setItem("user", JSON.stringify(userWithDerivedName));
+        }
       }
 
-      queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
-      
       toast.success("Profile updated successfully!");
     },
+
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error));
     },

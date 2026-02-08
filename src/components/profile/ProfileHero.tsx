@@ -13,9 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { FileUploadDropzone } from "@/components/common/FileUploadDropzone";
-import { toast } from "sonner";
-import { userService } from "@/services/userService";
-import { getApiErrorMessage, getAvatarUrl } from "@/lib/utils";
+import { getAvatarUrl } from "@/lib/utils";
+import { useUpdateProfile } from "@/features/profile/hooks/useUpdateProfile";
 
 interface ProfileHeroProps {
   user: User;
@@ -24,26 +23,20 @@ interface ProfileHeroProps {
 export function ProfileHero({ user }: ProfileHeroProps) {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const { mutate: updateProfile, isPending: isUploading } = useUpdateProfile();
   
-  const handleUpload = async () => {
+  const handleUpload = () => {
     if (!selectedFile) return;
 
-    setIsUploading(true);
-    try {
-      const updatedUser = await userService.updateProfile({}, selectedFile);
-      
-      toast.success("Profile photo updated successfully!");
-      setIsUploadOpen(false);
-      setSelectedFile(null);
-      
-      window.location.reload(); 
-    } catch (error: any) {
-      console.error("Avatar upload error:", error);
-      toast.error(getApiErrorMessage(error));
-    } finally {
-      setIsUploading(false);
-    }
+    updateProfile(
+      { data: {}, file: selectedFile },
+      {
+        onSuccess: () => {
+          setIsUploadOpen(false);
+          setSelectedFile(null);
+        },
+      }
+    );
   };
 
   return (

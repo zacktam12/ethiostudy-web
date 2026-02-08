@@ -1,95 +1,102 @@
-import axios from 'axios';
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
 
 export const api = axios.create({
   baseURL: BASE_URL,
-  withCredentials: true, 
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  withCredentials: true,
 });
 
+/* ------------------------------
+   Request Interceptor
+------------------------------- */
 api.interceptors.request.use(
-  (config) => {
-    const token = typeof window !== 'undefined' 
-      ? (localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken'))
-      : null;
-      
+  (config: InternalAxiosRequestConfig) => {
+    if (typeof window === "undefined") return config;
+
+    const token =
+      localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
+
+    // Ensure headers exist
+    config.headers = config.headers ?? {};
+
+    // Correct way to assign Authorization
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      (config.headers as Record<string, string>).Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
+/* ------------------------------
+   Response Interceptor
+------------------------------- */
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
+  async (
+    error: AxiosError & { config: InternalAxiosRequestConfig & { _retry?: boolean } }
+  ) => {
     const originalRequest = error.config;
 
-    // Prevent infinite loops if refresh endpoint itself fails
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/refresh')) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes("/auth/refresh")
+    ) {
       originalRequest._retry = true;
 
-      const refreshToken = typeof window !== 'undefined' 
-        ? (localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken')) 
-        : null;
+      if (typeof window === "undefined") return Promise.reject(error);
+
+      const refreshToken =
+        localStorage.getItem("refreshToken") || sessionStorage.getItem("refreshToken");
 
       if (refreshToken) {
         try {
           const response = await axios.post(
-             `${BASE_URL}/auth/refresh`, 
-             {}, 
-             {
-               headers: {
-                 Authorization: `Bearer ${refreshToken}`
-               }
-             }
+            `${BASE_URL}/auth/refresh`,
+            {},
+            { headers: { Authorization: `Bearer ${refreshToken}` } }
           );
 
-          if (response.data && response.data.tokens) {
-            const { accessToken: newAccessToken, refreshToken: newRefreshToken } = response.data.tokens;
+          if (response.data?.tokens) {
+            const { accessToken, refreshToken: newRefreshToken } = response.data.tokens;
 
-            const isLocal = !!localStorage.getItem('refreshToken');
-            const storage = isLocal ? localStorage : sessionStorage;
-            
-            storage.setItem('accessToken', newAccessToken);
-            storage.setItem('refreshToken', newRefreshToken);
+            const storage = localStorage.getItem("refreshToken") ? localStorage : sessionStorage;
+            storage.setItem("accessToken", accessToken);
+            storage.setItem("refreshToken", newRefreshToken);
 
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+            // Ensure headers exist before assigning
+            originalRequest.headers = originalRequest.headers ?? {};
+            (originalRequest.headers as Record<string, string>).Authorization = `Bearer ${accessToken}`;
+
             return api(originalRequest);
           }
         } catch (refreshError) {
           console.error("Token refresh failed:", refreshError);
-           if (typeof window !== 'undefined') {
-              localStorage.removeItem('accessToken');
-              localStorage.removeItem('refreshToken');
-              localStorage.removeItem('user');
-              sessionStorage.removeItem('accessToken');
-              sessionStorage.removeItem('refreshToken');
-              sessionStorage.removeItem('user');
-              
-              window.location.href = '/auth/login';
-           }
+          logoutUser();
         }
+      } else {
+        logoutUser();
       }
     }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-       if (typeof window !== 'undefined') {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          localStorage.removeItem('user');
-          sessionStorage.removeItem('accessToken');
-          sessionStorage.removeItem('refreshToken');
-          sessionStorage.removeItem('user');
-          
-          window.location.href = '/auth/login';
-       }
+      logoutUser();
     }
 
     return Promise.reject(error);
   }
 );
+
+/* ------------------------------
+   Helper: Logout user
+------------------------------- */
+function logoutUser() {
+  if (typeof window !== "undefined") {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = "/auth/login";
+  }
+}

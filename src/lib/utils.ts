@@ -16,7 +16,7 @@ export function getAvatarUrl(url?: string | null) {
   // Ensure url starts with /
   const cleanPath = url.startsWith('/') ? url : `/${url}`;
   
-  return `${baseUrl}${cleanPath}`;
+  return `${baseUrl}${cleanPath}?t=${new Date().getTime()}`;
 }
 
 export function getApiErrorMessage(error: unknown): string {
