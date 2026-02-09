@@ -7,10 +7,25 @@ import { GeneralTab } from "@/components/profile/GeneralTab";
 import { SecurityTab } from "@/components/profile/SecurityTab";
 import { PublicProfileTab } from "@/components/profile/PublicProfileTab";
 import { ProfileHero } from "@/components/profile/ProfileHero";
-import { Medal, User as UserIcon, Shield, Globe } from "lucide-react";
+import { ApplicationStatus, ApplicationStatusType } from "@/components/teach/ApplicationStatus";
+import { ApplicationDecisionModal } from "@/components/teach/ApplicationDecisionModal";
+import { useState, useEffect } from "react";
+import { Globe, GraduationCap, Medal, Shield, UserIcon } from "lucide-react";
 
 export default function ProfilePage() {
   const { data: user, isLoading } = useCurrentUser();
+  const [showDecisionModal, setShowDecisionModal] = useState(false);
+  
+  // Mock data for demonstration - in real app this comes from user profile/application data
+  const applicationStatus = "rejected" as ApplicationStatusType;
+  const rejectionReason = "Your bio is too short. Please provide more details about your teaching experience.";
+
+  useEffect(() => {
+    // Show modal if application is approved or rejected
+    if (applicationStatus === "approved" || applicationStatus === "rejected") {
+        setShowDecisionModal(true);
+    }
+  }, []);
 
   if (isLoading) {
     return <ProfileSkeleton />;
@@ -33,6 +48,16 @@ export default function ProfilePage() {
             <UserIcon className="h-4 w-4" />
             Profile
           </TabsTrigger>
+
+          {/* Moved Instructor Status here */}
+          <TabsTrigger 
+            value="application-status"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+          >
+            <GraduationCap className="h-4 w-4" />
+            Instructor Status
+          </TabsTrigger>
+
           <TabsTrigger 
             value="public-profile"
             className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
@@ -55,9 +80,18 @@ export default function ProfilePage() {
             Badges & Certificates
           </TabsTrigger>
         </TabsList>
+        
         <TabsContent value="profile" className="space-y-4">
            <GeneralTab user={user} />
         </TabsContent>
+        
+        <TabsContent value="application-status" className="space-y-4">
+          <ApplicationStatus 
+            status={applicationStatus} 
+            rejectionReason={rejectionReason}
+          />
+        </TabsContent>
+
         <TabsContent value="public-profile" className="space-y-4">
           <PublicProfileTab />
         </TabsContent>
@@ -68,6 +102,14 @@ export default function ProfilePage() {
           Badges & Certificates Content
         </TabsContent>
       </Tabs>
+
+      {/* Application Decision Modal */}
+      <ApplicationDecisionModal 
+        isOpen={showDecisionModal} 
+        onClose={() => setShowDecisionModal(false)}
+        status={applicationStatus === "approved" ? "approved" : "rejected"}
+        rejectionReason={rejectionReason}
+      />
     </div>
   );
 }
