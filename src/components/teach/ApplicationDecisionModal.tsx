@@ -4,7 +4,9 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { X, Check, LayoutDashboard, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, getAvatarUrl } from "@/lib/utils";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 
 interface ApplicationDecisionModalProps {
   status: "approved" | "rejected";
@@ -14,9 +16,12 @@ interface ApplicationDecisionModalProps {
 }
 
 export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionReason }: ApplicationDecisionModalProps) {
+    const { user } = useAuth();
     if (!isOpen) return null;
 
     const isApproved = status === "approved";
+    const firstName = user?.name?.split(" ")[0] || "Teacher";
+
 
     // For the approved state, we want to match the uploaded design exactly
     if (isApproved) {
@@ -48,9 +53,12 @@ export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionRea
                              <div className="relative">
                                 {/* <div className="absolute inset-0 rounded-full border-4 border-primary/40 dark:border-primary/40 animate-spin-slow" style={{ animationDuration: '10s' }} /> */}
                                 <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-zinc-900 shadow-xl relative z-10 bg-amber-100 flex items-center justify-center">
-                                     {/* Placeholder Illustration - In a real app, use the user's avatar or a verified teacher illustration */}
-                                     {/* Using a larger emoji to represent the illustration for now */}
-                                     <span className="text-5xl">👩‍🏫</span>
+                                    <Avatar className="h-28 w-28 border-4 border-[#1F6B6D] bg-white">
+                                        <AvatarImage src={user?.avatarUrl ? getAvatarUrl(user.avatarUrl) : undefined} alt={user?.name || "User"} />
+                                        <AvatarFallback className="text-3xl font-bold text-[#0E4F51]">
+                                            {(user?.name || user?.firstName || "U").charAt(0).toUpperCase()}
+                                        </AvatarFallback>
+                                    </Avatar>
                                 </div>
                                 <div className="absolute bottom-0 right-0 z-20 bg-primary text-primary-foreground rounded-full p-1 border-4 border-white dark:border-zinc-900 shadow-sm">
                                     <Check className="w-4 h-4 stroke-[4]" />
@@ -59,10 +67,11 @@ export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionRea
                         </div>
 
                         <DialogTitle className="text-2xl font-bold tracking-tight text-foreground mb-3 leading-tight">
-                            Congratulations!<br />
+                            Congratulations, {firstName}!<br />
                             You&apos;re Now a Verified<br />
                             Teacher
                         </DialogTitle>
+
                         
                         <DialogDescription className="text-sm text-center text-muted-foreground leading-relaxed mb-8 max-w-[280px] mx-auto">
                             Welcome to the Ethio-Study educator community. 

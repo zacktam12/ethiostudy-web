@@ -1,5 +1,5 @@
-import { CheckCircle2, Clock, MoreHorizontal, GraduationCap, FileText, ChevronRight, Mail, AlertTriangle, XCircle, File } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { CheckCircle2, Clock, MoreHorizontal, GraduationCap, FileText, ChevronRight, Mail, AlertTriangle, XCircle, File, MessageSquare, ShieldCheck, User, Download, ExternalLink } from "lucide-react";
+import { cn, getFileUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,67 +7,83 @@ import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
+import { TeacherProfile } from "@/features/auth/types";
 
-interface ApplicationData {
-  headline: string;
-  bio: string;
-  expertise: { value: string }[];
-  documentType: string;
-  documentName?: string;
+export interface ApplicationStatusProps {
+  teacherProfile: TeacherProfile;
+  email: string;
 }
 
-export type ApplicationStatusType = "submitted" | "under_review" | "approved" | "rejected" | "changes_requested";
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
 
-interface ApplicationStatusProps {
-  status: ApplicationStatusType;
-  adminNote?: string;
-  rejectionReason?: string;
-  applicationData?: ApplicationData;
-  applicationId?: string;
-}
+const formatTime = (dateString: string) => {
+  return new Date(dateString).toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+};
 
-export function ApplicationStatus({ status, adminNote, rejectionReason, applicationData, applicationId = "APP-2023-78241" }: ApplicationStatusProps) {
+export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusProps) {
+  const { status, verifications, createdAt, updatedAt } = teacherProfile;
+  const latestVerification = verifications?.[0];
+  
+  // Format dates
+  const submittedDate = formatDate(createdAt);
+  const submittedTime = formatTime(createdAt);
+  
+
+
+  const isRejected = status === "REJECTED";
+  const isApproved = status === "APPROVED";
+  // Assuming we don't have a "CHANGES_REQUESTED" status in the backend yet, but logic is here if needed.
+  const isChangesRequested = false; 
+
+  // Steps are only shown when status is PENDING
   const steps = [
     {
       id: "submitted",
       label: "Application Submitted",
-      date: "Oct 24, 2023",
-      time: "14:30",
+      date: `${submittedDate} • ${submittedTime}`,
+      description: "Your application has been received",
       icon: CheckCircle2,
       status: "completed",
     },
     {
       id: "under_review",
       label: "Under Review",
-      description: "Estimated completion: 2-3 days",
+      description: "Estimated completion: 24-48 hours",
       icon: MoreHorizontal,
       status: "current",
     },
     {
-      id: "approved",
-      label: "Ready to Teach",
-      description: "Start creating courses",
-      icon: GraduationCap,
+      id: "decision",
+      label: "Final Decision",
+      description: "We will notify you via email",
+      icon: File,
       status: "pending",
-    },
+    }
   ];
 
-  const currentStepIndex = status === "submitted" ? 0 
-                         : status === "under_review" ? 1 
-                         : status === "rejected" || status === "changes_requested" ? 1 // Stay on review step but show error
-                         : 2;
+  const currentStepIndex = 1; // Always at second step when pending loop is active
+  const progressPercentage = 50; // Halfway through the 3-step process (Step 1 -> Step 2 -> Step 3)
 
-  const progressPercentage = (currentStepIndex / (steps.length - 1)) * 100;
+
   
-  const isRejected = status === "rejected";
-  const isChangesRequested = status === "changes_requested";
 
-  const statusColor = isRejected ? "text-destructive" : isChangesRequested ? "text-amber-600" : "text-primary";
-  const statusBg = isRejected ? "bg-destructive/10" : isChangesRequested ? "bg-amber-50 dark:bg-amber-950/20" : "bg-primary/10";
-  const statusBorder = isRejected ? "border-destructive/20" : isChangesRequested ? "border-amber-200 dark:border-amber-900/30" : "border-primary/20";
+
+  const statusColor = isRejected ? "text-destructive" : isApproved ? "text-green-600" : isChangesRequested ? "text-amber-600" : "text-primary";
+  const statusBg = isRejected ? "bg-destructive/10" : isApproved ? "bg-green-100 dark:bg-green-900/20" : isChangesRequested ? "bg-amber-50 dark:bg-amber-950/20" : "bg-primary/10";
+  const statusBorder = isRejected ? "border-destructive/20" : isApproved ? "border-green-200 dark:border-green-900/30" : isChangesRequested ? "border-amber-200 dark:border-amber-900/30" : "border-primary/20";
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 py-8 px-4 sm:px-6">
+    <div className="max-w-6xl mx-auto space-y-6 py-8 px-4 sm:px-6">
       {/* Header Section */}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Application Status</h1>
@@ -82,30 +98,29 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className={cn("text-xl font-semibold flex items-center gap-2", statusColor)}>
-                  {isRejected ? "Application Rejected" : isChangesRequested ? "Changes Requested" : "Under Review"}
+                  {isRejected ? "Application Rejected" : isChangesRequested ? "Changes Requested" : (isApproved ? "Application Approved" : "Under Review")}
                 </h2>
                 <p className="text-sm text-muted-foreground mt-1">
                   {isRejected 
                     ? "Your application was not approved." 
-                    : isChangesRequested 
-                    ? "Please update your application based on feedback." 
-                    : `Step ${currentStepIndex + 1} of ${steps.length} • Estimated completion in 2-3 days`}
+                    : (isApproved 
+                        ? "Congratulations! You are now an instructor." 
+                        : "Our team is reviewing your application.")}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center", statusBg)}>
                    {isRejected ? <XCircle className="w-4 h-4 text-destructive" /> 
-                   : isChangesRequested ? <AlertTriangle className="w-4 h-4 text-amber-600" />
-                   : <Clock className="w-4 h-4 text-primary" />}
+                   : (isApproved ? <CheckCircle2 className="w-4 h-4 text-green-600" /> : <Clock className="w-4 h-4 text-primary" />)}
                 </div>
                 <span className={cn("text-sm font-medium", statusColor)}>
-                  {isRejected ? "Rejected" : isChangesRequested ? "Action Required" : "In Progress"}
+                  {status}
                 </span>
               </div>
             </div>
 
             {/* Admin Note / Rejection Reason */}
-            {(adminNote || rejectionReason) && (
+            {(latestVerification?.adminNotes) && (
                 <div className={cn("rounded-lg p-4 border flex items-start gap-3", statusBg, statusBorder)}>
                     <div className="mt-0.5">
                         {isRejected ? <XCircle className="w-5 h-5 text-destructive" /> : <AlertTriangle className="w-5 h-5 text-amber-600" />}
@@ -115,28 +130,32 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
                             {isRejected ? "Rejection Reason" : "Admin Note"}
                         </h4>
                         <p className="text-sm text-foreground/80">
-                            {rejectionReason || adminNote}
+                            {latestVerification.adminNotes}
                         </p>
                     </div>
                 </div>
             )}
 
-            {/* Progress Bar */}
-            {!isRejected && (
+            {/* Progress Bar - Only valid if PENDING */}
+            {status === "PENDING" && (
                 <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                     <span className="font-medium">{Math.round(progressPercentage)}% Complete</span>
                     <span className="text-muted-foreground">{currentStepIndex + 1}/{steps.length} steps</span>
                 </div>
-                <Progress value={progressPercentage} className={cn("h-2", isRejected ? "bg-destructive/20" : "")} indicatorClassName={isRejected ? "bg-destructive" : undefined} />
+                <Progress 
+                    value={progressPercentage} 
+                    className="h-2" 
+                />
                 </div>
             )}
 
-            {/* Stepper */}
+            {/* Stepper - Only valid if PENDING */}
+            {status === "PENDING" && (
             <div className="relative pt-4">
               <div className="absolute top-9 left-0 right-0 h-0.5 bg-muted" />
               <div 
-                className={cn("absolute top-9 left-0 h-0.5 transition-all duration-500 ease-out", isRejected ? "bg-destructive" : "bg-primary")}
+                className="absolute top-9 left-0 h-0.5 bg-primary transition-all duration-500 ease-out"
                 style={{ width: `${progressPercentage}%` }}
               />
               
@@ -151,16 +170,16 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
                       <div className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300",
                         isCompleted 
-                          ? "bg-primary border-primary text-primary-foreground shadow-sm" 
+                          ? "bg-primary border-primary text-primary-foreground shadow-sm"
                           : isCurrent 
-                          ? cn("bg-white shadow-lg", isRejected ? "border-destructive shadow-destructive/20" : "border-primary shadow-primary/20")
+                          ? "bg-white shadow-lg border-primary shadow-primary/20"
                           : "bg-muted/50 border-muted",
                         isCurrent && "scale-110"
                       )}>
                         <step.icon className={cn(
                           "w-5 h-5",
-                          isCompleted && "text-primary-foreground",
-                          isCurrent && (isRejected ? "text-destructive" : "text-primary"),
+                          isCompleted && "text-white",
+                          isCurrent && "text-primary",
                           isPending && "text-muted-foreground"
                         )} />
                       </div>
@@ -169,20 +188,19 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
                         <p className={cn(
                           "text-sm font-semibold",
                           isCompleted ? "text-primary" : 
-                          isCurrent ? (isRejected ? "text-destructive" : "text-foreground") : 
+                          isCurrent ? "text-foreground" : 
                           "text-muted-foreground"
                         )}>
                           {step.label}
                         </p>
-                        {(step.date || step.description) && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {step.date ? (
-                              <span className="flex items-center justify-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                {step.date}
-                              </span>
-                            ) : step.description}
-                          </p>
+                        {(step.date && isCompleted) ? (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {step.date}
+                            </p>
+                        ) : (
+                             <p className="text-xs text-muted-foreground mt-1">
+                                {step.description}
+                             </p>
                         )}
                       </div>
                     </div>
@@ -190,22 +208,23 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
                 })}
               </div>
             </div>
+            )}
           </div>
         </CardContent>
       </Card>
 
       {/* Status Details Card */}
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid lg:grid-cols-5 gap-6">
         {/* Main Status Card */}
-        <Card className="lg:col-span-2 border-border/50 pt-6">
+        <Card className="lg:col-span-3 border-border/50 pt-6">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-lg bg-primary/10 dark:bg-primary/30 flex items-center justify-center">
                 <Clock className="w-5 h-5 text-primary dark:text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold">Review In Progress</h3>
-                <CardDescription>Application ID: {applicationId}</CardDescription>
+                <h3 className="text-lg font-semibold">Application Details</h3>
+                <CardDescription>Application ID: {teacherProfile.id.slice(-8).toUpperCase()}</CardDescription>
               </div>
             </CardTitle>
           </CardHeader>
@@ -214,22 +233,36 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
               <h4 className="font-medium text-sm text-muted-foreground">WHAT&apos;S HAPPENING NOW</h4>
               <ul className="space-y-3">
                 <li className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <CheckCircle2 className="w-3 h-3 text-green-600 dark:text-green-400" />
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 bg-green-100">
+                    <CheckCircle2 className="w-3 h-3 text-green-600" />
                   </div>
-                  <span className="text-sm">Our team is verifying your credentials and documents</span>
+                  <span className="text-sm">Application submitted successfully</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-primary/20 dark:bg-primary/30 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary dark:bg-primary/80 animate-pulse" />
+                  <div className={cn("w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5", status === "PENDING" ? "bg-primary/20" : "bg-green-100")}>
+                     {status === "PENDING" ? (
+                        <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                     ) : (
+                        <CheckCircle2 className="w-3 h-3 text-green-600" />
+                     )}
                   </div>
-                  <span className="text-sm">Background check and expertise validation</span>
+                  <span className="text-sm">
+                      {status === "PENDING" ? "Reviewing credentials and documents" : "Credentials and documents reviewed"}
+                  </span>
                 </li>
-                <li className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-muted-foreground/50" />
+                 <li className="flex items-start gap-3">
+                  <div className={cn("w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5", isApproved ? "bg-green-100" : isRejected ? "bg-red-100" : "bg-muted")}>
+                     {isApproved ? (
+                        <CheckCircle2 className="w-3 h-3 text-green-600" />
+                     ) : isRejected ? (
+                        <XCircle className="w-3 h-3 text-red-600" />
+                     ) : (
+                        <div className="w-2 h-2 rounded-full bg-muted-foreground/50" />
+                     )}
                   </div>
-                  <span className="text-sm text-muted-foreground">Final approval and onboarding</span>
+                  <span className={cn("text-sm", isRejected ? "text-destructive font-medium" : isApproved ? "text-green-600 font-medium" : "text-muted-foreground")}>
+                      {isApproved ? "Application Approved" : isRejected ? "Application Rejected" : "Final decision pending"}
+                  </span>
                 </li>
               </ul>
             </div>
@@ -239,7 +272,7 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
                 <Mail className="w-5 h-5 text-primary dark:text-primary mt-0.5" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium">Notifications will be sent to:</p>
-                  <p className="text-sm text-muted-foreground">abebe.bekele@example.com</p>
+                  <p className="text-sm text-muted-foreground">{email}</p>
                 </div>
               </div>
             </div>
@@ -247,170 +280,357 @@ export function ApplicationStatus({ status, adminNote, rejectionReason, applicat
         </Card>
 
         {/* Timeline Card */}
-        <Card className="border-border/50 pt-6">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-lg">Timeline</CardTitle>
-            <CardDescription>Recent updates</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-4">
-              <div className="flex gap-3 relative pl-6">
-                <div className="absolute left-0 top-0 bottom-0 w-px bg-primary" />
-                <div className="w-3 h-3 rounded-full bg-primary absolute left-[-1px] top-0" />
-                <div>
-                  <p className="text-sm font-medium">Application Submitted</p>
-                  <p className="text-xs text-muted-foreground">Oct 24, 2023 • 14:30</p>
-                  <p className="text-xs text-muted-foreground mt-1">Your application has been received</p>
-                </div>
+<Card className="border pt-6 lg:col-span-2">
+  <CardHeader>
+    <div className="flex items-center gap-3">
+      <Clock className="h-5 w-5 text-muted-foreground" />
+      <div>
+        <CardTitle className="text-lg">Application Timeline</CardTitle>
+        <CardDescription>Progress and updates</CardDescription>
+      </div>
+    </div>
+  </CardHeader>
+  
+  <CardContent>
+    <div className="space-y-6">
+      {/* Submitted */}
+      <div className="relative">
+        {/* Vertical line connecting to next step - starts from middle of bullet */}
+        <div className="absolute left-2.5 top-2.5 bottom-0 w-0.5 bg-primary" />
+        <div className="relative pl-8 flex gap-4">
+          {/* Bullet */}
+          <div className="absolute left-1 top-1.5 h-3.5 w-3.5 rounded-full bg-primary border-2 border-background z-10" />
+          
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <p className="font-medium text-sm leading-none pt-1">Application Submitted</p>
+              <Badge variant="outline" className="text-[10px] py-0 h-5">
+                Completed
+              </Badge>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {submittedDate} at {submittedTime}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Review Started */}
+      {(status !== "PENDING" || (new Date().getTime() - new Date(createdAt).getTime() > 3600000)) && (
+        <div className="relative pt-6">
+           {/* Vertical line from previous step */}
+          <div className={cn(
+            "absolute left-2.5 -top-6 bottom-0 w-0.5",
+            (status === "APPROVED" || status === "REJECTED") ? "bg-primary" : "bg-muted"
+          )} />
+          
+          <div className="relative pl-8 flex gap-4">
+            {/* Bullet */}
+            <div className={cn(
+              "absolute left-1 top-1.5 h-3.5 w-3.5 rounded-full border-2 border-background z-10",
+              (status === "APPROVED" || status === "REJECTED") 
+                ? "bg-primary" 
+                : "bg-muted"
+            )} />
+            
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <p className="font-medium text-sm leading-none pt-1">Review Started</p>
+                <Badge 
+                  variant={status === "PENDING" ? "secondary" : "outline"}
+                  className="text-[10px] py-0 h-5"
+                >
+                  {status === "PENDING" ? "In Progress" : "Completed"}
+                </Badge>
               </div>
-              <div className="flex gap-3 relative pl-6">
-                <div className="absolute left-0 top-0 bottom-0 w-px bg-muted" />
-                <div className="w-3 h-3 rounded-full bg-muted absolute left-[-1px] top-0" />
+              <p className="text-sm text-muted-foreground">
+                {status === "PENDING" 
+                  ? "Currently being reviewed" 
+                  : `${formatDate(createdAt)} at ${formatTime(new Date(new Date(createdAt).getTime() + 3600000).toISOString())}`}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Decision Made */}
+      {(isApproved || isRejected) && (
+        <div className="relative pt-6">
+           {/* Vertical line from previous step */}
+          <div className={cn(
+            "absolute left-2.5 -top-6 bottom-0 w-0.5",
+             isApproved ? "bg-green-500" : isRejected ? "bg-transparent" : "bg-muted" 
+             // If rejected, line stops at bullet. If approved, continues.
+          )} />
+          
+          <div className="relative pl-8 flex gap-4">
+            {/* Bullet */}
+            <div className={cn(
+              "absolute left-1 top-1.5 h-3.5 w-3.5 rounded-full border-2 border-background z-10",
+              isApproved ? "bg-green-500" : "bg-destructive"
+            )} />
+            
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <p className="font-medium text-sm leading-none pt-1">
+                  {isApproved ? "Application Approved" : "Application Rejected"}
+                </p>
+                <Badge 
+                  variant={isApproved ? "default" : "destructive"}
+                  className="text-[10px] py-0 h-5"
+                >
+                  {isApproved ? "Approved" : "Rejected"}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {formatDate(updatedAt)} at {formatTime(updatedAt)}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Instructor Activation (only if approved) */}
+      {isApproved && (
+        <div className="relative pt-6">
+           {/* Vertical line from previous step (ends here) */}
+          <div className="absolute left-2.5 -top-6 h-8 w-0.5 bg-green-500" />
+          
+          <div className="relative pl-8 flex gap-4">
+            {/* Bullet */}
+            <div className="absolute left-1 top-1.5 h-3.5 w-3.5 rounded-full bg-green-500 border-2 border-background z-10" />
+            
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <p className="font-medium text-sm leading-none pt-1">Instructor Account Activated</p>
+                <Badge variant="outline" className="text-[10px] py-0 h-5 bg-green-500/10 text-green-600 border-green-200">
+                  Active
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {formatDate(updatedAt)} at {formatTime(updatedAt)}
+              </p>
+              <div className="flex items-center gap-2 mt-1 text-sm text-green-600">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Welcome to the team!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pending / Current Status */}
+      {status === "PENDING" && (
+        <div className="relative pt-6">
+          {/* Vertical line from previous step (ends here) */}
+          <div className="absolute left-2.5 -top-6 h-8 w-0.5 bg-muted" />
+          
+          <div className="relative pl-8 flex gap-4">
+            {/* Bullet */}
+            <div className="absolute left-1 top-1.5 h-3.5 w-3.5 rounded-full bg-muted border-2 border-background z-10" />
+            
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <p className="font-medium text-sm leading-none pt-1">Decision</p>
+                <Badge variant="secondary" className="text-[10px] py-0 h-5">
+                  Pending
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Estimated completion: 1-3 business days
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  </CardContent>
+</Card>
+</div>
+
+      {/* Application Details */}
+<div className="space-y-6">
+  {/* Header */}
+  <div className="flex items-center justify-between">
+    <div>
+      <h3 className="text-xl font-semibold tracking-tight">Application Details</h3>
+      <p className="text-sm text-muted-foreground mt-1">Submitted on {formatDate(teacherProfile.createdAt)}</p>
+    </div>
+    
+    <div className="flex items-center gap-3">
+      <Badge variant={status === "APPROVED" ? "default" : status === "REJECTED" ? "destructive" : "secondary"}>
+        {status}
+      </Badge>
+      
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm" className="gap-2">
+            View Details
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Application Overview</DialogTitle>
+            <DialogDescription>
+              Application ID: {teacherProfile.id.toUpperCase()}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            {/* Professional Info */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-sm text-muted-foreground">PROFESSIONAL INFORMATION</h4>
+              <div className="space-y-4">
                 <div>
-                  <p className="text-sm font-medium">Review Started</p>
-                  <p className="text-xs text-muted-foreground">Oct 25, 2023 • 09:15</p>
-                  <p className="text-xs text-muted-foreground mt-1">Initial screening completed</p>
+                  <p className="text-sm text-muted-foreground mb-1">Headline</p>
+                  <p className="font-medium">{teacherProfile.headline}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground mb-1">Bio</p>
+                  <p className="text-sm leading-relaxed">{teacherProfile.bio}</p>
                 </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
 
-      {/* Application Details */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Application Details</h3>
-          
-          <Dialog>
-            <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="text-sm gap-1 hover:bg-primary/5 hover:text-primary">
-                    View full application
-                    <ChevronRight className="w-4 h-4" />
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle className="text-2xl font-bold flex items-center gap-2">
-                        <FileText className="w-6 h-6 text-primary" />
-                        Full Application Details
-                    </DialogTitle>
-                    <DialogDescription>
-                        Submitted on Oct 24, 2023 • Application ID: {applicationId}
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="space-y-6 mt-4">
-                    {/* Basic Info */}
-                    <div className="space-y-3">
-                        <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground border-b pb-1">Basic Information</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <p className="text-sm text-muted-foreground">Professional Headline</p>
-                                <p className="font-medium">{applicationData?.headline || "Senior Mathematics Educator"}</p>
-                            </div>
-                        </div>
-                        <div>
-                            <p className="text-sm text-muted-foreground">Bio</p>
-                            <p className="text-sm leading-relaxed mt-1">{applicationData?.bio || "Experienced mathematics educator with a passion for making complex concepts accessible to all students. Over 8 years of teaching experience in high school and university levels."}</p>
-                        </div>
-                    </div>
-
-                    {/* Expertise */}
-                    <div className="space-y-3">
-                         <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground border-b pb-1">Expertise & Qualifications</h4>
-                         <div>
-                            <p className="text-sm text-muted-foreground mb-2">Subject Expertise</p>
-                            <div className="flex flex-wrap gap-2">
-                                {(applicationData?.expertise || [{value: "Mathematics"}, {value: "Physics"}]).map((expert, i) => (
-                                    <Badge key={i} variant="secondary" className="px-3 py-1">{expert.value}</Badge>
-                                ))}
-                            </div>
-                         </div>
-                    </div>
-
-                    {/* Documents */}
-                     <div className="space-y-3">
-                        <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground border-b pb-1">Verification Documents</h4>
-                        <div className="bg-muted/30 rounded-lg p-3 flex items-center justify-between border">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/20 flex items-center justify-center">
-                                    <File className="w-5 h-5 text-red-600 dark:text-red-400" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-medium">{applicationData?.documentName || "Teaching_License_2023.pdf"}</p>
-                                    <p className="text-xs text-muted-foreground capitalize">{applicationData?.documentType?.replace("_", " ") || "Teaching License"}</p>
-                                </div>
-                            </div>
-                            <Button variant="outline" size="sm" className="h-8">View</Button>
-                        </div>
-                    </div>
+            {/* Expertise & Languages */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <h4 className="font-medium text-sm text-muted-foreground">EXPERTISE</h4>
+                <div className="flex flex-wrap gap-2">
+                  {teacherProfile.expertise.map((item, i) => (
+                    <Badge key={i} variant="secondary">
+                      {item}
+                    </Badge>
+                  ))}
                 </div>
+              </div>
 
-                <div className="mt-4 bg-muted/20 p-4 rounded-lg text-xs text-muted-foreground flex gap-2">
-                    <div className="mt-0.5">🔒</div>
-                    <p>This information is securely stored and only visible to authorized administrators.</p>
+              {/* <div className="space-y-3">
+                <h4 className="font-medium text-sm text-muted-foreground">LANGUAGES</h4>
+                <div className="flex flex-wrap gap-2">
+                  {teacherProfile.languages.map((lang, i) => (
+                    <Badge key={i} variant="outline">
+                      {lang}
+                    </Badge>
+                  ))}
                 </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="border-border/50 hover:border-border transition-colors">
-            <CardContent className="p-4">
-              <p className="text-xs text-muted-foreground mb-2">Professional Title</p>
-              <p className="font-medium truncate">{applicationData?.headline || "Senior Mathematics Educator"}</p>
-            </CardContent>
-          </Card>
-          
-          <Card className="border-border/50 hover:border-border transition-colors">
-            <CardContent className="p-4">
-              <p className="text-xs text-muted-foreground mb-2">Bio Length</p>
-              <p className="font-medium">{applicationData?.bio?.length || 150} characters</p>
-            </CardContent>
-          </Card>
-          
-          <Card className="border-border/50 hover:border-border transition-colors">
-            <CardContent className="p-4">
-              <p className="text-xs text-muted-foreground mb-2">Core Expertise</p>
-              <div className="flex flex-wrap gap-1">
-                 {(applicationData?.expertise?.slice(0, 2) || [{value: "Math"}, {value: "Physics"}]).map((expert, i) => (
-                    <Badge key={i} variant="outline" className="rounded-md text-[10px]">{expert.value}</Badge>
-                 ))}
-                 {(applicationData?.expertise?.length || 0) > 2 && <Badge variant="outline" className="rounded-md text-[10px]">+{applicationData!.expertise!.length - 2}</Badge>}
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="border-border/50 hover:border-border transition-colors">
-            <CardContent className="p-4">
-              <p className="text-xs text-muted-foreground mb-2">Documents</p>
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-primary" />
-                <span className="font-medium text-sm truncate">{applicationData?.documentName || "Teaching_Certificate.pdf"}</span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+              </div> */}
+            </div>
 
-      {/* Action Buttons */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t">
-        <div className="space-y-1">
-          <p className="text-sm font-medium">Have questions about your application?</p>
-          <p className="text-sm text-muted-foreground">Our support team is here to help</p>
-        </div>
-        <div className="flex gap-3">
-          <Link href="/student">
-            <Button variant="outline" className="min-w-[140px]">
-              Back to Dashboard
-            </Button>
-          </Link>
-          <Button className="min-w-[140px] bg-primary hover:bg-primary/90">
-            Contact Support
-          </Button>
-        </div>
-      </div>
+            {/* Documents */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-sm text-muted-foreground">DOCUMENTS</h4>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+                      <FileText className="h-5 w-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">
+                        {latestVerification?.documentUrl.split('/').pop()}
+                      </p>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {latestVerification?.documentType?.replace('_', ' ')}
+                      </p>
+                    </div>
+                    <Button size="sm" variant="ghost" asChild className="h-8 w-8 p-0">
+                      <a 
+                        href={getFileUrl(latestVerification?.documentUrl)} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        download
+                      >
+                        <Download className="h-4 w-4" />
+                        <span className="sr-only">Download</span>
+                      </a>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
+  </div>
+
+  {/* Quick Overview Cards */}
+  <div className="grid md:grid-cols-3 gap-4">
+    <Card className="border">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm font-medium">Professional Profile</p>
+          <User className="h-4 w-4 text-muted-foreground" />
+        </div>
+        <p className="text-sm text-muted-foreground line-clamp-2">
+          {teacherProfile.headline}
+        </p>
+      </CardContent>
+    </Card>
+
+    <Card className="border">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm font-medium">Expertise Areas</p>
+          <GraduationCap className="h-4 w-4 text-muted-foreground" />
+        </div>
+        <div className="flex items-center gap-1">
+          <Badge variant="secondary" className="text-xs">
+            {teacherProfile.expertise[0]}
+          </Badge>
+          {teacherProfile.expertise.length > 1 && (
+            <span className="text-xs text-muted-foreground">
+              +{teacherProfile.expertise.length - 1}
+            </span>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card className="border">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm font-medium">Verification</p>
+          <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 rounded bg-muted flex items-center justify-center">
+            <File className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium truncate">
+              {latestVerification?.documentType?.replace('_', ' ')}
+            </p>
+            <p className="text-xs text-muted-foreground">Submitted</p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</div>
+
+{/* Actions */}
+<div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t">
+  <div className="text-center sm:text-left">
+    <p className="font-medium">Need assistance?</p>
+    <p className="text-sm text-muted-foreground">Contact our support team</p>
+  </div>
+  
+  <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+    <Link href="/dashboard" className="w-full sm:w-auto">
+      <Button variant="outline" className="w-full">
+        Back to Dashboard
+      </Button>
+    </Link>
+    
+    <Button className="w-full sm:w-auto">
+      <MessageSquare className="h-4 w-4 mr-2" />
+      Contact Support
+    </Button>
+  </div>
+</div>
+</div>
   );
 }

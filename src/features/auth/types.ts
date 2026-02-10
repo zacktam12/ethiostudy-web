@@ -1,5 +1,30 @@
 export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'INSTRUCTOR';
 
+export interface Verification {
+  id: string;
+  teacherId: string;
+  documentUrl: string;
+  documentType: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  adminNotes?: string | null;
+  reviewedAt?: string | null;
+  reviewedBy?: string | null;
+  createdAt: string;
+}
+
+export interface TeacherProfile {
+  id: string;
+  userId: string;
+  headline: string;
+  bio: string;
+  expertise: string[];
+  totalEarnings: number;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
+  updatedAt: string;
+  verifications: Verification[];
+}
+
 export interface User {
   id: string;
   email: string;
@@ -11,6 +36,7 @@ export interface User {
   avatarUrl?: string | null;
   bio?: string | null;
   enrollmentCount?: number;
+  teacherProfile?: TeacherProfile;
   createdAt?: string;
   updatedAt?: string;
 }

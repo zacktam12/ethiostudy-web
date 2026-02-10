@@ -7,7 +7,7 @@ import { GeneralTab } from "@/components/profile/GeneralTab";
 import { SecurityTab } from "@/components/profile/SecurityTab";
 import { PublicProfileTab } from "@/components/profile/PublicProfileTab";
 import { ProfileHero } from "@/components/profile/ProfileHero";
-import { ApplicationStatus, ApplicationStatusType } from "@/components/teach/ApplicationStatus";
+import { ApplicationStatus } from "@/components/teach/ApplicationStatus";
 import { ApplicationDecisionModal } from "@/components/teach/ApplicationDecisionModal";
 import { useState, useEffect } from "react";
 import { Globe, GraduationCap, Medal, Shield, UserIcon } from "lucide-react";
@@ -16,16 +16,17 @@ export default function ProfilePage() {
   const { data: user, isLoading } = useCurrentUser();
   const [showDecisionModal, setShowDecisionModal] = useState(false);
   
-  // Mock data for demonstration - in real app this comes from user profile/application data
-  const applicationStatus = "rejected" as ApplicationStatusType;
-  const rejectionReason = "Your bio is too short. Please provide more details about your teaching experience.";
+  const teacherProfile = user?.teacherProfile;
+  const applicationStatus = teacherProfile?.status;
+  const rejectionReason = teacherProfile?.verifications?.[0]?.adminNotes || undefined;
 
   useEffect(() => {
     // Show modal if application is approved or rejected
-    if (applicationStatus === "approved" || applicationStatus === "rejected") {
+    // In a real app, you might want to check if the user has already seen this notification
+    if (applicationStatus === "APPROVED" || applicationStatus === "REJECTED") {
         setShowDecisionModal(true);
     }
-  }, []);
+  }, [applicationStatus]);
 
   if (isLoading) {
     return <ProfileSkeleton />;
@@ -86,10 +87,25 @@ export default function ProfilePage() {
         </TabsContent>
         
         <TabsContent value="application-status" className="space-y-4">
-          <ApplicationStatus 
-            status={applicationStatus} 
-            rejectionReason={rejectionReason}
-          />
+          {teacherProfile ? (
+            <ApplicationStatus 
+              teacherProfile={teacherProfile}
+              email={user.email}
+            />
+          ) : (
+             <div className="flex flex-col items-center justify-center p-12 border rounded-lg bg-muted/10 text-center space-y-4">
+                <div className="p-4 bg-primary/10 rounded-full">
+                    <GraduationCap className="w-8 h-8 text-primary" />
+                </div>
+                <div className="space-y-2 max-w-md">
+                    <h3 className="text-xl font-semibold">Become an Instructor</h3>
+                    <p className="text-muted-foreground">Top instructors from around the world teach millions of students on Ethio-Study. We provide the tools and skills to teach what you love.</p>
+                </div>
+                <a href="/teacher-apply" className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
+                    Start Your Application
+                </a>
+             </div>
+          )}
         </TabsContent>
 
         <TabsContent value="public-profile" className="space-y-4">
@@ -107,8 +123,8 @@ export default function ProfilePage() {
       <ApplicationDecisionModal 
         isOpen={showDecisionModal} 
         onClose={() => setShowDecisionModal(false)}
-        status={applicationStatus === "approved" ? "approved" : "rejected"}
-        rejectionReason={rejectionReason}
+        status={applicationStatus === "APPROVED" ? "approved" : "rejected"}
+        rejectionReason={rejectionReason || ""}
       />
     </div>
   );

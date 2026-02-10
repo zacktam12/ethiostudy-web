@@ -23,7 +23,10 @@ import { Loader2, Plus, Trash2, CheckCircle2, ChevronRight, ChevronLeft } from "
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { FileUploadDropzone } from "@/components/common/FileUploadDropzone";
 import { ApplicationSuccess } from "./ApplicationSuccess";
+import { ApplicationStatus } from "./ApplicationStatus";
 import { cn } from "@/lib/utils";
+import { useTeacherApply } from "@/features/teacher/hooks/useTeacherApply";
+import { toast } from "sonner";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
@@ -50,7 +53,7 @@ const steps = [
 
 export function TeacherApplicationForm() {
     const { user } = useAuth();
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { mutateAsync: applyForTeacher, isPending: isSubmitting } = useTeacherApply();
     const [submitted, setSubmitted] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
 
@@ -77,22 +80,22 @@ export function TeacherApplicationForm() {
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         try {
-            setIsSubmitting(true);
-            // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 2000));
+            // Transform expertise from object array to string array
+            const expertiseList = values.expertise.map(e => e.value);
             
-            console.log("Form Values:", values);
-            // Here we would handle the upload and submission
+            await applyForTeacher({
+                headline: values.headline,
+                bio: values.bio,
+                expertise: expertiseList,
+                documentType: values.documentType,
+                document: values.document
+            });
             
             setSubmitted(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (error) {
             console.error("Submission error:", error);
-            form.setError("root", {
-                message: "Submission failed. Please try again."
-            });
-        } finally {
-            setIsSubmitting(false);
+            // Error handling is already done in the hook via toast
         }
     }
 
@@ -121,6 +124,16 @@ export function TeacherApplicationForm() {
 
     if (submitted) {
         return <ApplicationSuccess />;
+    }
+
+    // Check for existing teacher application status
+    if (user?.teacherProfile) {
+        return (
+            <ApplicationStatus 
+                teacherProfile={user.teacherProfile}
+                email={user.email}
+            />
+        );
     }
 
     return (
