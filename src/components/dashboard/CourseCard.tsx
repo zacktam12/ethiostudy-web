@@ -1,10 +1,12 @@
 "use client";
 
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star } from "lucide-react";
+import { Star, Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
 
 export interface CourseCardProps {
   id: string;
@@ -24,9 +26,18 @@ export interface CourseCardProps {
 }
 
 export function CourseCard({ course }: { course: CourseCardProps }) {
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const isWishlisted = isInWishlist(course.id);
+
+  const handleWishlistToggle = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist(course);
+  };
+
   return (
     <Link href={`/courses/${course.slug}`}>
-      <Card className="group flex flex-col h-full bg-card rounded-xl border border-border overflow-hidden transition-all hover:shadow-lg h-full cursor-pointer">
+      <Card className="group flex flex-col h-full bg-card rounded-xl border border-border overflow-hidden transition-all hover:shadow-lg h-full cursor-pointer relative">
         
         {/* Image */}
         <div className="relative aspect-video w-full overflow-hidden">
@@ -50,6 +61,21 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
               </Badge>
             )}
           </div>
+
+          {/* Wishlist Button */}
+          <Button
+            variant="secondary"
+            size="icon"
+            className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+            onClick={handleWishlistToggle}
+          >
+            <Heart
+              className={`h-4 w-4 ${
+                isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"
+              }`}
+            />
+            <span className="sr-only">Toggle Wishlist</span>
+          </Button>
         </div>
 
         {/* Content */}

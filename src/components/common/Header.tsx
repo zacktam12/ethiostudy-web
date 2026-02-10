@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense } from 'react';
-
 import Link from 'next/link';
 import { Search, Loader2, Heart, Bell } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -9,15 +8,20 @@ import Logo from './Logo';
 import { SearchInput } from './SearchInput';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import ProfileMenu from './ProfileMenu';
+import { useNotifications } from '@/features/notifications/hooks/useNotifications';
 import { ModeToggle } from './ThemeToggle';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 export default function Header() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { unreadCount } = useNotifications();
   const pathname = usePathname();
   const isInstructorView = pathname?.startsWith('/instructor') || pathname?.startsWith('/admin');
   const userRole = (user?.role || '').toString().toUpperCase();
   const isAdmin = userRole === 'ADMIN';
   const isInstructor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || isAdmin;
+
   const getLogoHref = () => {
     if (!isAuthenticated || !user) return "/";
     const role = (user.role || '').toUpperCase();
@@ -28,103 +32,111 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-muted/95 backdrop-blur supports-[backdrop-filter]:bg-muted/30 text-secondary-foreground/80 text-md font-medium">
-      <div className="mx-auto px-2 sm:px-4 lg:px-6">
-        <div className="flex h-18 items-center justify-between gap-10">
-          <div className="flex items-center gap-10 flex-1">
-            <Link href={getLogoHref()} className="flex items-center space-x-2 shrink-0">
-              {!isInstructorView && <Logo />}
-            </Link>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        
+        {/* Left Section: Logo & Search */}
+        <div className="flex items-center gap-8 md:gap-10 flex-1">
+          <Link href={getLogoHref()} className="flex items-center space-x-2 shrink-0 transition-opacity hover:opacity-90">
+            {!isInstructorView && <Logo />}
+          </Link>
 
-            
-            
-            <div className={`hidden md:flex relative max-w-xl w-full ${isInstructorView ? 'invisible' : ''}`}>
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Suspense fallback={<div className="w-full h-10" />}>
+          <div className={`hidden md:flex relative max-w-sm w-full ${isInstructorView ? 'invisible' : ''}`}>
+             <Suspense fallback={<div className="w-full h-10 bg-muted/50 rounded-md animate-pulse" />}>
                 <SearchInput />
-              </Suspense>
-            </div>
+             </Suspense>
           </div>
+        </div>
 
-          <div className="flex items-center gap-4">
-            <ModeToggle />
+        {/* Right Section: Navigation & Actions */}
+        <div className="flex items-center gap-2 md:gap-4">
+            {/* Desktop Navigation Links */}
             {!isInstructorView && (
-                <Link href="/courses" className="transition-colors hover:bg-muted px-3 py-2 rounded-md">
-                  Programs
-                </Link>
+                <div className="hidden md:flex items-center gap-1 mr-2">
+                    <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
+                        <Link href="/courses">Programs</Link>
+                    </Button>
+                    {!isLoading && !isAuthenticated && (
+                        <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
+                            <Link href="/teacher-apply">Teach on EthioStudy</Link>
+                        </Button>
+                    )}
+                </div>
             )}
-            {!isLoading && !isAuthenticated && (
-              <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
-                
-                <Link href="/teacher-apply" className="transition-colors hover:bg-muted px-3 py-2 rounded-md">
-                  Teach on EthioStudy
-                </Link>
-              </nav>
-            )}
-            
-            <div className="flex items-center gap-2">
-              {isLoading ? (
-                 <Loader2 className="h-4 w-4 animate-spin" />
-              ) : isAuthenticated && user ? (
-                <>
-                  <nav className="hidden md:flex items-center">
-                     {!isAdmin && (
-                        <>
-                           {isInstructorView ? (
-                              <Link href="/student" className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
-                                Student
-                              </Link>
-                           ) : (
-                              <Link href={isInstructor ? "/instructor" : "/teacher-apply"} className="transition-colors whitespace-nowrap hover:bg-muted px-3 py-2 rounded-md">
-                                {isInstructor ? "Instructor" : "Become an Expert"}
-                              </Link>
-                           )}
-                           {!isInstructorView && (
-                             <Link href="/my-learning" className="transition-colors hover:bg-muted px-3 py-2 rounded-md whitespace-nowrap">
-                               My learning
-                             </Link>
-                           )}
-                        </>
-                     )}
-                  </nav>
 
-                  <div className="hidden md:flex items-center gap-1 text-muted-foreground">
-                      {!isInstructorView && !isAdmin && (
-                          <Link href="/wishlist" className="hover:bg-muted px-3 py-2 rounded-md cursor-pointer">
-                            <Heart className="h-5 w-5" />
-                            <span className="sr-only">Wishlist</span>
-                          </Link>
-                      )}
-                      <Link href="/notifications" className="hover:bg-muted px-3 py-2 rounded-md relative cursor-pointer">
-                        <Bell className="h-5 w-5" />
-                         <span className="absolute top-1.5 right-2.5 h-2.5 w-2.5 rounded-full bg-blue-600" />
-                        <span className="sr-only">Notifications</span>
-                      </Link>
-                  </div>
+            {/* User Actions */}
+            <div className="flex items-center gap-1">
+                {isLoading ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                ) : isAuthenticated && user ? (
+                    <>
+                        <div className="hidden md:flex items-center gap-1">
+                             {!isAdmin && (
+                                <>
+                                   {isInstructorView ? (
+                                      <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
+                                        <Link href="/student">Student</Link>
+                                      </Button>
+                                   ) : (
+                                      <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
+                                        <Link href={isInstructor ? "/instructor" : "/teacher-apply"}>
+                                            {isInstructor ? "Instructor" : "Become an Expert"}
+                                        </Link>
+                                      </Button>
+                                   )}
+                                   {!isInstructorView && (
+                                     <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
+                                        <Link href="/my-learning">My Learning</Link>
+                                     </Button>
+                                   )}
+                                </>
+                             )}
+                             
+                             <ModeToggle />
 
-                  {/* Separator */}
-                  <div className="hidden md:block h-8 w-px bg-border/60 mx-2" />
+                             {!isInstructorView && !isAdmin && (
+                                <Button variant="ghost" size="icon" asChild className="relative">
+                                    <Link href="/wishlist">
+                                        <Heart className="h-5 w-5" />
+                                        <span className="sr-only">Wishlist</span>
+                                    </Link>
+                                </Button>
+                             )}
 
-<ProfileMenu user={user} logout={logout} />
-                </>
-              ) : (
-                <>
-                  <Link 
-                    href="/auth/login" 
-                    className="text-sm font-medium hover:text-primary cursor-pointer hover:bg-muted px-5 py-2 rounded-md mr-3"
-                  >
-                    Sign In
-                  </Link>
-                  <Link 
-                    href="/auth/register" 
-                    className="rounded-md cursor-pointer bg-foreground px-4 py-2 text-sm font-medium text-background shadow hover:bg-foreground/90 whitespace-nowrap"
-                  >
-                    Join Now
-                  </Link>
-                </>
-              )}
+                             <Button variant="ghost" size="icon" asChild className="relative">
+                                <Link href="/notifications">
+                                    <Bell className="h-5 w-5" />
+                                    {unreadCount > 0 && (
+                                        <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-background animate-pulse" />
+                                    )}
+                                    <span className="sr-only">Notifications</span>
+                                </Link>
+                             </Button>
+                        </div>
+                        
+                        {/* Mobile: Only show ModeToggle and Profile, hide others behind menu or separate implementation */}
+                        <div className="md:hidden flex items-center gap-2">
+                             <ModeToggle />
+                        </div>
+
+                        <div className="pl-2 border-l ml-1">
+                            <ProfileMenu user={user} logout={logout} />
+                        </div>
+                    </>
+                ) : (
+                    <div className="flex items-center gap-2">
+                        <ModeToggle />
+                        <div className="hidden sm:flex items-center gap-2">
+                            <Button variant="ghost" asChild>
+                                <Link href="/auth/login">Sign In</Link>
+                            </Button>
+                            <Button asChild>
+                                <Link href="/auth/register">Join Now</Link>
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </div>
-          </div>
         </div>
       </div>
     </header>

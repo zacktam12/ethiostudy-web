@@ -55,7 +55,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
   return (
     <DropdownMenu>
         <DropdownMenuTrigger asChild>
-            <div className="flex items-center gap-3 cursor-pointer ml-4 hover:opacity-80 transition-opacity">
+            <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity">
                 <div className="hidden md:flex flex-col items-end">
                     <span className="text-sm font-bold leading-none">
                         {user.name && user.name.split(' ').length > 1 
@@ -173,7 +173,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
   return (
     <DropdownMenu>
         <DropdownMenuTrigger asChild>
-             <div className="flex items-center gap-3 cursor-pointer ml-4 hover:opacity-80 transition-opacity">
+             <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity">
                 <div className="hidden md:flex flex-col items-end">
                     <span className="text-sm font-bold leading-none">
                         {user.name && user.name.split(' ').length > 1 
@@ -266,7 +266,7 @@ function AdminMenu({ user, logout }: { user: User; logout: () => void }) {
   return (
     <DropdownMenu>
         <DropdownMenuTrigger asChild>
-             <div className="flex items-center gap-3 cursor-pointer ml-4 hover:opacity-80 transition-opacity">
+             <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity">
                 <div className="hidden md:flex flex-col items-end">
                     <span className="text-sm font-bold leading-none">
                         {user.name && user.name.split(' ').length > 1 

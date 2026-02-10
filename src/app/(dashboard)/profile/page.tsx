@@ -9,6 +9,7 @@ import { PublicProfileTab } from "@/components/profile/PublicProfileTab";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { ApplicationStatus } from "@/components/teach/ApplicationStatus";
 import { ApplicationDecisionModal } from "@/components/teach/ApplicationDecisionModal";
+import { BadgesTab } from "@/components/profile/BadgesTab";
 import { useState, useEffect } from "react";
 import { Globe, GraduationCap, Medal, Shield, UserIcon } from "lucide-react";
 
@@ -50,22 +51,27 @@ export default function ProfilePage() {
             Profile
           </TabsTrigger>
 
-          {/* Moved Instructor Status here */}
-          <TabsTrigger 
-            value="application-status"
-            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
-          >
-            <GraduationCap className="h-4 w-4" />
-            Instructor Status
-          </TabsTrigger>
+          {/* Instructor Status */}
+          {teacherProfile && (
+            <>
+              <TabsTrigger 
+                value="application-status"
+                className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+              >
+                <GraduationCap className="h-4 w-4" />
+                Instructor Status
+              </TabsTrigger>
 
-          <TabsTrigger 
-            value="public-profile"
-            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
-          >
-            <Globe className="h-4 w-4" />
-            Public Profile
-          </TabsTrigger>
+              <TabsTrigger 
+                value="public-profile"
+                className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+              >
+                <Globe className="h-4 w-4" />
+                Public Profile
+              </TabsTrigger>
+            </>
+          )}
+
           <TabsTrigger 
             value="security"
             className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
@@ -73,6 +79,7 @@ export default function ProfilePage() {
             <Shield className="h-4 w-4" />
             Account Security
           </TabsTrigger>
+
           <TabsTrigger 
             value="badges"
             className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
@@ -86,36 +93,27 @@ export default function ProfilePage() {
            <GeneralTab user={user} />
         </TabsContent>
         
-        <TabsContent value="application-status" className="space-y-4">
-          {teacherProfile ? (
-            <ApplicationStatus 
-              teacherProfile={teacherProfile}
-              email={user.email}
-            />
-          ) : (
-             <div className="flex flex-col items-center justify-center p-12 border rounded-lg bg-muted/10 text-center space-y-4">
-                <div className="p-4 bg-primary/10 rounded-full">
-                    <GraduationCap className="w-8 h-8 text-primary" />
-                </div>
-                <div className="space-y-2 max-w-md">
-                    <h3 className="text-xl font-semibold">Become an Instructor</h3>
-                    <p className="text-muted-foreground">Top instructors from around the world teach millions of students on Ethio-Study. We provide the tools and skills to teach what you love.</p>
-                </div>
-                <a href="/teacher-apply" className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
-                    Start Your Application
-                </a>
-             </div>
-          )}
-        </TabsContent>
+        {teacherProfile && (
+            <>
+                <TabsContent value="application-status" className="space-y-4">
+                  <ApplicationStatus 
+                    teacherProfile={teacherProfile}
+                    email={user.email}
+                  />
+                </TabsContent>
 
-        <TabsContent value="public-profile" className="space-y-4">
-          <PublicProfileTab />
-        </TabsContent>
+                <TabsContent value="public-profile" className="space-y-4">
+                  <PublicProfileTab />
+                </TabsContent>
+            </>
+        )}
+
         <TabsContent value="security" className="space-y-4">
           <SecurityTab />
         </TabsContent>
-        <TabsContent value="badges" className="min-h-[200px] p-4 text-center text-muted-foreground">
-          Badges & Certificates Content
+
+        <TabsContent value="badges" className="space-y-4">
+          <BadgesTab />
         </TabsContent>
       </Tabs>
 

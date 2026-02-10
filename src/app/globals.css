@@ -97,25 +97,25 @@
 
 .dark {
   /* Base */
-  --background: oklch(0.12 0.01 260);
-  --foreground: oklch(0.96 0.005 260); /* softer than pure white */
+  --background: oklch(0.15 0.01 260); /* Increased from 0.12 */
+  --foreground: oklch(0.96 0.005 260); 
 
   /* Surfaces */
-  --card: oklch(0.18 0.015 260);
+  --card: oklch(0.20 0.015 260); /* Increased from 0.18 */
   --card-foreground: var(--foreground);
 
-  --popover: oklch(0.20 0.015 260); /* slightly lifted */
+  --popover: oklch(0.22 0.015 260); /* Increased from 0.20 */
   --popover-foreground: var(--foreground);
 
   /* Primary */
-  --primary: oklch(0.74 0.17 200); /* tiny boost = more premium */
+  --primary: oklch(0.74 0.17 200); 
   --primary-foreground: oklch(0.12 0.04 260);
 
   /* Secondary & Muted */
   --secondary: oklch(0.24 0.02 260);
   --secondary-foreground: var(--foreground);
 
-  --muted: oklch(0.20 0.015 260);
+  --muted: oklch(0.22 0.015 260); /* Increased from 0.20 */
   --muted-foreground: oklch(0.68 0.02 260);
 
   /* Accent */
