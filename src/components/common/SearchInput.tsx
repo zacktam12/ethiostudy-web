@@ -73,7 +73,7 @@ export function SearchInput() {
         onChange={handleInputChange}
         onFocus={() => { if(value.trim()) setShowSuggestions(true); }}
         placeholder="Search for anything"
-        className="h-10 w-full rounded-full border border-input bg-transparent px-3 py-1 pl-10 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="h-9 w-full rounded-md border border-input/90 bg-muted/20 px-3 py-1 pl-10 text-sm shadow-none transition-all hover:bg-muted/40 hover:border-input focus-visible:bg-background focus-visible:border-primary focus-visible:outline-none focus-visible:ring-0"
       />
       
       {showSuggestions && suggestions.length > 0 && (
