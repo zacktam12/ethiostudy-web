@@ -19,6 +19,19 @@ export function getAvatarUrl(url?: string | null) {
   return `${baseUrl}${cleanPath}?t=${new Date().getTime()}`;
 }
 
+export function getFileUrl(url?: string | null) {
+  if (!url) return "";
+  if (url.startsWith("http") || url.startsWith("https")) return url;
+  
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+  const baseUrl = apiUrl.replace('/api/v1', '');
+  
+  // Ensure url starts with /
+  const cleanPath = url.startsWith('/') ? url : `/${url}`;
+  
+  return `${baseUrl}${cleanPath}`;
+}
+
 export function getApiErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
     if (error.response) {

@@ -29,7 +29,7 @@ export default function TeachApplyFormPage() {
   }
 
   return (
-    <div className="container max-w-4xl py-10">
+    <div className="container mx-auto max-w-6xl py-10">
       <TeacherApplicationForm />
     </div>
   );

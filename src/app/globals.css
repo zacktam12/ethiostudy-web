@@ -96,46 +96,69 @@
 }
 
 .dark {
-  --background: oklch(0.12 0.01 260);     /* Very dark grey/blue for main background */
-  --foreground: oklch(0.985 0 0);         /* White text */
-  --card: oklch(0.17 0.015 260);          /* Lighter dark grey for cards */
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.17 0.015 260);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.72 0.16 200);        /* Bright Cyan for buttons/active states */
-  --primary-foreground: oklch(0.1 0.05 260); /* Dark text on primary button */
-  --secondary: oklch(0.22 0.02 260);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.22 0.02 260);
-  --muted-foreground: oklch(0.65 0.02 260);
-  --accent: oklch(0.25 0.02 260);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.6 0.25 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.25 0.02 260);
-  --input: oklch(0.25 0.02 260);
-  --ring: oklch(0.72 0.16 200);           /* Match primary */
-  --chart-1: oklch(0.72 0.16 200);        /* Cyan */
-  --chart-2: oklch(0.6 0.15 160);         /* Greenish */
-  --chart-3: oklch(0.5 0.15 30);          /* Orange/Red */
-  --chart-4: oklch(0.6 0.15 280);         /* Purple */
-  --chart-5: oklch(0.7 0.15 140);
+  /* Base */
+  --background: oklch(0.12 0.01 260);
+  --foreground: oklch(0.96 0.005 260); /* softer than pure white */
+
+  /* Surfaces */
+  --card: oklch(0.18 0.015 260);
+  --card-foreground: var(--foreground);
+
+  --popover: oklch(0.20 0.015 260); /* slightly lifted */
+  --popover-foreground: var(--foreground);
+
+  /* Primary */
+  --primary: oklch(0.74 0.17 200); /* tiny boost = more premium */
+  --primary-foreground: oklch(0.12 0.04 260);
+
+  /* Secondary & Muted */
+  --secondary: oklch(0.24 0.02 260);
+  --secondary-foreground: var(--foreground);
+
+  --muted: oklch(0.20 0.015 260);
+  --muted-foreground: oklch(0.68 0.02 260);
+
+  /* Accent */
+  --accent: oklch(0.26 0.02 260);
+  --accent-foreground: var(--foreground);
+
+  /* Destructive */
+  --destructive: oklch(0.62 0.25 25);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  /* Borders & Inputs */
+  --border: oklch(0.22 0.015 260); /* softer borders */
+  --input: oklch(0.22 0.015 260);
+  --ring: var(--primary);
+
+  /* Charts */
+  --chart-1: oklch(0.74 0.17 200);
+  --chart-2: oklch(0.62 0.16 155);
+  --chart-3: oklch(0.56 0.17 35);
+  --chart-4: oklch(0.62 0.18 285);
+  --chart-5: oklch(0.70 0.16 120);
+
   --course-tech: var(--chart-1);
   --course-business: var(--chart-2);
   --course-skill: var(--chart-4);
   --course-lang: var(--chart-3);
-  --sidebar: oklch(0.15 0.015 260);       /* Distinct dark sidebar (slightly lighter than bg, darker than card) */
-  --sidebar-foreground: oklch(0.7 0.01 260);   /* Grey text for inactive items */
-  --sidebar-primary: oklch(0.72 0.16 200);     /* Cyan for active item background */
-  --sidebar-primary-foreground: oklch(0.1 0.05 260); /* Dark text for active item */
-  --sidebar-accent: oklch(0.2 0.015 260);      /* Hover background */
-  --sidebar-accent-foreground: oklch(0.985 0 0); /* White text on hover */
-  --sidebar-border: oklch(0.25 0.02 260);      /* Border color */
-  --sidebar-ring: oklch(0.72 0.16 200);
+
+  /* Sidebar */
+  --sidebar: oklch(0.14 0.015 260);
+  --sidebar-foreground: oklch(0.72 0.015 260);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.22 0.015 260);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+
+  /* Hero */
   --course-hero-bg: var(--background);
   --course-hero-text: var(--foreground);
   --course-hero-subtext: var(--muted-foreground);
 }
+
 
 @layer base {
   * {
@@ -147,4 +170,10 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.pattern-grid-lg {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
 }
