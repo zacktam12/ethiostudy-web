@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *, .emerald, .emerald *));
 
 @theme inline {
   --color-background: var(--background);
@@ -96,6 +96,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Base */
   --background: oklch(0.15 0.01 260); /* Increased from 0.12 */
   --foreground: oklch(0.96 0.005 260); 
@@ -149,6 +150,71 @@
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: oklch(0.22 0.015 260);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+
+  /* Hero */
+  --course-hero-bg: var(--background);
+  --course-hero-text: var(--foreground);
+  --course-hero-subtext: var(--muted-foreground);
+}
+
+.emerald {
+  color-scheme: dark;
+  /* Base */
+  --background: oklch(0.14 0.005 142); /* Dark, slightly warm/green tinted grey */
+  --foreground: oklch(0.98 0 0); 
+
+  /* Surfaces */
+  --card: oklch(0.17 0.005 142); 
+  --card-foreground: var(--foreground);
+
+  --popover: oklch(0.17 0.005 142);
+  --popover-foreground: var(--foreground);
+
+  /* Primary */
+  --primary: oklch(64.668% 0.14167 162.019); /* Keep consistent Upwork Green */
+  --primary-foreground: oklch(1 0 0);
+
+  /* Secondary & Muted */
+  --secondary: oklch(0.20 0.005 142);
+  --secondary-foreground: var(--foreground);
+
+  --muted: oklch(0.20 0.005 142);
+  --muted-foreground: oklch(0.70 0 0);
+
+  /* Accent */
+  --accent: oklch(0.20 0.005 142);
+  --accent-foreground: var(--foreground);
+
+  /* Destructive */
+  --destructive: oklch(0.62 0.25 25);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  /* Borders & Inputs */
+  --border: oklch(0.22 0.005 142);
+  --input: oklch(0.22 0.005 142);
+  --ring: var(--primary);
+
+  /* Charts */
+  --chart-1: oklch(0.48 0.18 143);
+  --chart-2: oklch(0.62 0.16 155);
+  --chart-3: oklch(0.56 0.17 35);
+  --chart-4: oklch(0.62 0.18 285);
+  --chart-5: oklch(0.70 0.16 120);
+
+  --course-tech: var(--chart-1);
+  --course-business: var(--chart-2);
+  --course-skill: var(--chart-4);
+  --course-lang: var(--chart-3);
+
+  /* Sidebar */
+  --sidebar: oklch(0.14 0.005 142);
+  --sidebar-foreground: oklch(0.98 0 0);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.20 0.005 142);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--primary);
