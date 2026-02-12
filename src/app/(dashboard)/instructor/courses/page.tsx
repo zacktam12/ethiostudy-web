@@ -4,16 +4,19 @@ import RoleGuard from "@/features/auth/components/RoleGuard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookOpen, MoreVertical, Star, Users } from "lucide-react";
+import Link from "next/link";
 
 export default function InstructorCoursesPage() {
   return (
-    <RoleGuard allowedRoles={['TEACHER', 'INSTRUCTOR']}>
+    <RoleGuard allowedRoles={['TEACHER', 'ADMIN']}>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
             <h1 className="text-3xl font-bold tracking-tight">My Courses</h1>
+            <Link href="/instructor/courses/new">
             <Button className="bg-[#20B486] hover:bg-[#188e6b]">
                 Create New Course
             </Button>
+            </Link>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
