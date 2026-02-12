@@ -58,6 +58,7 @@ export function PricingStep() {
                   <Input 
                     type="number" 
                     min="0" 
+                    max="100000"
                     step="0.01" 
                     placeholder="0.00"
                     className="h-11 bg-background border-input border-gray-300 dark:border-gray-600 focus:border-primary focus:ring-primary"

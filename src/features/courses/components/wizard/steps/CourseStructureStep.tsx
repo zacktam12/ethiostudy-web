@@ -76,6 +76,7 @@ export function CourseStructureStep() {
                   <Input 
                     placeholder="e.g., Introduction to Ethiopian History" 
                     className="h-11 bg-background border-input border-gray-300 dark:border-gray-600 focus:border-primary focus:ring-primary text-base" 
+                    maxLength={60}
                     {...field} 
                   />
                 </FormControl>
@@ -92,14 +93,20 @@ export function CourseStructureStep() {
             name="subtitle"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-sm font-medium text-foreground flex items-center gap-1.5">
-                  <AlignLeft className="w-4 h-4 text-muted-foreground" />
-                  Subtitle
-                </FormLabel>
+                <div className="flex items-center justify-between">
+                  <FormLabel className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                    <AlignLeft className="w-4 h-4 text-muted-foreground" />
+                    Subtitle
+                  </FormLabel>
+                   <span className="text-xs text-muted-foreground">
+                    {field.value?.length || 0}/120
+                  </span>
+                </div>
                 <FormControl>
                   <Input 
                     placeholder="e.g., Master the fundamentals in 4 weeks" 
                     className="h-11 bg-background border-input border-gray-300 dark:border-gray-600 focus:border-primary focus:ring-primary text-base" 
+                    maxLength={120}
                     {...field} 
                   />
                 </FormControl>
