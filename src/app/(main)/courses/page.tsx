@@ -3,6 +3,7 @@ import { CourseFilters } from "@/components/courses/CourseFilters";
 import { CourseGrid } from "@/components/courses/CourseGrid";
 import { CourseHero } from "@/components/courses/CourseHero";
 import { MOCK_COURSES } from "@/lib/mock-courses";
+import { CategoryList } from "@/features/categories/components/CategoryList";
 
 import { Pagination } from "@/components/common/Pagination";
 
