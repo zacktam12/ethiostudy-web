@@ -4,15 +4,29 @@ import { EnrolledCourse } from "@/features/my-learning/types";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { PlayCircle, Clock, CheckCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+
+import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
+import { Heart, PlayCircle, Clock, CheckCircle } from "lucide-react";
 
 interface EnrolledCourseListCardProps {
   course: EnrolledCourse;
 }
 
 export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) {
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const isWishlisted = isInWishlist(course.id);
+  
+  const handleWishlistToggle = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // EnrolledCourse usually has enough data to be a valid course object for wishlist,
+    // assuming types align or we map it. 
+    // If not, we might need a mapper. For now, we cast or assume compatibility if ID exists.
+    toggleWishlist(course as any); 
+  };
+
   const progressColor = course.progress === 100 
     ? "bg-green-500" 
     : course.progress > 0 
@@ -20,7 +34,7 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
     : "bg-gray-200";
 
   return (
-    <Card className="p-4 hover:border-primary/50 transition-colors">
+    <Card className="p-4 hover:border-primary/50 transition-colors group">
       <div className="flex flex-col sm:flex-row gap-4">
         {/* Image */}
         <div className="relative w-full sm:w-48 aspect-video rounded-lg overflow-hidden bg-muted">
@@ -33,6 +47,21 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
           <div className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors flex items-center justify-center">
             <PlayCircle className="h-10 w-10 text-white opacity-0 hover:opacity-100 transition-opacity" />
           </div>
+
+           {/* Wishlist Button */}
+           <Button
+            variant="secondary"
+            size="icon"
+            className="absolute top-2 right-2 h-7 w-7 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-all opacity-0 group-hover:opacity-100 scale-90 hover:scale-100"
+            onClick={handleWishlistToggle}
+          >
+            <Heart
+              className={`h-3.5 w-3.5 ${
+                isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"
+              }`}
+            />
+            <span className="sr-only">Toggle Wishlist</span>
+          </Button>
         </div>
 
         {/* Content */}

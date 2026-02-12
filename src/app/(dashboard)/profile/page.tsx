@@ -12,6 +12,7 @@ import { ApplicationDecisionModal } from "@/components/teach/ApplicationDecision
 import { BadgesTab } from "@/components/profile/BadgesTab";
 import { useState, useEffect } from "react";
 import { Globe, GraduationCap, Medal, Shield, UserIcon } from "lucide-react";
+import { AuthGuard } from "@/features/auth/components/AuthGuard";
 
 export default function ProfilePage() {
   const { data: user, isLoading } = useCurrentUser();
@@ -38,6 +39,7 @@ export default function ProfilePage() {
   }
 
   return (
+    <AuthGuard>
     <div className="space-y-6">
       <ProfileHero user={user} />
       
@@ -125,5 +127,6 @@ export default function ProfilePage() {
         rejectionReason={rejectionReason || ""}
       />
     </div>
+    </AuthGuard>
   );
 }

@@ -11,7 +11,17 @@ import { MOCK_COURSES } from "@/lib/mock-courses";
 import { CourseCard } from "@/components/dashboard/CourseCard";
 import { useMyLearning } from "@/features/my-learning/hooks/useMyLearning";
 
+import { AuthGuard } from "@/features/auth/components/AuthGuard";
+
 export default function WishlistPage() {
+  return (
+    <AuthGuard>
+      <WishlistContent />
+    </AuthGuard>
+  );
+}
+
+function WishlistContent() {
   const { wishlist, isLoaded } = useWishlist();
   const { enrolledCourses } = useMyLearning();
 
