@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { ResumeCourseCard, ResumeCourse } from "@/components/dashboard/ResumeCourseCard";
 import { CourseProgressCard, EnrolledCourse } from "@/components/dashboard/CourseProgressCard";
@@ -8,6 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ChevronRight } from "lucide-react";
 import RoleGuard from "@/features/auth/components/RoleGuard";
+import { ApplicationDecisionModal } from "@/components/teach/ApplicationDecisionModal";
+
 
 // Mock Data
 const resumeCourse: ResumeCourse = {
@@ -175,7 +179,26 @@ const recommendedCourses: CourseCardProps[] = [
 
 export default function StudentDashboardPage() {
   const { user } = useAuth();
+  const [showDecisionModal, setShowDecisionModal] = useState(false);
   const completedCount = 12; // Mock
+
+  const teacherProfile = user?.teacherProfile;
+  const applicationStatus = teacherProfile?.status;
+  const rejectionReason = teacherProfile?.verifications?.[0]?.adminNotes || undefined;
+
+  useEffect(() => {
+    // Show modal if application is approved or rejected
+    if ((applicationStatus === "APPROVED" || applicationStatus === "REJECTED") && user?.id) {
+        // Check if user has already seen this notification
+        const key = `app-decision-seen-${user.id}`;
+        const hasSeen = localStorage.getItem(key);
+        
+        if (!hasSeen) {
+            setShowDecisionModal(true);
+        }
+    }
+  }, [applicationStatus, user?.id]);
+
 
   return (
     <RoleGuard allowedRoles={['STUDENT', 'TEACHER', 'INSTRUCTOR']}>
@@ -260,6 +283,20 @@ export default function StudentDashboardPage() {
         </div>
       </div>
       </div>
+
+      {/* Application Decision Modal */}
+      <ApplicationDecisionModal 
+        isOpen={showDecisionModal} 
+        onClose={() => {
+            if (user?.id) {
+                localStorage.setItem(`app-decision-seen-${user.id}`, 'true');
+            }
+            setShowDecisionModal(false);
+        }}
+        status={applicationStatus === "APPROVED" ? "approved" : "rejected"}
+        rejectionReason={rejectionReason || ""}
+      />
+
     </RoleGuard>
   );
 }

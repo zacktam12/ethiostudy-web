@@ -98,16 +98,17 @@ export function CourseDetailsStep() {
               </div>
               
               <Tabs defaultValue="write" className="w-full">
-                  <TabsList className="mb-2">
+                <div className="border border-input border-gray-300 dark:border-gray-600 rounded-md overflow-hidden focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all bg-background"></div>
+                  
+
+                  {/* Toolbar */}
+                          <div className="flex justify-between bg-muted/30 border-b border-border sticky top-0 z-10">
+                              <TabsList className="bg-transparent">
                       <TabsTrigger value="write">Write</TabsTrigger>
                       <TabsTrigger value="preview">Preview</TabsTrigger>
                   </TabsList>
-
-                  <TabsContent value="write" className="mt-0">
-                      <div className="border border-input border-gray-300 dark:border-gray-600 rounded-md overflow-hidden focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all bg-background">
-                          {/* Toolbar */}
-                          <div className="flex items-center gap-1 p-2 bg-muted/30 border-b border-border sticky top-0 z-10">
-                              <Button
+                  <div className="flex items-center gap-1">
+                  <Button
                                   type="button"
                                   variant="ghost" 
                                   size="icon"
@@ -180,6 +181,11 @@ export function CourseDetailsStep() {
                                   <Link2 className="h-4 w-4" />
                               </Button>
                           </div>
+                          </div>
+
+                  <TabsContent value="write" className="mt-0">
+                      
+                      
 
                           <FormControl>
                             <div className="relative">
@@ -202,7 +208,7 @@ export function CourseDetailsStep() {
                               </div>
                             </div>
                           </FormControl>
-                      </div>
+                      
                   </TabsContent>
 
                   <TabsContent value="preview" className="mt-0">
