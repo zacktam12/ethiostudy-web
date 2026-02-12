@@ -12,24 +12,22 @@ import { useNotifications } from '@/features/notifications/hooks/useNotification
 import { ModeToggle } from './ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useViewMode } from '@/features/auth/context/ViewModeContext';
+
 
 export default function Header() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { viewMode, setViewMode, getHomeRoute } = useViewMode();
   const { unreadCount } = useNotifications();
   const pathname = usePathname();
-  const isInstructorView = pathname?.startsWith('/instructor') || pathname?.startsWith('/admin');
+  // isInstructorView logic now depends on path or viewMode, but let's keep path check for UI layout
+  const isInstructorView = pathname?.startsWith('/instructor') || pathname?.startsWith('/admin'); 
   const userRole = (user?.role || '').toString().toUpperCase();
   const isAdmin = userRole === 'ADMIN';
   const isInstructor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || isAdmin;
 
-  const getLogoHref = () => {
-    if (!isAuthenticated || !user) return "/";
-    const role = (user.role || '').toUpperCase();
-    if (role === 'ADMIN') return "/admin";
-    if (role === 'INSTRUCTOR' || role === 'TEACHER') return "/instructor";
-    if (role === 'STUDENT') return "/student";
-    return "/";
-  };
+  const logoHref = getHomeRoute();
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -37,7 +35,7 @@ export default function Header() {
         
         {/* Left Section: Logo & Search */}
         <div className="flex items-center gap-8 md:gap-10 flex-1">
-          <Link href={getLogoHref()} className="flex items-center space-x-2 shrink-0 transition-opacity hover:opacity-90">
+          <Link href={logoHref} className="flex items-center space-x-2 shrink-0 transition-opacity hover:opacity-90">
             {!isInstructorView && <Logo />}
           </Link>
 
@@ -74,11 +72,11 @@ export default function Header() {
                              {!isAdmin && (
                                 <>
                                    {isInstructorView ? (
-                                      <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
+                                      <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground" onClick={() => setViewMode('student')}>
                                         <Link href="/student">Student</Link>
                                       </Button>
                                    ) : (
-                                      <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
+                                      <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground" onClick={() => setViewMode('teacher')}>
                                         <Link href={isInstructor ? "/instructor" : "/teacher-apply"}>
                                             {isInstructor ? "Instructor" : "Become an Expert"}
                                         </Link>

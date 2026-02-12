@@ -5,6 +5,8 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 
+import { ViewModeProvider } from "@/features/auth/context/ViewModeContext";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -36,16 +38,18 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
         <QueryProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-            themes={["light", "dark", "emerald"]}
-          >
-            {children}
-            <Toaster />
-          </ThemeProvider>
+          <ViewModeProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+              themes={["light", "dark", "emerald"]}
+            >
+              {children}
+              <Toaster />
+            </ThemeProvider>
+          </ViewModeProvider>
         </QueryProvider>
       </body>
     </html>

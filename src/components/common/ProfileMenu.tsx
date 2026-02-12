@@ -16,6 +16,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { User } from '@/features/auth/types';
 import { getAvatarUrl } from '@/lib/utils';
+import { useViewMode } from '@/features/auth/context/ViewModeContext';
+
 
 interface ProfileMenuProps {
   user: User;
@@ -23,7 +25,9 @@ interface ProfileMenuProps {
 }
 
 export default function ProfileMenu({ user, logout }: ProfileMenuProps) {
+  const { setViewMode } = useViewMode();
   const pathname = usePathname();
+
   
   // Determine if we are in "Instructor View". 
   // We assume Instructor View is when the user is an instructor AND on an instructor-specific path 
@@ -41,17 +45,18 @@ export default function ProfileMenu({ user, logout }: ProfileMenuProps) {
   const isInstructorView = isInstructor && (pathname?.startsWith('/instructor'));
 
   if (isAdmin) {
-      return <AdminMenu user={user} logout={logout} />;
+      return <AdminMenu user={user} logout={logout} setViewMode={setViewMode} />;
   }
 
   if (isInstructorView) {
-    return <InstructorMenu user={user} logout={logout} />;
+    return <InstructorMenu user={user} logout={logout} setViewMode={setViewMode} />;
   }
 
-  return <StudentMenu user={user} logout={logout} isInstructor={isInstructor} />;
+  return <StudentMenu user={user} logout={logout} isInstructor={isInstructor} setViewMode={setViewMode} />;
 }
 
-function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () => void; isInstructor: boolean }) {
+function StudentMenu({ user, logout, isInstructor, setViewMode }: { user: User; logout: () => void; isInstructor: boolean; setViewMode: (mode: 'student' | 'teacher' | 'admin') => void }) {
+
   return (
     <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -99,7 +104,7 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
                     </Link>
                 </DropdownMenuItem>
                 {isInstructor && (
-                    <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
+                    <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted" onClick={() => setViewMode('teacher')}>
                         <Link href="/instructor">
                             <LayoutDashboard className="mr-2 h-4 w-4" />
                             <span>Instructor dashboard</span>
@@ -169,7 +174,8 @@ function StudentMenu({ user, logout, isInstructor }: { user: User; logout: () =>
   );
 }
 
-function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
+function InstructorMenu({ user, logout, setViewMode }: { user: User; logout: () => void; setViewMode: (mode: 'student' | 'teacher' | 'admin') => void }) {
+
   return (
     <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -203,7 +209,7 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-                <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted">
+                <DropdownMenuItem asChild className="cursor-pointer hover:bg-muted focus:bg-muted" onClick={() => setViewMode('student')}>
                     <Link href="/student">
                          <span className="flex-1">Student Dashboard</span>
                     </Link>
@@ -262,7 +268,8 @@ function InstructorMenu({ user, logout }: { user: User; logout: () => void }) {
   );
 }
 
-function AdminMenu({ user, logout }: { user: User; logout: () => void }) {
+function AdminMenu({ user, logout, setViewMode }: { user: User; logout: () => void; setViewMode: (mode: 'student' | 'teacher' | 'admin') => void }) {
+
   return (
     <DropdownMenu>
         <DropdownMenuTrigger asChild>
