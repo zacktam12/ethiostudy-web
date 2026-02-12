@@ -24,7 +24,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import { AuthGuard } from "@/features/auth/components/AuthGuard";
+
 export default function NotificationsPage() {
+  return (
+    <AuthGuard>
+      <NotificationsContent />
+    </AuthGuard>
+  );
+}
+
+function NotificationsContent() {
   const { 
     notifications, 
     unreadCount, 

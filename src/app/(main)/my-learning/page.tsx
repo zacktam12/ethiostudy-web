@@ -8,8 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { EnrolledCourseListCard } from "@/components/dashboard/EnrolledCourseListCard";
+import { AuthGuard } from "@/features/auth/components/AuthGuard";
+
 
 export default function MyLearningPage() {
+  return (
+    <AuthGuard>
+      <MyLearningContent />
+    </AuthGuard>
+  );
+}
+
+function MyLearningContent() {
   const { enrolledCourses, isLoading } = useMyLearning();
 
   if (isLoading) {
