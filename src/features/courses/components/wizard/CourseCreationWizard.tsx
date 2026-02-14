@@ -15,7 +15,9 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CurriculumStep } from "./steps/CurriculumStep";
 import { PricingStep } from "./steps/PricingStep";
+import { PublishStep } from "./steps/PublishStep";
 import { useCreateCourse } from "@/features/courses/hooks/useCreateCourse";
+import { useUpdateCourse } from "@/features/courses/hooks/useUpdateCourse";
 
 const steps = [
   { id: "structure", title: "Course Structure", component: CourseStructureStep },
@@ -23,13 +25,28 @@ const steps = [
   { id: "objectives", title: "Learner Objectives", component: LearnerObjectivesStep },
   { id: "curriculum", title: "Curriculum", component: CurriculumStep },
   { id: "pricing", title: "Pricing", component: PricingStep },
+  { id: "publish", title: "Publish", component: PublishStep },
 ];
 
-export function CourseCreationWizard() {
+interface CourseCreationWizardProps {
+  mode?: "create" | "update";
+  courseId?: string;
+  initialData?: Partial<CourseFormValues>;
+}
+
+export function CourseCreationWizard({ mode = "create", courseId, initialData }: CourseCreationWizardProps) {
+  const [createdCourseId, setCreatedCourseId] = useState<string | null>(null);
+  
+  // Use either the prop id (edit mode) or the locally created id (create flow)
+  const activeCourseId = courseId || createdCourseId;
+
   const [currentStep, setCurrentStep] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
   const { mutateAsync: createCourse } = useCreateCourse();
+  const { mutateAsync: updateCourse } = useUpdateCourse();
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -39,46 +56,79 @@ export function CourseCreationWizard() {
 
   const methods = useForm<CourseFormValues>({
     resolver: zodResolver(courseSchema) as Resolver<CourseFormValues>,
-    defaultValues: defaultCourseValues,
+    defaultValues: mode === "update" && initialData ? { ...defaultCourseValues, ...initialData } : defaultCourseValues,
     mode: "onChange",
   });
 
-  const { trigger, getValues, formState: { isValid } } = methods;
+  useEffect(() => {
+    if (mode === "update" && initialData) {
+      methods.reset({ ...defaultCourseValues, ...initialData });
+    }
+  }, [mode, initialData, methods]);
+
+  const { trigger, getValues, formState: { isValid, isDirty } } = methods;
+
+  const getFieldsForStep = (step: number): (keyof CourseFormValues)[] => {
+    if (step === 0) return ["title", "subtitle", "category", "educationalLevel", "gradeLevel", "language"];
+    if (step === 1) return ["description", "thumbnail", "promoVideo"];
+    if (step === 2) return ["objectives", "requirements"];
+    if (step === 3) return ["sections"];
+    if (step === 4) return ["price", "discountPrice"];
+    return [];
+  };
 
   const nextStep = async () => {
-    let fieldsToValidate: any[] = [];
-    
-    // Validate only fields for the current step
-    if (currentStep === 0) {
-      // Course Structure
-      fieldsToValidate = ["title", "subtitle", "category", "educationalLevel", "gradeLevel", "language"];
-    } else if (currentStep === 1) {
-      // Course Details
-       fieldsToValidate = ["description", "thumbnail", "promoVideo"]; // thumbnail/video validation if needed
-    } else if (currentStep === 2) {
-      // Learner Objectives
-      fieldsToValidate = ["objectives", "requirements"];
-    } else if (currentStep === 3) {
-      // Curriculum
-      fieldsToValidate = ["sections"];
-    }
-
-    const isStepValid = await trigger(fieldsToValidate);
+    const fieldsToValidate = getFieldsForStep(currentStep);
+    const isStepValid = await trigger(fieldsToValidate as any);
 
     if (isStepValid) {
-        if (currentStep === 2) {
+        if (currentStep === 2 && !activeCourseId) {
              setIsSaving(true);
              try {
-                 await createCourse(getValues());
-                 // The hook handles success toast and redirect
-                 return; // Stop here as we are redirecting
+                 const newCourse = await createCourse(getValues());
+                 if (newCourse && (newCourse.id || newCourse.data?.id)) {
+                     const newId = newCourse.id || newCourse.data?.id;
+                     setCreatedCourseId(newId);
+                     window.history.replaceState(null, "", `/instructor/courses/${newId}/edit`);
+                 }
              } catch (error) {
                  setIsSaving(false);
                  console.error(error);
-                 return; // Don't proceed to next step on error
+                 return;
              }
+             setIsSaving(false);
+             setLastSaved(new Date());
+        } else if (currentStep === 2 && activeCourseId) {
+             setIsSaving(true);
+             try {
+                 await updateCourse({ id: activeCourseId, data: getValues() });
+             } catch (error) {
+                 console.error("Failed to auto-save", error);
+                 setIsSaving(false);
+                 return;
+             }
+             setIsSaving(false);
+             setLastSaved(new Date());
         }
         setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
+    }
+  };
+
+  const handleManualSave = async () => {
+    const fieldsToValidate = getFieldsForStep(currentStep);
+    const isStepValid = await trigger(fieldsToValidate as any);
+
+    if (isStepValid && activeCourseId) {
+        setIsSaving(true);
+        try {
+            await updateCourse({ id: activeCourseId, data: getValues() });
+            toast.success("Changes saved successfully");
+            setLastSaved(new Date());
+        } catch (error) {
+            console.error("Failed to save", error);
+            toast.error("Failed to save changes");
+        }
+        setIsSaving(false);
     }
   };
 
@@ -88,19 +138,34 @@ export function CourseCreationWizard() {
 
   const saveDraft = async () => {
     setIsSaving(true);
-    // TODO: Implement save draft API
-    await new Promise(resolve => setTimeout(resolve, 1000)); // Placeholder for API call
+    try {
+      if (activeCourseId) {
+         await updateCourse({ id: activeCourseId, data: getValues() });
+      }
+    } catch (error) {
+      console.error(error);
+    }
     setIsSaving(false);
-    toast.success("Course draft saved successfully!");
+    setLastSaved(new Date());
   };
 
   const onSubmit = async (data: any) => {
     setIsSaving(true);
-    // TODO: Implement publish course API
-    await new Promise(resolve => setTimeout(resolve, 1500)); // Placeholder for API call
+    try {
+        if (activeCourseId) {
+            await updateCourse({ id: activeCourseId, data: { ...data, isPublished: true } });
+            const wasPublished = methods.getValues("isPublished");
+            if (wasPublished) {
+                toast.success("Course changes saved successfully!");
+            } else {
+                toast.success("Course published successfully!");
+            }
+        }
+    } catch (error) {
+        console.error(error);
+    }
     setIsSaving(false);
-    toast.success("Course created successfully!");
-    // Redirect or show success
+    setLastSaved(new Date());
   };
 
   const isLastStep = currentStep === steps.length - 1;
@@ -108,31 +173,31 @@ export function CourseCreationWizard() {
 
   // Function to navigate to specific step
   const goToStep = (index: number) => {
-    // Only allow navigating to steps that are "reachable"
-    // If we haven't created the course (step < 3), we can't go to 3 or 4.
-    if (currentStep < 3 && index >= 3) return;
+    if (index >= 3 && !activeCourseId) return;
     
     setCurrentStep(index); 
   };
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
-      {/* Sidebar - Fixed width */}
       <div className="w-64 border-r border-sidebar-border bg-sidebar p-6 flex-shrink-0 hidden md:block">
         <div className="mb-8">
             <Link href="/instructor/courses" className="flex items-center gap-2 text-muted-foreground hover:text-foreground mb-4 transition-colors">
                 <ArrowLeft className="h-4 w-4" />
                 <span className="text-sm font-medium">Back to Your Courses</span>
             </Link>
-            <h2 className="font-semibold text-lg text-sidebar-foreground">Introduction to Ethiop...</h2>
-            <p className="text-xs text-muted-foreground mt-1">Last saved 2 minutes ago</p>
+            <h2 className="font-semibold text-lg text-sidebar-foreground truncate" title={methods.watch("title")}>
+                {methods.watch("title") || "Untitled Course"}
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+                {isSaving ? "Saving..." : (lastSaved ? `Last saved ${lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : "No changes saved yet")}
+            </p>
         </div>
 
         <div className="space-y-6">
             <div>
                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Course Plan</h3>
                 <nav className="space-y-1">
-                    {/* Basic Information Group */}
                     <button
                         onClick={() => goToStep(0)}
                         className={cn(
@@ -148,13 +213,13 @@ export function CourseCreationWizard() {
 
                     <button
                         onClick={() => goToStep(3)}
-                        disabled={currentStep < 3}
+                        disabled={!activeCourseId}
                         className={cn(
                             "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
                             currentStep === 3
                                 ? "bg-sidebar-accent text-sidebar-primary" 
                                 : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                            currentStep < 3 && "opacity-50 cursor-not-allowed hover:bg-transparent"
+                            !activeCourseId && "opacity-50 cursor-not-allowed hover:bg-transparent"
                         )}
                     >
                         <List className="h-4 w-4" />
@@ -163,20 +228,30 @@ export function CourseCreationWizard() {
 
                     <button
                         onClick={() => goToStep(4)}
-                        disabled={currentStep < 3}
+                        disabled={!activeCourseId}
                         className={cn(
                             "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
                             currentStep === 4
                                 ? "bg-sidebar-accent text-sidebar-primary" 
                                 : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                             currentStep < 3 && "opacity-50 cursor-not-allowed hover:bg-transparent"
+                             !activeCourseId && "opacity-50 cursor-not-allowed hover:bg-transparent"
                         )}
                     >
                         <DollarSign className="h-4 w-4" />
                         Pricing
                     </button>
 
-                    <button className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground">
+                    <button
+                        onClick={() => goToStep(5)}
+                        disabled={!activeCourseId}
+                        className={cn(
+                            "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                            currentStep === 5
+                                ? "bg-sidebar-accent text-sidebar-primary" 
+                                : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                             !activeCourseId && "opacity-50 cursor-not-allowed hover:bg-transparent"
+                        )}
+                    >
                         <Send className="h-4 w-4" />
                          Publish
                     </button>
@@ -184,7 +259,6 @@ export function CourseCreationWizard() {
             </div>
         </div>
 
-        {/* Tip Card */}
         <div className="mt-auto absolute bottom-6 w-[208px]">
              <div className="bg-sidebar-accent/50 p-4 rounded-lg border border-sidebar-border">
                 <div className="flex items-start gap-2">
@@ -200,16 +274,22 @@ export function CourseCreationWizard() {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
         <div 
             ref={scrollRef}
             className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none] p-6"
         >
              <div className="max-w-4xl mx-auto py-10 px-8">
-                 <div className="mb-8">
-                     <h1 className="text-2xl font-bold text-foreground">{steps[currentStep].title}</h1>
-                     {currentStep === 0 && <p className="text-sm text-muted-foreground mt-1">Edit the basic information about your course. This is what students see first.</p>}
+                 <div className="mb-8 flex items-center justify-between">
+                     <div>
+                        <h1 className="text-2xl font-bold text-foreground">{steps[currentStep].title}</h1>
+                        {currentStep === 0 && <p className="text-sm text-muted-foreground mt-1">Edit the basic information about your course. This is what students see first.</p>}
+                     </div>
+                     {mode === "update" && (
+                        <Button onClick={handleManualSave} disabled={isSaving || !isDirty} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                            {isSaving ? "Saving..." : "Save Changes"}
+                        </Button>
+                     )}
                  </div>
 
                  <FormProvider {...methods}>
@@ -220,9 +300,8 @@ export function CourseCreationWizard() {
              </div>
         </div>
 
-        {/* Footer */}
         <div className="h-20 bg-background border-t border-border flex items-center justify-between px-8 flex-shrink-0">
-             {currentStep >= 3 ? (
+             {currentStep >= 3 && mode === "create" ? (
                  <Button variant="ghost" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10">
                     <Trash2 className="mr-2 h-4 w-4" /> Delete Course
                  </Button>
@@ -237,24 +316,32 @@ export function CourseCreationWizard() {
                      </Button>
                  )}
                  
-                 {currentStep >= 3 && (
+                 {/* Only show "Save Draft" if the course is NOT published yet AND we are in create mode (in update mode, we have Save Changes) */}
+                 {currentStep >= 3 && !methods.watch("isPublished") && mode === "create" && (
                      <Button type="button" variant="outline" onClick={saveDraft} disabled={isSaving} className="bg-background border-border text-foreground">
                         Save Draft
                      </Button>
                  )}
                  
-                 {isLastStep ? (
+                  {isLastStep ? (
                     <Button onClick={methods.handleSubmit(onSubmit)} disabled={isSaving} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                        {isSaving ? "Publishing..." : "Publish Course"}
+                        {isSaving ? "Saving..." : (methods.watch("isPublished") ? "Save Changes" : "Publish Course")}
                     </Button>
                  ) : (
-                    <Button type="button" onClick={nextStep} className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium">
-                        {currentStep === 2 ? (
-                            <>Create & Continue <ChevronRight className="ml-2 h-4 w-4" /></>
-                        ) : (
-                            <>Next <ChevronRight className="ml-2 h-4 w-4" /></>
-                        )}
-                    </Button>
+                    mode === "update" ? (
+                         // Optional Next button for those who still want linear flow
+                         <Button type="button" variant="ghost" onClick={nextStep} className="hidden md:flex ml-auto">
+                            Next <ChevronRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    ) : (
+                        <Button type="button" onClick={nextStep} className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium">
+                            {currentStep === 2 ? (
+                                <>Create & Continue <ChevronRight className="ml-2 h-4 w-4" /></>
+                            ) : (
+                                <>Next <ChevronRight className="ml-2 h-4 w-4" /></>
+                            )}
+                        </Button>
+                    )
                  )}
              </div>
         </div>
