@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useForm, FormProvider, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { DollarSign, LayoutDashboard, Lightbulb, List, Send, Trash2, ArrowLeft, FileText, ListChecks } from "lucide-react";
+import { DollarSign, LayoutDashboard, Lightbulb, List, Send, Trash2, ArrowLeft } from "lucide-react";
 import { courseSchema, CourseFormValues, defaultCourseValues } from "@/features/courses/schemas";
 import { CourseStructureStep } from "./steps/CourseStructureStep";
 import { CourseDetailsStep } from "./steps/CourseDetailsStep";
@@ -15,6 +15,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CurriculumStep } from "./steps/CurriculumStep";
 import { PricingStep } from "./steps/PricingStep";
+import { useCreateCourse } from "@/features/courses/hooks/useCreateCourse";
 
 const steps = [
   { id: "structure", title: "Course Structure", component: CourseStructureStep },
@@ -28,6 +29,7 @@ export function CourseCreationWizard() {
   const [currentStep, setCurrentStep] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { mutateAsync: createCourse } = useCreateCourse();
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -49,10 +51,10 @@ export function CourseCreationWizard() {
     // Validate only fields for the current step
     if (currentStep === 0) {
       // Course Structure
-      fieldsToValidate = ["title", "category", "level", "language"];
+      fieldsToValidate = ["title", "subtitle", "category", "educationalLevel", "gradeLevel", "language"];
     } else if (currentStep === 1) {
       // Course Details
-       fieldsToValidate = ["description"]; // thumbnail/video validation if needed
+       fieldsToValidate = ["description", "thumbnail", "promoVideo"]; // thumbnail/video validation if needed
     } else if (currentStep === 2) {
       // Learner Objectives
       fieldsToValidate = ["objectives", "requirements"];
@@ -65,11 +67,16 @@ export function CourseCreationWizard() {
 
     if (isStepValid) {
         if (currentStep === 2) {
-             // TODO: Create course on backend
-            setIsSaving(true);
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Placeholder for API call
-            setIsSaving(false);
-            toast.success("Course Created Successfully!");
+             setIsSaving(true);
+             try {
+                 await createCourse(getValues());
+                 // The hook handles success toast and redirect
+                 return; // Stop here as we are redirecting
+             } catch (error) {
+                 setIsSaving(false);
+                 console.error(error);
+                 return; // Don't proceed to next step on error
+             }
         }
         setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
     }
@@ -138,7 +145,6 @@ export function CourseCreationWizard() {
                         <LayoutDashboard className="h-4 w-4" />
                         Basic Information
                     </button>
-                    {/* Sub-steps for Basic Info could be shown here if needed, but grouping is cleaner */}
 
                     <button
                         onClick={() => goToStep(3)}
@@ -221,18 +227,18 @@ export function CourseCreationWizard() {
                     <Trash2 className="mr-2 h-4 w-4" /> Delete Course
                  </Button>
              ) : (
-                <div /> // Spacer
+                <div />
              )}
              
              <div className="flex items-center gap-3">
                  {currentStep > 0 && (
-                     <Button variant="ghost" onClick={prevStep} disabled={isSaving}>
+                     <Button type="button" variant="ghost" onClick={prevStep} disabled={isSaving}>
                          Back
                      </Button>
                  )}
                  
                  {currentStep >= 3 && (
-                     <Button variant="outline" onClick={saveDraft} disabled={isSaving} className="bg-background border-border text-foreground">
+                     <Button type="button" variant="outline" onClick={saveDraft} disabled={isSaving} className="bg-background border-border text-foreground">
                         Save Draft
                      </Button>
                  )}
@@ -242,7 +248,7 @@ export function CourseCreationWizard() {
                         {isSaving ? "Publishing..." : "Publish Course"}
                     </Button>
                  ) : (
-                    <Button onClick={nextStep} className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium">
+                    <Button type="button" onClick={nextStep} className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium">
                         {currentStep === 2 ? (
                             <>Create & Continue <ChevronRight className="ml-2 h-4 w-4" /></>
                         ) : (

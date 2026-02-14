@@ -34,11 +34,29 @@ import {
   Type,
   AlignLeft,
   Languages,
+  Check,
 } from "lucide-react";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useCategories } from "@/features/categories/hooks/useCategories";
 
 export function CourseStructureStep() {
-  const { control } = useFormContext();
+  const { control, setValue } = useFormContext();
+  const [open, setOpen] = useState(false);
+  const { data: categories } = useCategories();
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">
@@ -96,7 +114,7 @@ export function CourseStructureStep() {
                 <div className="flex items-center justify-between">
                   <FormLabel className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     <AlignLeft className="w-4 h-4 text-muted-foreground" />
-                    Subtitle
+                    Short Description
                   </FormLabel>
                    <span className="text-xs text-muted-foreground">
                     {field.value?.length || 0}/120
@@ -111,7 +129,7 @@ export function CourseStructureStep() {
                   />
                 </FormControl>
                 <FormDescription className="text-xs text-muted-foreground">
-                  A compelling subtitle that highlights the value proposition
+                  A compelling short description that highlights the value proposition
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -145,21 +163,54 @@ export function CourseStructureStep() {
                   <FolderTree className="w-4 h-4 text-muted-foreground" />
                   Category
                 </FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="h-11 bg-background border-input border-gray-300 dark:border-gray-600 text-sm">
-                      <SelectValue placeholder="Select category" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="History">History & Culture</SelectItem>
-                    <SelectItem value="development">Software Development</SelectItem>
-                    <SelectItem value="business">Business & Entrepreneurship</SelectItem>
-                    <SelectItem value="design">Design & Creative</SelectItem>
-                    <SelectItem value="marketing">Marketing & Sales</SelectItem>
-                    <SelectItem value="language">Language Learning</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Popover open={open} onOpenChange={setOpen}>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={open}
+                        className={cn(
+                          "w-full h-11 justify-between bg-background border-input border-gray-300 dark:border-gray-600 text-sm font-normal",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        {field.value
+                          ? categories?.find((category) => category.id === field.value)?.name
+                          : "Select category"}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder="Search category..." />
+                      <CommandList>
+                        <CommandEmpty>No category found.</CommandEmpty>
+                        <CommandGroup>
+                          {categories?.map((category) => (
+                            <CommandItem
+                              key={category.id}
+                              value={category.name}
+                              onSelect={() => {
+                                field.onChange(category.id);
+                                setOpen(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  category.id === field.value ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              {category.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
                 <FormDescription className="text-xs text-muted-foreground">
                   Choose the most relevant category
                 </FormDescription>
@@ -168,35 +219,106 @@ export function CourseStructureStep() {
             )}
           />
 
-          {/* Level */}
+          {/* Educational Level */}
           <FormField
             control={control}
-            name="level"
+            name="educationalLevel"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-sm font-medium text-foreground flex items-center gap-1.5">
                   <BarChart className="w-4 h-4 text-muted-foreground" />
-                  Difficulty Level
+                  Educational Level
                 </FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select 
+                  onValueChange={(val) => {
+                    field.onChange(val);
+                    // Reset grade level when educational level changes
+                    setValue("gradeLevel", ""); 
+                  }} 
+                  defaultValue={field.value}
+                >
                   <FormControl>
                     <SelectTrigger className="h-11 bg-background border-input border-gray-300 dark:border-gray-600 text-sm">
-                      <SelectValue placeholder="Select level" />
+                      <SelectValue placeholder="Select educational level" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="BEGINNER">Beginner</SelectItem>
-                    <SelectItem value="INTERMEDIATE">Intermediate</SelectItem>
-                    <SelectItem value="ADVANCED">Advanced</SelectItem>
-                    <SelectItem value="ALL_LEVELS">All Levels</SelectItem>
+                    <SelectItem value="UNIVERSITY">University</SelectItem>
+                    <SelectItem value="HIGH_SCHOOL">High School</SelectItem>
+                    <SelectItem value="GENERAL">General</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormDescription className="text-xs text-muted-foreground">
-                  Set the appropriate difficulty level
+                  Select the target audience level
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
+          />
+
+          {/* Grade / Specific Level */}
+          <FormField
+            control={control}
+            name="gradeLevel"
+            render={({ field }) => {
+              const { watch } = useFormContext();
+              const educationalLevel = watch("educationalLevel");
+
+              let options: { label: string; value: string }[] = [];
+
+              if (educationalLevel === "UNIVERSITY") {
+                options = [
+                  { label: "Freshman", value: "Freshman" },
+                  { label: "Senior", value: "Senior" },
+                  { label: "Graduate", value: "Graduate" },
+                ];
+              } else if (educationalLevel === "HIGH_SCHOOL") {
+                options = [
+                  { label: "Grade 9", value: "9" },
+                  { label: "Grade 10", value: "10" },
+                  { label: "Grade 11", value: "11" },
+                  { label: "Grade 12", value: "12" },
+                ];
+              } else if (educationalLevel === "GENERAL") {
+                options = [
+                  { label: "Beginner", value: "BEGINNER" },
+                  { label: "Intermediate", value: "INTERMEDIATE" },
+                  { label: "Advanced", value: "ADVANCED" },
+                  { label: "All Levels", value: "ALL_LEVELS" },
+                ];
+              }
+
+              return (
+                <FormItem>
+                  <FormLabel className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                    <BarChart className="w-4 h-4 text-muted-foreground" />
+                    Grade / Difficulty
+                  </FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    disabled={!educationalLevel || options.length === 0}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="h-11 bg-background border-input border-gray-300 dark:border-gray-600 text-sm">
+                        <SelectValue placeholder="Select grade/level" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {options.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription className="text-xs text-muted-foreground">
+                    Specific grade or difficulty level
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
           />
 
           {/* Languages - Multi-select */}
