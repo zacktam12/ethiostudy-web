@@ -9,19 +9,13 @@ export const getCourseBySlug = async (slug: string): Promise<Course | undefined>
   return MOCK_COURSES.find((course) => course.slug === slug);
 };
 
-export const getCourseById = async (id: string): Promise<Course | undefined> => {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return MOCK_COURSES.find((course) => course.id === id);
-};
-
 export const CourseService = {
   create: async (data: CourseFormValues) => {
     const formData = new FormData();
 
-    // Basic Info
     formData.append("title", data.title);
     if (data.subtitle) formData.append("subtitle", data.subtitle);
-    formData.append("categoryId", data.category); // Mapped from category
+    formData.append("categoryId", data.category);
     formData.append("description", data.description);
     formData.append("educationalLevel", data.educationalLevel);
     formData.append("gradeLevel", data.gradeLevel);
@@ -30,24 +24,21 @@ export const CourseService = {
     formData.append("currency", data.currency);
     formData.append("isPublished", String(data.isPublished));
 
-    // Arrays - append each item
     data.language.forEach((lang) => formData.append("language", lang));
-    data.objectives.forEach((obj) => formData.append("learningOutcomes", obj)); // Mapped to learningOutcomes
+    data.objectives.forEach((obj) => formData.append("learningOutcomes", obj));
     if (data.requirements && data.requirements.length > 0) {
       const validRequirements = data.requirements.filter(r => r.trim().length > 0);
       validRequirements.forEach((req) => formData.append("requirements", req));
     }
 
-    // Files
     if (data.thumbnail instanceof File) {
       formData.append("thumbnail", data.thumbnail);
     }
     
     if (data.promoVideo instanceof File) {
-      formData.append("previewVideo", data.promoVideo); // Mapped to previewVideo
+      formData.append("previewVideo", data.promoVideo);
     }
 
-    // Messages (Optional fields based on user request, but not explicitly in "Required Fields" list, so sending them if they exist)
     if (data.welcomeMessage) formData.append("welcomeMessage", data.welcomeMessage);
     if (data.congratulationsMessage) formData.append("congratulationsMessage", data.congratulationsMessage);
 
@@ -56,6 +47,59 @@ export const CourseService = {
         "Content-Type": "multipart/form-data",
       },
     });
+
+    return response.data;
+  },
+
+  getById: async (id: string) => {
+    const response = await api.get(`/courses/${id}`);
+    const data = response.data;
+    if (data.data?.course) return data.data.course;
+    if (data.data) return data.data;
+    return data;
+  },
+
+  update: async (id: string, data: Partial<CourseFormValues>) => {
+    const formData = new FormData();
+
+    if (data.title) formData.append("title", data.title);
+    if (data.subtitle !== undefined) formData.append("subtitle", data.subtitle || "");
+    if (data.category) formData.append("categoryId", data.category);
+    if (data.description) formData.append("description", data.description);
+    if (data.educationalLevel) formData.append("educationalLevel", data.educationalLevel);
+    if (data.gradeLevel) formData.append("gradeLevel", data.gradeLevel);
+    if (data.price !== undefined) formData.append("price", data.price.toString());
+    if (data.discountPrice !== undefined) formData.append("discountPrice", data.discountPrice.toString());
+    if (data.currency) formData.append("currency", data.currency);
+    if (data.isPublished !== undefined) formData.append("isPublished", String(data.isPublished));
+
+    if (data.language) {
+        data.language.forEach((lang) => formData.append("language", lang));
+    }
+    if (data.objectives) {
+        data.objectives.forEach((obj) => formData.append("learningOutcomes", obj));
+    }
+    if (data.requirements) {
+        const validRequirements = data.requirements.filter(r => r.trim().length > 0);
+        validRequirements.forEach((req) => formData.append("requirements", req));
+    }
+
+    if (data.thumbnail instanceof File) {
+      formData.append("thumbnail", data.thumbnail);
+    }
+    
+    if (data.promoVideo instanceof File) {
+      formData.append("previewVideo", data.promoVideo);
+    }
+
+    if (data.welcomeMessage !== undefined) formData.append("welcomeMessage", data.welcomeMessage);
+    if (data.congratulationsMessage !== undefined) formData.append("congratulationsMessage", data.congratulationsMessage);
+
+    if (data.sections && data.sections.length > 0) {
+        formData.append("sections", JSON.stringify(data.sections));
+    }
+
+    const response = await api.put(`/courses/${id}`, formData);
 
     return response.data;
   },

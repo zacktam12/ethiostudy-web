@@ -1,0 +1,95 @@
+"use client";
+
+import { useCourse } from "@/features/courses/hooks/useCourse";
+import { CourseCreationWizard } from "@/features/courses/components/wizard/CourseCreationWizard";
+import { Loader2 } from "lucide-react";
+import { useParams } from "next/navigation";
+import { CourseFormValues } from "@/features/courses/schemas";
+import RoleGuard from "@/features/auth/components/RoleGuard";
+
+import { useAuth } from "@/features/auth/hooks/useAuth";
+
+export default function EditCoursePage() {
+  const params = useParams();
+  const courseId = params.courseId as string;
+  const { data: course, isLoading, isError } = useCourse(courseId);
+  const { user, isLoading: isAuthLoading } = useAuth();
+
+  if (isLoading || isAuthLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (isError || !course) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p className="text-destructive">Failed to load course.</p>
+      </div>
+    );
+  }
+
+  const isOwner = user?.teacherProfile?.id === course.teacher?.id;
+
+  if (!isOwner) {
+    return (
+      <div className="flex h-screen items-center justify-center flex-col gap-4">
+        <p className="text-destructive font-medium">You do not have permission to edit this course.</p>
+        <p className="text-sm text-muted-foreground">This course belongs to another instructor ({course.teacher?.name}).</p>
+      </div>
+    );
+  }
+
+  const normalizeEducationLevel = (level: string) => {
+    if (!level) return "GENERAL";
+    const upper = level.toUpperCase();
+    if (upper === "HIGH_SCHOOL") return "HIGH_SCHOOL";
+    if (upper === "UNIVERSITY") return "UNIVERSITY";
+    return "GENERAL";
+  };
+
+  const getMediaUrl = (path: string | null | undefined) => {
+    if (!path) return undefined;
+    if (path.startsWith("http")) return path;
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
+    const baseUrl = apiUrl.replace("/api/v1", ""); 
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    return `${baseUrl}${cleanPath}`;
+  };
+
+  const initialData: Partial<CourseFormValues> = {
+    title: course.title || "",
+    subtitle: course.shortDescription || "",
+    category: typeof course.category === 'object' ? course.category?.id : (course.categoryId || course.category || ""),
+    language: Array.isArray(course.language) ? course.language : (course.language ? [course.language] : []),
+    educationalLevel: normalizeEducationLevel(course.educationalLevel),
+    gradeLevel: course.gradeLevel || "",
+    description: course.description || "",
+    price: Number(course.price || 0),
+    discountPrice: Number(course.discountPrice || 0),
+    isPublished: course.status === "PUBLISHED" || course.isPublished === true,
+    objectives: course.learningOutcomes || [],
+    requirements: course.requirements || [],
+    sections: course.sections?.map((s: any) => ({
+        id: s.id,
+        title: s.title,
+        lectures: s.lectures || [] 
+    })) || [],
+    thumbnail: getMediaUrl(course.thumbnailUrl),
+    promoVideo: getMediaUrl(course.previewVideoUrl),
+    welcomeMessage: course.welcomeMessage || "",
+    congratulationsMessage: course.congratulationsMessage || "",
+  };
+
+  return (
+    <RoleGuard allowedRoles={["TEACHER", "ADMIN"]}>
+      <CourseCreationWizard
+        mode="update"
+        courseId={courseId}
+        initialData={initialData}
+      />
+    </RoleGuard>
+  );
+}

@@ -15,9 +15,7 @@ import {
     Plus, 
     Trash2, 
     GripVertical, 
-    FileText, 
     Video as VideoIcon, 
-    HelpCircle,
     LayoutList,
     Pencil,
     Clock
@@ -41,7 +39,6 @@ export function CurriculumStep() {
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       
-      {/* Curriculum Card */}
       <div className="bg-card rounded-xl border border-border p-6 space-y-6">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -178,8 +175,12 @@ function LecturesList({ nestingIndex, control }: { nestingIndex: number; control
                                 type="number" 
                                 min="0" 
                                 placeholder="Min" 
-                                {...field} // This binds value, onChange, onBlur
-                                onChange={(e) => field.onChange(e.target.valueAsNumber)} // Ensure number type
+                                {...field} 
+                                value={field.value ?? ""}
+                                onChange={(e) => {
+                                    const val = e.target.valueAsNumber;
+                                    field.onChange(isNaN(val) ? 0 : val);
+                                }}
                                 className="bg-background border-gray-300 dark:border-gray-600 h-10 pl-9" 
                             />
                         </div>
@@ -214,8 +215,6 @@ function LecturesList({ nestingIndex, control }: { nestingIndex: number; control
             <Plus className="mr-2 h-4 w-4" /> Add Lecture
         </Button>
         
-        {/* Show error for the lecture array if any */}
-        {/* We need to access errors safely. Typescript might complain about dynamic access */}
         {(() => {
             const { formState: { errors } } = useFormContext();
             const sectionErrors = (errors.sections as any)?.[nestingIndex];

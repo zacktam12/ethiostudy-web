@@ -10,13 +10,6 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -28,7 +21,6 @@ export function PricingStep() {
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       
-      {/* Pricing Card */}
       <div className="bg-card rounded-xl border border-border p-6 space-y-6">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -75,21 +67,27 @@ export function PricingStep() {
 
           <FormField
             control={control}
-            name="currency"
+            name="discountPrice"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-sm font-medium text-foreground">Currency</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="h-11 bg-background border-input border-gray-300 dark:border-gray-600">
-                      <SelectValue placeholder="Select currency" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="ETB">ETB (Ethiopian Birr)</SelectItem>
-                    <SelectItem value="USD">USD (US Dollar)</SelectItem>
-                  </SelectContent>
-                </Select>
+                <FormLabel className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                    <DollarSign className="w-4 h-4 text-muted-foreground" />
+                    Discount Price (Optional)
+                </FormLabel>
+                <FormControl>
+                  <Input 
+                    type="number" 
+                    min="0" 
+                    max="100000"
+                    step="0.01" 
+                    placeholder="0.00"
+                    className="h-11 bg-background border-input border-gray-300 dark:border-gray-600 focus:border-primary focus:ring-primary"
+                    {...field} 
+                  />
+                </FormControl>
+                <FormDescription className="text-xs text-muted-foreground">
+                  Must be less than the regular price
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -97,7 +95,6 @@ export function PricingStep() {
         </div>
       </div>
 
-      {/* Engagement & Settings Card */}
       <div className="bg-card rounded-xl border border-border p-6 space-y-6">
         <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-lg bg-course-skill/10 flex items-center justify-center flex-shrink-0">

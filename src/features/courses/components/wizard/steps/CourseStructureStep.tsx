@@ -61,7 +61,6 @@ export function CourseStructureStep() {
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       
-      {/* Course Identity Card */}
       <div className="bg-card rounded-xl border border-border p-6 space-y-6">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -87,7 +86,7 @@ export function CourseStructureStep() {
                     Course Title
                   </FormLabel>
                   <span className="text-xs text-muted-foreground">
-                    {field.value?.length || 0}/60
+                    {field.value?.length || 0}/100
                   </span>
                 </div>
                 <FormControl>
@@ -117,7 +116,7 @@ export function CourseStructureStep() {
                     Short Description
                   </FormLabel>
                    <span className="text-xs text-muted-foreground">
-                    {field.value?.length || 0}/120
+                    {field.value?.length || 0}/200
                   </span>
                 </div>
                 <FormControl>
@@ -219,7 +218,6 @@ export function CourseStructureStep() {
             )}
           />
 
-          {/* Educational Level */}
           <FormField
             control={control}
             name="educationalLevel"
@@ -232,7 +230,6 @@ export function CourseStructureStep() {
                 <Select 
                   onValueChange={(val) => {
                     field.onChange(val);
-                    // Reset grade level when educational level changes
                     setValue("gradeLevel", ""); 
                   }} 
                   defaultValue={field.value}
@@ -256,7 +253,6 @@ export function CourseStructureStep() {
             )}
           />
 
-          {/* Grade / Specific Level */}
           <FormField
             control={control}
             name="gradeLevel"
@@ -321,7 +317,6 @@ export function CourseStructureStep() {
             }}
           />
 
-          {/* Languages - Multi-select */}
           <FormField
             control={control}
             name="language"
