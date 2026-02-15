@@ -121,8 +121,10 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
     if (isStepValid && activeCourseId) {
         setIsSaving(true);
         try {
-            await updateCourse({ id: activeCourseId, data: getValues() });
+            const currentValues = getValues();
+            await updateCourse({ id: activeCourseId, data: currentValues });
             toast.success("Changes saved successfully");
+            methods.reset(currentValues); // Reset form state to mark as not dirty
             setLastSaved(new Date());
         } catch (error) {
             console.error("Failed to save", error);
@@ -140,7 +142,9 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
     setIsSaving(true);
     try {
       if (activeCourseId) {
-         await updateCourse({ id: activeCourseId, data: getValues() });
+         const currentValues = getValues();
+         await updateCourse({ id: activeCourseId, data: currentValues });
+         methods.reset(currentValues);
       }
     } catch (error) {
       console.error(error);
@@ -153,13 +157,16 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
     setIsSaving(true);
     try {
         if (activeCourseId) {
-            await updateCourse({ id: activeCourseId, data: { ...data, isPublished: true } });
+            const updatedData = { ...data, isPublished: true };
+            await updateCourse({ id: activeCourseId, data: updatedData });
+            
             const wasPublished = methods.getValues("isPublished");
             if (wasPublished) {
                 toast.success("Course changes saved successfully!");
             } else {
                 toast.success("Course published successfully!");
             }
+            methods.reset(updatedData); // Reset form state
         }
     } catch (error) {
         console.error(error);
@@ -286,9 +293,7 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
                         {currentStep === 0 && <p className="text-sm text-muted-foreground mt-1">Edit the basic information about your course. This is what students see first.</p>}
                      </div>
                      {mode === "update" && (
-                        <Button onClick={handleManualSave} disabled={isSaving || !isDirty} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                            {isSaving ? "Saving..." : "Save Changes"}
-                        </Button>
+                        <div />
                      )}
                  </div>
 
@@ -305,6 +310,10 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
                  <Button variant="ghost" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10">
                     <Trash2 className="mr-2 h-4 w-4" /> Delete Course
                  </Button>
+             ) : mode === "update" ? (
+                  <Button onClick={handleManualSave} disabled={isSaving || !isDirty} className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[130px]">
+                      {isSaving ? "Saving..." : "Save Changes"}
+                  </Button>
              ) : (
                 <div />
              )}
@@ -328,9 +337,8 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
                         {isSaving ? "Saving..." : (methods.watch("isPublished") ? "Save Changes" : "Publish Course")}
                     </Button>
                  ) : (
-                    mode === "update" ? (
-                         // Optional Next button for those who still want linear flow
-                         <Button type="button" variant="ghost" onClick={nextStep} className="hidden md:flex ml-auto">
+                     mode === "update" ? (
+                         <Button type="button" variant="ghost" onClick={nextStep} className="hidden md:flex ml-auto text-muted-foreground hover:text-foreground">
                             Next <ChevronRight className="ml-2 h-4 w-4" />
                         </Button>
                     ) : (
