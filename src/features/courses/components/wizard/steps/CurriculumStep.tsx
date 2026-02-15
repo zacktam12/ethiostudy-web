@@ -1,231 +1,152 @@
+"use strict";
 "use client";
 
 import { useFieldArray, useFormContext } from "react-hook-form";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Accordion } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
-import { 
-    Plus, 
-    Trash2, 
-    GripVertical, 
-    Video as VideoIcon, 
-    LayoutList,
-    Pencil,
-    Clock
-} from "lucide-react";
+import { LayoutList, Plus, Eye, Edit3, Clock, Layers, BookOpen } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-  } from "@/components/ui/select";
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import {
+  restrictToVerticalAxis,
+} from "@dnd-kit/modifiers";
+import { SortableSection } from "./curriculum/SortableSection";
+import { CoursePreview } from "./curriculum/CoursePreview";
 
 export function CurriculumStep() {
   const { control } = useFormContext();
   
-  const { fields: sectionFields, append: appendSection, remove: removeSection } = useFieldArray({
+  const { fields: sectionFields, append: appendSection, remove: removeSection, move: moveSection } = useFieldArray({
     control,
     name: "sections",
   });
 
-  return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      
-      <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-             <LayoutList className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-foreground">Course Curriculum</h3>
-            <p className="text-sm text-muted-foreground">
-              Build your course curriculum by adding sections and lectures
-            </p>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div className="space-y-6">
-            <Accordion type="multiple" defaultValue={sectionFields.map((_, i) => `item-${i}`)} className="w-full space-y-4">
-            {sectionFields.map((section, sectionIndex) => (
-                <AccordionItem key={section.id} value={`item-${sectionIndex}`} className="border border-border rounded-lg bg-background/50 px-4">
-                    <div className="flex items-center py-4 gap-4">
-                        <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
-                        <div className="flex-1">
-                            <FormField
-                                control={control}
-                                name={`sections.${sectionIndex}.title`}
-                                render={({ field }) => (
-                                <FormItem className="mb-0 space-y-0 relative group/input">
-                                    <FormControl>
-                                    <div className="relative">
-                                        <Input 
-                                            placeholder={`Section ${sectionIndex + 1} Title`} 
-                                            className="font-semibold text-lg border-transparent hover:border-input focus:border-ring h-auto py-1 px-2 -ml-2 bg-transparent shadow-none transition-colors pr-8"
-                                            {...field} 
-                                        />
-                                        <Pencil className="w-3 h-3 text-muted-foreground absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover/input:opacity-100 transition-opacity" />
-                                    </div>
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Button 
-                                type="button"
-                                variant="ghost" 
-                                size="icon" 
-                                onClick={() => removeSection(sectionIndex)}
-                                className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-8 w-8"
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                            <AccordionTrigger className="hover:no-underline py-0" />
-                        </div>
-                    </div>
-                
-                <AccordionContent className="pt-2 pb-6 pl-4 border-t border-border">
-                    <LecturesList nestingIndex={sectionIndex} control={control} />
-                </AccordionContent>
-                </AccordionItem>
-            ))}
-            </Accordion>
-
-            <Button
-            type="button"
-            variant="outline"
-            className="w-full border-dashed py-6 text-primary border-primary/20 hover:bg-primary/5 hover:text-primary hover:border-primary/50"
-            onClick={() => appendSection({ title: "", lectures: [] })}
-            >
-            <Plus className="mr-2 h-4 w-4" /> Add Section
-            </Button>
-        </div>
-      </div>
-    </div>
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor)
   );
-}
 
-function LecturesList({ nestingIndex, control }: { nestingIndex: number; control: any }) {
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: `sections.${nestingIndex}.lectures`,
-  });
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    
+    if (active.id !== over?.id) {
+        const oldIndex = sectionFields.findIndex((item) => item.id === active.id);
+        const newIndex = sectionFields.findIndex((item) => item.id === over?.id);
+        moveSection(oldIndex, newIndex);
+    }
+  }
 
   return (
-    <div className="space-y-3 mt-4">
-      {fields.map((item, k) => (
-        <div key={item.id} className="flex items-start gap-3 p-3 bg-muted/40 border border-border/50 rounded-md group hover:border-border transition-colors">
-            <div className="mt-3">
-                <VideoIcon className="h-4 w-4 text-muted-foreground" />
+    <div className="max-w-4xl mx-auto space-y-8">
+      
+      <div className="flex items-center justify-between">
+         <div className="space-y-1">
+            <h3 className="text-xl font-semibold text-foreground flex items-center gap-2">
+                <LayoutList className="w-6 h-6 text-primary" />
+                Course Curriculum
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Build your course structure with sections and lessons.
+            </p>
+         </div>
+         <div className="flex items-center gap-4 bg-muted/50 px-4 py-2 rounded-lg border border-border">
+            <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium">{sectionFields.length} Sections</span>
             </div>
-            <div className="flex-1 grid gap-4 md:grid-cols-[2fr,1fr,1fr]">
-                <FormField
-                    control={control}
-                    name={`sections.${nestingIndex}.lectures.${k}.title`}
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormControl>
-                        <Input placeholder="Lecture title" {...field} className="bg-background border-gray-300 dark:border-gray-600 h-10" />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={control}
-                    name={`sections.${nestingIndex}.lectures.${k}.type`}
-                    render={({ field }) => (
-                    <FormItem>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger className="bg-background border-gray-300 dark:border-gray-600 h-10">
-                                <SelectValue placeholder="Type" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                <SelectItem value="VIDEO">Video</SelectItem>
-                                <SelectItem value="ARTICLE">Article</SelectItem>
-                                <SelectItem value="QUIZ">Quiz</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={control}
-                    name={`sections.${nestingIndex}.lectures.${k}.duration`}
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormControl>
-                        <div className="relative">
-                            <Clock className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-                            <Input 
-                                type="number" 
-                                min="0" 
-                                placeholder="Min" 
-                                {...field} 
-                                value={field.value ?? ""}
-                                onChange={(e) => {
-                                    const val = e.target.valueAsNumber;
-                                    field.onChange(isNaN(val) ? 0 : val);
-                                }}
-                                className="bg-background border-gray-300 dark:border-gray-600 h-10 pl-9" 
-                            />
-                        </div>
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
+            <Separator orientation="vertical" className="h-4" />
+            <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium">
+                    {control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lectures?.length || 0), 0) || 0} Lessons
+                </span>
             </div>
-            <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => remove(k)}
-                className="opacity-0 group-hover:opacity-100 transition-all text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-10 w-10"
-            >
-                <Trash2 className="h-4 w-4" />
-            </Button>
-        </div>
-      ))}
-
-      <div className="flex items-center gap-4">
-        <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-primary hover:text-primary/90 hover:bg-primary/10 ml-1"
-            onClick={() => {
-            append({ title: "", type: "VIDEO", isPreview: false, duration: 0 });
-            }}
-        >
-            <Plus className="mr-2 h-4 w-4" /> Add Lecture
-        </Button>
-        
-        {(() => {
-            const { formState: { errors } } = useFormContext();
-            const sectionErrors = (errors.sections as any)?.[nestingIndex];
-            const lectureError = sectionErrors?.lectures?.message || sectionErrors?.lectures?.root?.message;
-            
-            if (lectureError && typeof lectureError === 'string') {
-                return <p className="text-destructive text-sm font-medium">{lectureError}</p>;
-            }
-            return null;
-        })()}
+            <Separator orientation="vertical" className="h-4" />
+            <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium">
+                    {Math.round(control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lectures?.reduce((lAcc: number, lecture: any) => lAcc + (lecture.duration || 0), 0) || 0), 0) || 0)} min Total
+                </span>
+            </div>
+         </div>
       </div>
+
+      <Tabs defaultValue="edit" className="w-full">
+        <div className="flex items-center justify-between mb-6">
+            <TabsList className="grid w-[300px] grid-cols-2">
+                <TabsTrigger value="edit" className="flex items-center gap-2">
+                    <Edit3 className="w-4 h-4" /> Edit
+                </TabsTrigger>
+                <TabsTrigger value="preview" className="flex items-center gap-2">
+                    <Eye className="w-4 h-4" /> Preview
+                </TabsTrigger>
+            </TabsList>
+        </div>
+
+        <TabsContent value="edit" className="space-y-6">
+            <div className="bg-card rounded-xl border border-border p-6 space-y-6">
+                <div className="space-y-6">
+                    <DndContext 
+                        sensors={sensors} 
+                        collisionDetection={closestCenter} 
+                        onDragEnd={handleDragEnd} 
+                        modifiers={[restrictToVerticalAxis]}
+                    >
+                        <Accordion type="multiple" defaultValue={sectionFields.map((_, i) => `item-${i}`)} className="w-full space-y-4">
+                            <SortableContext items={sectionFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                                {sectionFields.map((section, sectionIndex) => (
+                                    <SortableSection 
+                                        key={section.id} 
+                                        section={section} 
+                                        sectionIndex={sectionIndex} 
+                                        removeSection={removeSection} 
+                                    />
+                                ))}
+                            </SortableContext>
+                        </Accordion>
+                    </DndContext>
+
+                    {sectionFields.length === 0 && (
+                        <div className="text-center py-12 border-2 border-dashed border-muted rounded-lg bg-muted/10">
+                            <div className="mx-auto w-12 h-12 bg-muted/30 rounded-full flex items-center justify-center mb-4">
+                                <LayoutList className="w-6 h-6 text-muted-foreground" />
+                            </div>
+                            <h3 className="text-lg font-medium text-foreground">Start Building Your Curriculum</h3>
+                            <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
+                                Your course needs at least one section. Sections group your lessons into logical chapters.
+                            </p>
+                        </div>
+                    )}
+
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full border-dashed py-6 text-primary border-primary/20 hover:bg-primary/5 hover:text-primary hover:border-primary/50"
+                        onClick={() => appendSection({ title: "", lectures: [] })}
+                    >
+                        <Plus className="mr-2 h-4 w-4" /> Add Section
+                    </Button>
+                </div>
+            </div>
+        </TabsContent>
+
+        <TabsContent value="preview">
+            <CoursePreview />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

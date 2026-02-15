@@ -16,14 +16,24 @@ export const courseSchema = z.object({
     z.object({
       id: z.string().optional(),
       title: z.string().min(1, "Section title is required"),
+      description: z.string().optional(),
       lectures: z.array(
         z.object({
           id: z.string().optional(),
           title: z.string().min(1, "Lecture title is required"),
-          type: z.enum(["VIDEO", "ARTICLE", "QUIZ"]),
-          content: z.string().optional(),
+          description: z.string().optional(),
+          type: z.enum(["VIDEO", "ARTICLE"]),
+          content: z.string().optional(), // Used for video URL
+          article: z.string().optional(), // Used for article HTML
           duration: z.coerce.number().min(0, "Duration must be positive").optional(), // in minutes
-          isPreview: z.boolean().optional(),
+          isFree: z.boolean().default(false),
+          order: z.number().int().min(1).optional(),
+          resources: z.array(z.object({
+            id: z.string().optional(),
+            title: z.string().min(1, "Title is required"),
+            url: z.string().url("Invalid URL").optional(),
+            type: z.enum(["PDF", "LINK", "FILE"]).default("FILE")
+          })).optional().default([]),
         })
       ).min(1, "At least one lecture is required per section"),
     })
@@ -64,7 +74,13 @@ export const defaultCourseValues: Partial<CourseFormValues> = {
     {
       title: "Introduction",
       lectures: [
-        { title: "Welcome to the course", type: "VIDEO", isPreview: true }
+        { 
+          title: "Welcome to the course", 
+          type: "VIDEO", 
+          isFree: true, 
+          order: 1,
+          resources: []
+        }
       ]
     }
   ],
