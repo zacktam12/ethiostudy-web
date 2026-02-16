@@ -17,7 +17,7 @@ export const courseSchema = z.object({
       id: z.string().optional(),
       title: z.string().min(1, "Section title is required"),
       description: z.string().optional(),
-      lectures: z.array(
+      lessons: z.array(
         z.object({
           id: z.string().optional(),
           title: z.string().min(1, "Lecture title is required"),
@@ -73,7 +73,7 @@ export const defaultCourseValues: Partial<CourseFormValues> = {
   sections: [
     {
       title: "Introduction",
-      lectures: [
+      lessons: [
         { 
           title: "Welcome to the course", 
           type: "VIDEO", 

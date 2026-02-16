@@ -8,14 +8,16 @@ import { CourseFormValues } from "@/features/courses/schemas";
 import RoleGuard from "@/features/auth/components/RoleGuard";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useGetSections } from "@/features/courses/hooks/sections/useGetSections";
 
 export default function EditCoursePage() {
   const params = useParams();
   const courseId = params.courseId as string;
   const { data: course, isLoading, isError } = useCourse(courseId);
+  const { data: sections, isLoading: isSectionsLoading } = useGetSections(courseId);
   const { user, isLoading: isAuthLoading } = useAuth();
 
-  if (isLoading || isAuthLoading) {
+  if (isLoading || isAuthLoading || isSectionsLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -72,10 +74,19 @@ export default function EditCoursePage() {
     isPublished: course.status === "PUBLISHED" || course.isPublished === true,
     objectives: course.learningOutcomes || [],
     requirements: course.requirements || [],
-    sections: course.sections?.map((s: any) => ({
+    sections: sections?.sort((a: any, b: any) => {
+        const orderDiff = (a.order || 0) - (b.order || 0);
+        if (orderDiff !== 0) return orderDiff;
+        return (a.id || "").localeCompare(b.id || "");
+    }).map((s: any) => ({
         id: s.id,
         title: s.title,
-        lectures: s.lectures || [] 
+        description: s.description || "",
+        lessons: s.lessons?.sort((a: any, b: any) => {
+             const orderDiff = (a.order || 0) - (b.order || 0);
+             if (orderDiff !== 0) return orderDiff;
+             return (a.id || "").localeCompare(b.id || "");
+        }) || [] 
     })) || [],
     thumbnail: getMediaUrl(course.thumbnailUrl),
     promoVideo: getMediaUrl(course.previewVideoUrl),

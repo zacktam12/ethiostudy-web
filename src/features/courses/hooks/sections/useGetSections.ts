@@ -6,5 +6,6 @@ export const useGetSections = (courseId: string) => {
     queryKey: ["sections", courseId],
     queryFn: () => SectionService.getAll(courseId),
     enabled: !!courseId,
+    select: (data) => data.sections,
   });
 };
