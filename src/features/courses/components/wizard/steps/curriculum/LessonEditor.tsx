@@ -187,7 +187,6 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
 
             {type === "ARTICLE" && (
                 <div className="space-y-4">
-                <div className="space-y-4">
                   {/* File Extraction Area */}
                   <div className="border border-dashed border-border rounded-lg p-4 bg-muted/10">
                     <div className="flex items-center justify-between mb-3">
@@ -215,7 +214,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                 const text = await fileService.extractText(file);
                                 // Append or replace? Let's append if there is content, or replace if empty.
                                 const currentContent = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.article`);
-                                const newContent = currentContent ? `${currentContent}<br/><hr/><br/>${text}` : text;
+                                const newContent = currentContent ? `${currentContent}\n\n---\n\n${text}` : text;
                                 
                                 setValue(`sections.${sectionIndex}.lectures.${lessonIndex}.article`, newContent, { shouldDirty: true, shouldValidate: true });
                                 toast.success("Content extracted successfully");
@@ -279,7 +278,6 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                         title={`Lesson ${lessonIndex + 1} Article`}
                     />
                   </div>
-                </div>
                 </div>
             )}
         </TabsContent>
