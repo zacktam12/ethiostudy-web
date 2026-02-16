@@ -18,14 +18,37 @@ import { ArticleEditorModal } from "./ArticleEditorModal";
 import { FileUpload } from "@/components/ui/file-upload";
 import { fileService } from "@/services/fileService";
 
+
+
+import { useRef } from "react";
+
 interface LessonEditorProps {
   sectionIndex: number;
   lessonIndex: number;
 }
 
 export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
-  const { control, watch, setValue } = useFormContext();
+  const { control, register, watch, setValue, getValues } = useFormContext();
+  
+  // We need the lesson ID to update
+  const lessonId = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.id`);
+  
+  // Track initial values for comparison
+  const defaultValuesRef = useRef<Record<string, any>>({});
+  
+  const handleFocus = (fieldPath: string) => {
+      defaultValuesRef.current[fieldPath] = getValues(fieldPath);
+  };
+  
+  const handleUpdate = async (field: string) => {
+      // Local update only (handled by react-hook-form usually, but we might want to do something else here if needed)
+      // For now, no API call
+      return;
+  };
+
   const type = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.type`);
+  const isFree = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.isFree`);
+
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
   
@@ -46,7 +69,15 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
             <FormItem>
               <FormLabel>Title</FormLabel>
               <FormControl>
-                <Input placeholder="Lecture title" {...field} />
+                <Input 
+                  placeholder="Lecture title" 
+                  {...register(`sections.${sectionIndex}.lectures.${lessonIndex}.title`)}
+                  onFocus={() => handleFocus(`sections.${sectionIndex}.lectures.${lessonIndex}.title`)}
+                  onBlur={(e) => {
+                      register(`sections.${sectionIndex}.lectures.${lessonIndex}.title`).onBlur(e);
+                      handleUpdate("title");
+                  }}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -59,7 +90,14 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Type</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select 
+                  onValueChange={(value) => {
+                    setValue(`sections.${sectionIndex}.lectures.${lessonIndex}.type`, value);
+                    // Immediate update for select
+                    // Just local state update for now
+                  }}
+                  defaultValue={field.value}
+                >
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select type" />
@@ -113,11 +151,15 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                 <div className="relative">
                     <Clock className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
                     <Input 
-                        type="number" 
-                        min="0" 
-                        {...field} 
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                        className="pl-9" 
+                      type="number" 
+                      min={0}
+                      {...register(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`, { valueAsNumber: true })}
+                      onFocus={() => handleFocus(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`)}
+                      onBlur={(e) => {
+                          register(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`).onBlur(e);
+                          handleUpdate("duration");
+                      }}
+                      className="pl-9" 
                     />
                 </div>
                 </FormControl>

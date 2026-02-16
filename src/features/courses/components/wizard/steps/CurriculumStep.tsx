@@ -25,6 +25,22 @@ import {
 } from "@dnd-kit/modifiers";
 import { SortableSection } from "./curriculum/SortableSection";
 import { CoursePreview } from "./curriculum/CoursePreview";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from "react";
+
+import { useCreateSection } from "@/features/courses/hooks/sections/useCreateSection";
+import { useDeleteSection } from "@/features/courses/hooks/sections/useDeleteSection";
+import { useReorderSections } from "@/features/courses/hooks/sections/useReorderSections";
+import { useParams } from "next/navigation";
 
 export function CurriculumStep() {
   const { control } = useFormContext();
@@ -32,7 +48,45 @@ export function CurriculumStep() {
   const { fields: sectionFields, append: appendSection, remove: removeSection, move: moveSection } = useFieldArray({
     control,
     name: "sections",
+    keyName: "fieldId"
   });
+
+  const { mutateAsync: createSection, isPending: isCreating } = useCreateSection();
+  const { mutateAsync: deleteSection, isPending: isDeleting } = useDeleteSection();
+  const { mutateAsync: reorderSections, isPending: isReordering } = useReorderSections();
+  const params = useParams();
+  const courseId = params?.courseId as string;
+  const [deleteSectionIndex, setDeleteSectionIndex] = useState<number | null>(null);
+
+  const handleCreateSection = async () => {
+      if (!courseId) return;
+      try {
+          const order = sectionFields.length + 1;
+          const newSection = await createSection({ courseId, data: { title: "New Section", order } });
+          appendSection(newSection); // Appends to UI immediately
+      } catch (error) {
+          // Toast handled in hook
+      }
+  };
+
+  const handleDeleteSection = (index: number) => {
+      setDeleteSectionIndex(index);
+  };
+
+  const confirmDeleteSection = async () => {
+      if (deleteSectionIndex === null) return;
+      
+      const section = sectionFields[deleteSectionIndex] as any;
+      if (!section.id) return; 
+
+      try {
+          await deleteSection(section.id);
+          removeSection(deleteSectionIndex);
+          setDeleteSectionIndex(null);
+      } catch (error) {
+          // handled
+      }
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -43,9 +97,24 @@ export function CurriculumStep() {
     const { active, over } = event;
     
     if (active.id !== over?.id) {
-        const oldIndex = sectionFields.findIndex((item) => item.id === active.id);
-        const newIndex = sectionFields.findIndex((item) => item.id === over?.id);
+        const oldIndex = sectionFields.findIndex((item: any) => item.fieldId === active.id);
+        const newIndex = sectionFields.findIndex((item: any) => item.fieldId === over?.id);
+        
+        // Optimistic update
         moveSection(oldIndex, newIndex);
+        
+        // API Call
+        // Better to construct the new array manually from indices.
+        const reorderedList = [...sectionFields];
+        const [movedItem] = reorderedList.splice(oldIndex, 1);
+        reorderedList.splice(newIndex, 0, movedItem);
+        
+        const updates = reorderedList.map((section: any, index) => ({
+            id: section.id,
+            order: index + 1
+        }));
+        
+        reorderSections(updates);
     }
   }
 
@@ -106,13 +175,13 @@ export function CurriculumStep() {
                         modifiers={[restrictToVerticalAxis]}
                     >
                         <Accordion type="multiple" defaultValue={sectionFields.map((_, i) => `item-${i}`)} className="w-full space-y-4">
-                            <SortableContext items={sectionFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                                {sectionFields.map((section, sectionIndex) => (
+                            <SortableContext items={sectionFields.map((f: any) => f.fieldId)} strategy={verticalListSortingStrategy}>
+                                {sectionFields.map((section: any, sectionIndex) => (
                                     <SortableSection 
-                                        key={section.id} 
+                                        key={section.fieldId} 
                                         section={section} 
                                         sectionIndex={sectionIndex} 
-                                        removeSection={removeSection} 
+                                        removeSection={handleDeleteSection} 
                                     />
                                 ))}
                             </SortableContext>
@@ -135,9 +204,10 @@ export function CurriculumStep() {
                         type="button"
                         variant="outline"
                         className="w-full border-dashed py-6 text-primary border-primary/20 hover:bg-primary/5 hover:text-primary hover:border-primary/50"
-                        onClick={() => appendSection({ title: "", lectures: [] })}
+                        onClick={handleCreateSection}
+                        disabled={isCreating}
                     >
-                        <Plus className="mr-2 h-4 w-4" /> Add Section
+                        <Plus className="mr-2 h-4 w-4" /> {isCreating ? "Adding..." : "Add Section"}
                     </Button>
                 </div>
             </div>
@@ -147,6 +217,27 @@ export function CurriculumStep() {
             <CoursePreview />
         </TabsContent>
       </Tabs>
+      
+      <AlertDialog open={deleteSectionIndex !== null} onOpenChange={() => setDeleteSectionIndex(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this section and all lessons within it. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+                onClick={confirmDeleteSection} 
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -10,6 +10,16 @@ import { useState } from "react";
 import { LessonEditor } from "./LessonEditor";
 import { useFormContext } from "react-hook-form";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface SortableLessonProps {
   lesson: any;
@@ -35,7 +45,14 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
   };
   
   const [isOpen, setIsOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { watch } = useFormContext();
+  
+  const handleDelete = async () => {
+      // Local removal only
+      removeLesson(lessonIndex);
+      setIsDeleteDialogOpen(false);
+  };
   const title = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.title`) || "Untitled Lecture";
   const type = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.type`);
   const duration = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`);
@@ -130,7 +147,7 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
               type="button"
               variant="ghost"
               size="icon"
-              onClick={() => removeLesson(lessonIndex)}
+              onClick={() => setIsDeleteDialogOpen(true)}
               className="h-8 w-8 text-muted-foreground hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />
@@ -145,6 +162,26 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
           </div>
         )}
       </div>
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Lesson?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete "{title}". This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

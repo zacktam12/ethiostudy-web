@@ -32,8 +32,32 @@ interface SortableSectionProps {
   removeSection: (index: number) => void;
 }
 
+import { useRef, useState } from "react";
+import { useUpdateSection } from "@/features/courses/hooks/sections/useUpdateSection";
+
 export function SortableSection({ section, sectionIndex, removeSection }: SortableSectionProps) {
-  const { control } = useFormContext();
+  const { control, getValues } = useFormContext();
+  const { mutateAsync: updateSection } = useUpdateSection();
+  const defaultValueRef = useRef<string>("");
+
+  const handleFocus = (field: "title" | "description") => {
+      defaultValueRef.current = getValues(`sections.${sectionIndex}.${field}`);
+  };
+
+  const handleUpdate = async (field: "title" | "description") => {
+      if (!section.id) return;
+      const value = getValues(`sections.${sectionIndex}.${field}`);
+      
+      // Prevent unnecessary API calls
+      if (value === defaultValueRef.current) return;
+
+      try {
+          await updateSection({ id: section.id, data: { [field]: value } });
+          defaultValueRef.current = value; // Update ref to new value
+      } catch (error) {
+          // handled
+      }
+  };
   const {
     attributes,
     listeners,
@@ -106,6 +130,11 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                       placeholder="Section title"
                       className="font-medium border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
                       {...field}
+                      onFocus={() => handleFocus("title")}
+                      onBlur={(e) => {
+                          field.onBlur();
+                          handleUpdate("title");
+                      }}
                     />
                   </FormControl>
                   <FormMessage />
@@ -141,6 +170,11 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                       placeholder="What will students learn in this section?" 
                       className="resize-none min-h-[80px]" 
                       {...field} 
+                      onFocus={() => handleFocus("description")}
+                      onBlur={(e) => {
+                          field.onBlur();
+                          handleUpdate("description");
+                      }}
                     />
                   </FormControl>
                   <FormMessage />
@@ -175,14 +209,16 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => appendLesson({ 
-                  title: "", 
-                  type: "VIDEO", 
-                  isFree: false, 
-                  duration: 0,
-                  order: lessonFields.length + 1,
-                  resources: []
-                })}
+                onClick={() => {
+                   appendLesson({
+                      id: crypto.randomUUID(), // Temp ID for DnD
+                      title: "New Lesson",
+                      type: "VIDEO",
+                      isFree: false,
+                      duration: 0,
+                      content: ""
+                   });
+                }}
                 className="w-full mt-2"
               >
                 <Plus className="h-4 w-4 mr-2" />
