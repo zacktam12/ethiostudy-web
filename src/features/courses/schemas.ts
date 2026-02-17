@@ -23,8 +23,8 @@ export const courseSchema = z.object({
           title: z.string().min(1, "Lecture title is required"),
           description: z.string().optional(),
           type: z.enum(["VIDEO", "ARTICLE"]),
-          content: z.string().optional(), // Used for video URL
-          article: z.string().optional(), // Used for article HTML
+          content: z.string().optional(),
+          article: z.string().optional(),
           duration: z.coerce.number().min(0, "Duration must be positive").optional(), // in minutes
           isFree: z.boolean().default(false),
           order: z.number().int().min(1).optional(),
@@ -70,22 +70,8 @@ export const defaultCourseValues: Partial<CourseFormValues> = {
   educationalLevel: "GENERAL",
   gradeLevel: "",
   description: "",
-  sections: [
-    {
-      title: "Introduction",
-      lessons: [
-        { 
-          title: "Welcome to the course", 
-          type: "VIDEO", 
-          isFree: true, 
-          order: 1,
-          resources: []
-        }
-      ]
-    }
-  ],
+  sections: [],
   price: 0,
-  currency: "ETB",
   isPublished: false,
   objectives: ["", "", "", ""],
   requirements: [""],

@@ -53,10 +53,10 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
       removeLesson(lessonIndex);
       setIsDeleteDialogOpen(false);
   };
-  const title = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.title`) || "Untitled Lecture";
-  const type = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.type`);
-  const duration = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`);
-  const isFree = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.isFree`);
+  const title = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.title`) || "Untitled Lecture";
+  const type = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.type`);
+  const duration = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`);
+  const isFree = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.isFree`);
 
   const getTypeIcon = () => {
     switch(type) {

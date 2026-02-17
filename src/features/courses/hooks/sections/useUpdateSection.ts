@@ -12,12 +12,11 @@ export const useUpdateSection = () => {
     mutationFn: ({ id, data }: { id: string; data: UpdateSectionDto }) =>
       SectionService.update(id, data),
     onSuccess: () => {
-      // Invalidate the course query to refresh the curriculum
       if (courseId) {
+        queryClient.invalidateQueries({ queryKey: ["sections", courseId] });
         queryClient.invalidateQueries({ queryKey: ["course", courseId] });
       }
-      // Also invalidate generic if needed, but courseId specific is best
-      queryClient.invalidateQueries({ queryKey: ["course"] }); 
+      queryClient.invalidateQueries({ queryKey: ["course"] });
       toast.success("Section updated successfully");
     },
     onError: (error: any) => {

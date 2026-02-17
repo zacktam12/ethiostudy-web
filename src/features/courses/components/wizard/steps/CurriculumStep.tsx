@@ -42,7 +42,7 @@ import { useDeleteSection } from "@/features/courses/hooks/sections/useDeleteSec
 import { useReorderSections } from "@/features/courses/hooks/sections/useReorderSections";
 import { useParams } from "next/navigation";
 
-export function CurriculumStep() {
+export function CurriculumStep({ courseId: propCourseId }: { courseId?: string }) {
   const { control } = useFormContext();
   
   const { fields: sectionFields, append: appendSection, remove: removeSection, move: moveSection } = useFieldArray({
@@ -55,7 +55,7 @@ export function CurriculumStep() {
   const { mutateAsync: deleteSection, isPending: isDeleting } = useDeleteSection();
   const { mutateAsync: reorderSections, isPending: isReordering } = useReorderSections();
   const params = useParams();
-  const courseId = params?.courseId as string;
+  const courseId = propCourseId || (params?.courseId as string);
   const [deleteSectionIndex, setDeleteSectionIndex] = useState<number | null>(null);
 
   const handleCreateSection = async () => {
@@ -140,14 +140,14 @@ export function CurriculumStep() {
             <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm font-medium">
-                    {control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lectures?.length || 0), 0) || 0} Lessons
+                    {control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lessons?.length || 0), 0) || 0} Lessons
                 </span>
             </div>
             <Separator orientation="vertical" className="h-4" />
             <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm font-medium">
-                    {Math.round(control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lectures?.reduce((lAcc: number, lecture: any) => lAcc + (lecture.duration || 0), 0) || 0), 0) || 0)} min Total
+                    {Math.round(control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lessons?.reduce((lAcc: number, lecture: any) => lAcc + (lecture.duration || 0), 0) || 0), 0) || 0)} min Total
                 </span>
             </div>
          </div>

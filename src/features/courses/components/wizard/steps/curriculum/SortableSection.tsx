@@ -75,7 +75,7 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
 
   const { fields: lessonFields, append: appendLesson, remove: removeLesson, move: moveLesson } = useFieldArray({
     control,
-    name: `sections.${sectionIndex}.lectures`,
+    name: `sections.${sectionIndex}.lessons`,
   });
 
   const sensors = useSensors(
@@ -130,6 +130,7 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                       placeholder="Section title"
                       className="font-medium border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
                       {...field}
+                      value={field.value || ""}
                       onFocus={() => handleFocus("title")}
                       onBlur={(e) => {
                           field.onBlur();
@@ -169,7 +170,8 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                     <Textarea 
                       placeholder="What will students learn in this section?" 
                       className="resize-none min-h-[80px]" 
-                      {...field} 
+                      {...field}
+                      value={field.value || ""} 
                       onFocus={() => handleFocus("description")}
                       onBlur={(e) => {
                           field.onBlur();

@@ -5,7 +5,7 @@ export interface Section {
   title: string;
   description?: string;
   order: number;
-  lectures: any[]; // Define Lecture type properly if available, or use any for now
+  lessons: any[]; // Define Lesson type properly if available, or use any for now
 }
 
 export interface CreateSectionDto {

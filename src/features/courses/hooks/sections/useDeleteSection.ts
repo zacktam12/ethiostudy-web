@@ -12,6 +12,7 @@ export const useDeleteSection = () => {
     mutationFn: (id: string) => SectionService.delete(id),
     onSuccess: () => {
       if (courseId) {
+        queryClient.invalidateQueries({ queryKey: ["sections", courseId] });
         queryClient.invalidateQueries({ queryKey: ["course", courseId] });
       }
       queryClient.invalidateQueries({ queryKey: ["course"] });

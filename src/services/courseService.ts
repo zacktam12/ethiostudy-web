@@ -14,7 +14,7 @@ export const CourseService = {
     const formData = new FormData();
 
     formData.append("title", data.title);
-    if (data.subtitle) formData.append("subtitle", data.subtitle);
+    if (data.subtitle) formData.append("shortDescription", data.subtitle);
     formData.append("categoryId", data.category);
     formData.append("description", data.description);
     formData.append("educationalLevel", data.educationalLevel);
@@ -63,7 +63,7 @@ export const CourseService = {
     const formData = new FormData();
 
     if (data.title) formData.append("title", data.title);
-    if (data.subtitle !== undefined) formData.append("subtitle", data.subtitle || "");
+    if (data.subtitle !== undefined) formData.append("shortDescription", data.subtitle || "");
     if (data.category) formData.append("categoryId", data.category);
     if (data.description) formData.append("description", data.description);
     if (data.educationalLevel) formData.append("educationalLevel", data.educationalLevel);

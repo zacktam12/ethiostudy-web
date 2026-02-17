@@ -299,7 +299,7 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
 
                  <FormProvider {...methods}>
                     <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
-                        <CurrentStepComponent />
+                        <CurrentStepComponent courseId={activeCourseId!} />
                     </form>
                  </FormProvider>
              </div>

@@ -9,7 +9,10 @@ export const useCreateSection = () => {
     mutationFn: ({ courseId, data }: { courseId: string; data: CreateSectionDto }) =>
       SectionService.create(courseId, data),
     onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["course", variables.courseId] });
+      if (variables.courseId) {
+        queryClient.invalidateQueries({ queryKey: ["sections", variables.courseId] });
+        queryClient.invalidateQueries({ queryKey: ["course", variables.courseId] });
+      }
       toast.success("Section created successfully");
     },
     onError: (error: any) => {

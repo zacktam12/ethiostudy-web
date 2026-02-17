@@ -31,7 +31,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
   const { control, register, watch, setValue, getValues } = useFormContext();
   
   // We need the lesson ID to update
-  const lessonId = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.id`);
+  const lessonId = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.id`);
   
   // Track initial values for comparison
   const defaultValuesRef = useRef<Record<string, any>>({});
@@ -46,17 +46,17 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
       return;
   };
 
-  const type = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.type`);
-  const isFree = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.isFree`);
+  const type = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.type`);
+  const isFree = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.isFree`);
 
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
   
-  const articleContent = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.article`) || "";
+  const articleContent = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.article`) || "";
 
   const { fields: resourceFields, append: appendResource, remove: removeResource } = useFieldArray({
     control,
-    name: `sections.${sectionIndex}.lectures.${lessonIndex}.resources`
+    name: `sections.${sectionIndex}.lessons.${lessonIndex}.resources`
   });
 
   return (
@@ -64,17 +64,17 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
           control={control}
-          name={`sections.${sectionIndex}.lectures.${lessonIndex}.title`}
+          name={`sections.${sectionIndex}.lessons.${lessonIndex}.title`}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Title</FormLabel>
               <FormControl>
                 <Input 
                   placeholder="Lecture title" 
-                  {...register(`sections.${sectionIndex}.lectures.${lessonIndex}.title`)}
-                  onFocus={() => handleFocus(`sections.${sectionIndex}.lectures.${lessonIndex}.title`)}
+                  {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.title`)}
+                  onFocus={() => handleFocus(`sections.${sectionIndex}.lessons.${lessonIndex}.title`)}
                   onBlur={(e) => {
-                      register(`sections.${sectionIndex}.lectures.${lessonIndex}.title`).onBlur(e);
+                      register(`sections.${sectionIndex}.lessons.${lessonIndex}.title`).onBlur(e);
                       handleUpdate("title");
                   }}
                 />
@@ -86,13 +86,13 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
 
         <FormField
           control={control}
-          name={`sections.${sectionIndex}.lectures.${lessonIndex}.type`}
+          name={`sections.${sectionIndex}.lessons.${lessonIndex}.type`}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Type</FormLabel>
               <Select 
                   onValueChange={(value) => {
-                    setValue(`sections.${sectionIndex}.lectures.${lessonIndex}.type`, value);
+                    setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.type`, value);
                     // Immediate update for select
                     // Just local state update for now
                   }}
@@ -124,7 +124,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
 
       <FormField
           control={control}
-          name={`sections.${sectionIndex}.lectures.${lessonIndex}.description`}
+          name={`sections.${sectionIndex}.lessons.${lessonIndex}.description`}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Short Description (Optional)</FormLabel>
@@ -143,7 +143,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
          <FormField
             control={control}
-            name={`sections.${sectionIndex}.lectures.${lessonIndex}.duration`}
+            name={`sections.${sectionIndex}.lessons.${lessonIndex}.duration`}
             render={({ field }) => (
             <FormItem>
                 <FormLabel>Duration (min)</FormLabel>
@@ -153,10 +153,10 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                     <Input 
                       type="number" 
                       min={0}
-                      {...register(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`, { valueAsNumber: true })}
-                      onFocus={() => handleFocus(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`)}
+                      {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`, { valueAsNumber: true })}
+                      onFocus={() => handleFocus(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`)}
                       onBlur={(e) => {
-                          register(`sections.${sectionIndex}.lectures.${lessonIndex}.duration`).onBlur(e);
+                          register(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`).onBlur(e);
                           handleUpdate("duration");
                       }}
                       className="pl-9" 
@@ -170,7 +170,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
         
         <FormField
           control={control}
-          name={`sections.${sectionIndex}.lectures.${lessonIndex}.isFree`}
+          name={`sections.${sectionIndex}.lessons.${lessonIndex}.isFree`}
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm h-[74px] items-center">
               <div className="space-y-0.5">
@@ -204,7 +204,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
             {type === "VIDEO" && (
                 <FormField
                 control={control}
-                name={`sections.${sectionIndex}.lectures.${lessonIndex}.content`}
+                name={`sections.${sectionIndex}.lessons.${lessonIndex}.content`}
                 render={({ field }) => (
                     <FormItem>
                     <FormLabel>Video Source</FormLabel>
@@ -255,10 +255,10 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                 setIsExtracting(true);
                                 const text = await fileService.extractText(file);
                                 // Append or replace? Let's append if there is content, or replace if empty.
-                                const currentContent = watch(`sections.${sectionIndex}.lectures.${lessonIndex}.article`);
+                                const currentContent = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.article`);
                                 const newContent = currentContent ? `${currentContent}\n\n---\n\n${text}` : text;
                                 
-                                setValue(`sections.${sectionIndex}.lectures.${lessonIndex}.article`, newContent, { shouldDirty: true, shouldValidate: true });
+                                setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.article`, newContent, { shouldDirty: true, shouldValidate: true });
                                 toast.success("Content extracted successfully");
                             } catch (error) {
                                 toast.error("Failed to extract content");
@@ -316,7 +316,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                         isOpen={isArticleModalOpen}
                         onClose={() => setIsArticleModalOpen(false)}
                         initialContent={articleContent}
-                        onSave={(content) => setValue(`sections.${sectionIndex}.lectures.${lessonIndex}.article`, content, { shouldDirty: true })}
+                        onSave={(content) => setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.article`, content, { shouldDirty: true })}
                         title={`Lesson ${lessonIndex + 1} Article`}
                     />
                   </div>
@@ -331,7 +331,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                         <div className="flex-1 space-y-2">
                             <FormField
                                 control={control}
-                                name={`sections.${sectionIndex}.lectures.${lessonIndex}.resources.${index}.title`}
+                                name={`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.title`}
                                 render={({ field }) => (
                                     <FormItem className="space-y-0">
                                         <FormControl>
@@ -343,17 +343,17 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                             />
                              <FormField
                                 control={control}
-                                name={`sections.${sectionIndex}.lectures.${lessonIndex}.resources.${index}.url`}
+                                name={`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.url`}
                                 render={({ field }) => (
                                     <FormItem className="space-y-0">
                                         <FormControl>
-                                            {watch(`sections.${sectionIndex}.lectures.${lessonIndex}.resources.${index}.type`) === "FILE" || watch(`sections.${sectionIndex}.lectures.${lessonIndex}.resources.${index}.type`) === "PDF" ? (
+                                            {watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.type`) === "FILE" || watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.type`) === "PDF" ? (
                                                 <div className="mt-2">
                                                     <FileUpload
                                                         onUpload={(url, file) => {
                                                             field.onChange(url);
                                                             // Auto-set title if empty
-                                                            const titlePath = `sections.${sectionIndex}.lectures.${lessonIndex}.resources.${index}.title`;
+                                                            const titlePath = `sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.title`;
                                                             const currentTitle = watch(titlePath);
                                                             if (!currentTitle && file) {
                                                                 setValue(titlePath, file.name.split('.').slice(0, -1).join('.') || file.name);

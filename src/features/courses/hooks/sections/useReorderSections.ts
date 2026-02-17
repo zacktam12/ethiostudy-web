@@ -64,6 +64,7 @@ export const useReorderSections = () => {
     },
     onSettled: () => {
       // Always refetch after error or success:
+      queryClient.invalidateQueries({ queryKey: ["sections", courseId] });
       queryClient.invalidateQueries({ queryKey: ["course", courseId] });
     },
   });
