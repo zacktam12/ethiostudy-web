@@ -3,7 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
+import { CourseImage } from "@/components/ui/course-image";
 
 export interface EnrolledCourse {
   id: string;
@@ -11,7 +11,7 @@ export interface EnrolledCourse {
   categoryColor: string; // e.g., "text-green-600" or just the color name to map to a class
   title: string;
   description: string;
-  imageUrl: string;
+  thumbnailUrl: string;
   progress: number;
   totalLessons: number;
   completedLessons: number;
@@ -30,11 +30,12 @@ export function CourseProgressCard({ course }: CourseProgressCardProps) {
   return (
     <Card className="group flex flex-col h-full bg-card rounded-xl border border-border overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
       <div className="relative h-48 w-full overflow-hidden">
-        <Image
-          src={course.imageUrl}
+        <CourseImage
+          src={course.thumbnailUrl}
           alt={course.title}
           fill
           className="object-cover transition-transform duration-300 group-hover:scale-105"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
       </div>
       <CardContent className="flex flex-col flex-1 p-5 gap-3">

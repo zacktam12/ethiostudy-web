@@ -3,17 +3,17 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star } from "lucide-react";
-import Image from "next/image";
+import { CourseImage } from "@/components/ui/course-image";
 
 export interface TrendingCourse {
   id: string;
   title: string;
   instructor: string;
-  imageUrl: string;
+  thumbnailUrl: string;
   rating: number;
   ratingCount: number;
-  currentPrice: number;
-  originalPrice: number;
+  price: number;
+  discountPrice: number;
   isPremium?: boolean;
   isBestseller?: boolean;
 }
@@ -23,14 +23,19 @@ interface TrendingCourseCardProps {
 }
 
 export function TrendingCourseCard({ course }: TrendingCourseCardProps) {
+  const displayPrice = course.discountPrice || course.price;
+  const originalPrice = course.price;
+  const hasDiscount = course.discountPrice && course.discountPrice < course.price;
+
   return (
     <Card className="overflow-hidden flex flex-col h-full border-none shadow-none hover:shadow-lg transition-shadow bg-transparent">
       <div className="relative h-40 w-full rounded-lg overflow-hidden mb-2">
-        <Image
-          src={course.imageUrl}
+        <CourseImage
+          src={course.thumbnailUrl}
           alt={course.title}
           fill
           className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
         />
       </div>
       <CardContent className="flex flex-col flex-1 p-1 gap-1">
@@ -51,9 +56,9 @@ export function TrendingCourseCard({ course }: TrendingCourseCardProps) {
          </div>
          
          <div className="flex items-center gap-2 mt-1">
-             <span className="font-bold text-base">${course.currentPrice}</span>
-             {course.originalPrice > course.currentPrice && (
-                 <span className="text-sm text-muted-foreground line-through">${course.originalPrice}</span>
+             <span className="font-bold text-base">${displayPrice}</span>
+             {hasDiscount && (
+                 <span className="text-sm text-muted-foreground line-through">${originalPrice}</span>
              )}
          </div>
       </CardContent>

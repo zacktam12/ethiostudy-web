@@ -3,7 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, Heart } from "lucide-react";
-import Image from "next/image";
+import { CourseImage } from "@/components/ui/course-image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
@@ -13,12 +13,12 @@ export interface CourseCardProps {
   slug: string;
   title: string;
   instructor: string;
-  imageUrl: string;
+  thumbnailUrl: string;
   rating: number;
   ratingCount?: number; // Optional, or use students count
   students?: number;    // Alternative social proof
-  currentPrice: number;
-  originalPrice?: number;
+  price: number;
+  discountPrice?: number;
   isPremium?: boolean;
   isBestseller?: boolean;
   category?: string; // Added for flexibility if needed
@@ -41,11 +41,12 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
         
         {/* Image */}
         <div className="relative aspect-video w-full overflow-hidden">
-          <Image
-            src={course.imageUrl}
+          <CourseImage
+            src={course.thumbnailUrl}
             alt={course.title}
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
 
           {/* Top badges */}
@@ -117,13 +118,13 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
 
           <div className="flex items-center gap-2 mt-auto pt-2">
             <span className="font-bold text-base text-card-foreground">
-              {course.currentPrice === 0 ? "Free" : `$${course.currentPrice}`}
+              {course.price === 0 ? "Free" : `$${course.price}`}
             </span>
 
-            {course.originalPrice &&
-              course.originalPrice > course.currentPrice && (
+            {course.discountPrice &&
+              course.discountPrice > course.price && (
                 <span className="text-xs text-muted-foreground line-through">
-                  ${course.originalPrice}
+                  ${course.discountPrice}
                 </span>
               )}
           </div>

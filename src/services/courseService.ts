@@ -3,10 +3,11 @@ import { api } from "@/lib/api";
 import { CourseFormValues } from "@/features/courses/schemas";
 
 export const getCourseBySlug = async (slug: string): Promise<Course | undefined> => {
-  // Simulate API delay
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  
-  return MOCK_COURSES.find((course) => course.slug === slug);
+  const response = await api.get(`/courses/${slug}`);
+  const data = response.data;
+  if (data.data?.course) return data.data.course;
+  if (data.data) return data.data;
+  return data;
 };
 
 export const CourseService = {
@@ -103,4 +104,17 @@ export const CourseService = {
 
     return response.data;
   },
+
+  getAll: async (params?: Record<string, any>) => {
+    const query = new URLSearchParams();
+    if (params) {
+        Object.keys(params).forEach(key => {
+            if (params[key] !== undefined && params[key] !== null && params[key] !== "") {
+                query.append(key, String(params[key]));
+            }
+        });
+    }
+    const response = await api.get(`/courses?${query.toString()}`);
+    return response.data.data;
+  }
 };

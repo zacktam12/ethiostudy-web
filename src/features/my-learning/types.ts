@@ -1,3 +1,5 @@
+
+
 import { Course } from "@/lib/mock-courses";
 
 export interface EnrolledCourse extends Course {

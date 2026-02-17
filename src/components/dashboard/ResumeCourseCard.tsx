@@ -3,14 +3,14 @@
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
+import { CourseImage } from "@/components/ui/course-image";
 
 export interface ResumeCourse {
   id: string;
   category: string;
   title: string;
   description: string;
-  imageUrl: string;
+  thumbnailUrl: string;
   progress: number;
   currentLesson: string;
 }
@@ -23,11 +23,12 @@ export function ResumeCourseCard({ course }: ResumeCourseCardProps) {
   return (
     <div className="flex flex-col md:flex-row bg-card rounded-xl overflow-hidden border border-border shadow-sm transition-all hover:shadow-md">
       <div className="relative w-full md:w-1/3 aspect-video md:aspect-auto min-h-[200px]">
-        <Image
-          src={course.imageUrl}
+        <CourseImage
+          src={course.thumbnailUrl}
           alt={course.title}
           fill
           className="object-cover"
+          sizes="(max-width: 768px) 100vw, 33vw"
         />
         <div className="absolute top-4 left-4 bg-black/80 text-white text-xs font-semibold px-2 py-1 rounded">
           In Progress

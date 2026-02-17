@@ -39,12 +39,12 @@ export interface Course {
   subtitle: string;
   instructor: string; 
   instructorDetails: Instructor;
-  imageUrl: string;
+  thumbnailUrl: string;
   promoVideoUrl?: string;
   rating: number;
   ratingCount: number;
-  currentPrice: number;
-  originalPrice: number;
+  price: number;
+  discountPrice?: number;
   isBestseller?: boolean;
   isPremium?: boolean;
   category: string;
@@ -73,12 +73,12 @@ export const MOCK_COURSES: Course[] = [
       rating: 4.8,
       avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop"
     },
-    imageUrl: "https://images.unsplash.com/photo-1593720213428-28a5b9e94613?q=80&w=2940&auto=format&fit=crop",
+    thumbnailUrl: "https://images.unsplash.com/photo-1593720213428-28a5b9e94613?q=80&w=2940&auto=format&fit=crop",
     promoVideoUrl: "/video1.mp4",
     rating: 4.8,
     ratingCount: 12500,
-    currentPrice: 19.99,
-    originalPrice: 99.99,
+    price: 99.99,
+    discountPrice: 19.99,
     isBestseller: true,
     category: "Development",
     level: "Beginner",
@@ -191,11 +191,11 @@ export const MOCK_COURSES: Course[] = [
       rating: 4.6,
       avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop"
     },
-    imageUrl: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=2940&auto=format&fit=crop",
+    thumbnailUrl: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=2940&auto=format&fit=crop",
     rating: 4.6,
     ratingCount: 8900,
-    currentPrice: 24.99,
-    originalPrice: 129.99,
+    price: 129.99,
+    discountPrice: 24.99,
     isPremium: true,
     category: "Data Science",
     level: "Intermediate",
@@ -235,11 +235,11 @@ export const MOCK_COURSES: Course[] = [
         rating: 4.5,
         avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop"
     },
-    imageUrl: "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?q=80&w=2948&auto=format&fit=crop",
+    thumbnailUrl: "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?q=80&w=2948&auto=format&fit=crop",
     rating: 4.5,
     ratingCount: 5400,
-    currentPrice: 0,
-    originalPrice: 0,
+    price: 0,
+    discountPrice: 0,
     category: "Marketing",
     level: "Beginner",
     description: "This comprehensive course covers all major aspects of digital marketing. From SEO to social media, you will learn everything you need to know.",
@@ -268,11 +268,11 @@ export const MOCK_COURSES: Course[] = [
           rating: 4.7,
           avatarUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=200&auto=format&fit=crop"
       },
-      imageUrl: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2940&auto=format&fit=crop",
+      thumbnailUrl: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2940&auto=format&fit=crop",
       rating: 4.7,
       ratingCount: 3200,
-      currentPrice: 49.99,
-      originalPrice: 49.99,
+      price: 49.99,
+    discountPrice: 49.99,
       isPremium: true,
       category: "Finance",
       level: "Beginner",
@@ -297,11 +297,11 @@ export const MOCK_COURSES: Course[] = [
         rating: 4.8,
         avatarUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=200&auto=format&fit=crop"
     },
-    imageUrl: "https://images.unsplash.com/photo-1542038784456-1ea0e93ca64b?q=80&w=2837&auto=format&fit=crop",
+    thumbnailUrl: "https://images.unsplash.com/photo-1542038784456-1ea0e93ca64b?q=80&w=2837&auto=format&fit=crop",
     rating: 4.8,
     ratingCount: 21000,
-    currentPrice: 14.99,
-    originalPrice: 199.99,
+    price: 199.99,
+    discountPrice: 14.99,
     isBestseller: true,
     category: "Photography",
     level: "All Levels",
@@ -326,11 +326,11 @@ export const MOCK_COURSES: Course[] = [
       rating: 4.9,
       avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop"
     },
-    imageUrl: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=2940&auto=format&fit=crop",
+    thumbnailUrl: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=2940&auto=format&fit=crop",
     rating: 4.9,
     ratingCount: 9800,
-    currentPrice: 29.99,
-    originalPrice: 149.99,
+    price: 149.99,
+    discountPrice: 29.99,
     category: "Development",
     level: "Advanced",
     description: "Learn iOS Development from scratch.",
@@ -354,11 +354,11 @@ export const MOCK_COURSES: Course[] = [
         rating: 4.7,
         avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop"
     },
-    imageUrl: "https://images.unsplash.com/photo-1626785774573-4b7993125486?q=80&w=2940&auto=format&fit=crop",
+    thumbnailUrl: "https://images.unsplash.com/photo-1626785774573-4b7993125486?q=80&w=2940&auto=format&fit=crop",
     rating: 4.7,
     ratingCount: 15600,
-    currentPrice: 18.99,
-    originalPrice: 94.99,
+    price: 94.99,
+    discountPrice: 18.99,
     isBestseller: true,
     category: "Design",
     level: "Intermediate",
@@ -383,11 +383,11 @@ export const MOCK_COURSES: Course[] = [
         rating: 4.6,
         avatarUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=200&auto=format&fit=crop"
     },
-    imageUrl: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=2940&auto=format&fit=crop",
+    thumbnailUrl: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=2940&auto=format&fit=crop",
     rating: 4.6,
     ratingCount: 45000,
-    currentPrice: 22.99,
-    originalPrice: 109.99,
+    price: 109.99,
+    discountPrice: 22.99,
     category: "Office Productivity",
     level: "All Levels",
     description: "Master Excel.",

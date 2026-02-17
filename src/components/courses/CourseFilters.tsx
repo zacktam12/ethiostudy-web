@@ -16,17 +16,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useCategories } from "@/features/categories/hooks/useCategories";
 
-const CATEGORIES = [
-  "Development",
-  "Business",
-  "Finance",
-  "Design",
-  "Marketing",
-  "Photography",
-  "Office Productivity",
-  "Data Science",
-];
+
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
@@ -37,6 +29,7 @@ const PRICE_RANGES = ["Free", "Paid"];
 export function CourseFilters({ totalResults }: { totalResults: number }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { data: categories } = useCategories();
 
   // Helper to create new search params string
   const createQueryString = useCallback(
@@ -80,13 +73,20 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="font-bold text-sm h-8 px-2 hover:bg-transparent text-foreground">
-                        Most Popular <ChevronDown className="ml-1 h-4 w-4" />
+                        {searchParams.get("sort") === "newest" ? "Newest" : 
+                         searchParams.get("sort") === "rating" ? "Highest Rated" : 
+                         searchParams.get("sort") === "price-asc" ? "Price: Low to High" :
+                         searchParams.get("sort") === "price-desc" ? "Price: High to Low" :
+                         "Most Popular"} 
+                        <ChevronDown className="ml-1 h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    <DropdownMenuItem>Most Popular</DropdownMenuItem>
-                    <DropdownMenuItem>Newest</DropdownMenuItem>
-                    <DropdownMenuItem>Highest Rated</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleFilterChange("sort", "popularity")}>Most Popular</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleFilterChange("sort", "newest")}>Newest</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleFilterChange("sort", "rating")}>Highest Rated</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleFilterChange("sort", "price-asc")}>Price: Low to High</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleFilterChange("sort", "price-desc")}>Price: High to Low</DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
 
@@ -112,16 +112,16 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
                         Explore Topics <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuContent align="start" className="w-56 max-h-[300px] overflow-y-auto">
                     <DropdownMenuLabel>Categories</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    {CATEGORIES.map((cat) => (
+                    {categories?.map((cat) => (
                         <DropdownMenuCheckboxItem
-                            key={cat}
-                            checked={currentCategory === cat}
-                            onCheckedChange={() => handleFilterChange("category", cat)}
+                            key={cat.id}
+                            checked={currentCategory === cat.slug}
+                            onCheckedChange={() => handleFilterChange("category", cat.slug)}
                         >
-                            {cat}
+                            {cat.name}
                         </DropdownMenuCheckboxItem>
                     ))}
                 </DropdownMenuContent>

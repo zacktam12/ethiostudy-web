@@ -4,13 +4,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star } from "lucide-react";
-import Image from "next/image";
+import { CourseImage } from "@/components/ui/course-image";
 
 export interface RecommendedCourse {
   id: string;
   title: string;
   instructor: string;
-  imageUrl: string;
+  thumbnailUrl: string;
   rating: number;
   students: number;
   price: number;
@@ -24,11 +24,12 @@ export function RecommendedCourseCard({ course }: RecommendedCourseCardProps) {
   return (
     <Card className="overflow-hidden flex flex-col h-full">
       <div className="relative h-40 w-full transition-all hover:scale-105">
-        <Image
-          src={course.imageUrl}
+        <CourseImage
+          src={course.thumbnailUrl}
           alt={course.title}
           fill
           className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
         />
       </div>
       <CardContent className="flex flex-col flex-1 p-3 gap-2">
