@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { FileText, Video, Upload, Play } from "lucide-react";
 import { FileUpload } from "@/components/ui/file-upload";
+import { toast } from "sonner";
 
 export function CourseDetailsStep() {
   const { control } = useFormContext();
@@ -109,7 +110,10 @@ export function CourseDetailsStep() {
                 </div>
                 
                 <FileUpload
-                    onUpload={(url, file) => field.onChange(file)}
+                    onUpload={(url, file) => {
+                        field.onChange(file);
+                        toast.success("Thumbnail uploaded");
+                    }}
                     value={field.value}
                     accept={{ "image/*": [] }}
                     type="image"
@@ -142,7 +146,10 @@ export function CourseDetailsStep() {
                     </div>
                     
                     <FileUpload
-                        onUpload={(url, file) => field.onChange(file)}
+                        onUpload={(url, file) => {
+                            field.onChange(file);
+                            toast.success("Promo video uploaded");
+                        }}
                         value={field.value}
                         accept={{ "video/*": [] }}
                         type="video"

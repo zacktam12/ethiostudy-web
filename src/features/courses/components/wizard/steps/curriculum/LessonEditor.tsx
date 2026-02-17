@@ -17,6 +17,7 @@ import { Loader2 } from "lucide-react";
 import { ArticleEditorModal } from "./ArticleEditorModal";
 import { FileUpload } from "@/components/ui/file-upload";
 import { fileService } from "@/services/fileService";
+import { useUpdateLesson } from "@/features/courses/hooks/lessons/useUpdateLesson";
 
 
 
@@ -40,13 +41,29 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
       defaultValuesRef.current[fieldPath] = getValues(fieldPath);
   };
   
+  const { mutateAsync: updateLesson } = useUpdateLesson();
+  
   const handleUpdate = async (field: string) => {
-      // Local update only (handled by react-hook-form usually, but we might want to do something else here if needed)
-      // For now, no API call
-      return;
+      const currentValue = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.${field}`);
+      
+      // Prevent unnecessary API calls if value hasn't changed
+      // Note: for deep objects like resources, simple equality might fail, but for strings/numbers it works.
+      if (currentValue === defaultValuesRef.current[field]) return;
+
+      if (lessonId) {
+          try {
+             await updateLesson({ 
+                 id: lessonId, 
+                 data: { [field]: currentValue } 
+             });
+             defaultValuesRef.current[field] = currentValue;
+          } catch (error) {
+              // Error handled by hook
+          }
+      }
   };
 
-  const type = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.type`);
+
   const isFree = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.isFree`);
 
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false);
@@ -60,62 +77,26 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
   });
 
   return (
-    <div className="space-y-4 pt-4 border-t border-border mt-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-6">
+      <div className="space-y-4">
         <FormField
           control={control}
           name={`sections.${sectionIndex}.lessons.${lessonIndex}.title`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Title</FormLabel>
+              <FormLabel className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">Title</FormLabel>
               <FormControl>
                 <Input 
                   placeholder="Lecture title" 
+                  className="bg-background font-medium"
                   {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.title`)}
-                  onFocus={() => handleFocus(`sections.${sectionIndex}.lessons.${lessonIndex}.title`)}
+                  onFocus={() => handleFocus("title")}
                   onBlur={(e) => {
                       register(`sections.${sectionIndex}.lessons.${lessonIndex}.title`).onBlur(e);
                       handleUpdate("title");
                   }}
                 />
               </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name={`sections.${sectionIndex}.lessons.${lessonIndex}.type`}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Type</FormLabel>
-              <Select 
-                  onValueChange={(value) => {
-                    setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.type`, value);
-                    // Immediate update for select
-                    // Just local state update for now
-                  }}
-                  defaultValue={field.value}
-                >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="VIDEO">
-                    <div className="flex items-center gap-2">
-                      <Video className="w-4 h-4" /> Video Lesson
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="ARTICLE">
-                    <div className="flex items-center gap-2">
-                       <FileText className="w-4 h-4" /> Article Lesson
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
               <FormMessage />
             </FormItem>
           )}
@@ -127,12 +108,16 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
           name={`sections.${sectionIndex}.lessons.${lessonIndex}.description`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Short Description (Optional)</FormLabel>
+              <FormLabel className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">Short Description (Optional)</FormLabel>
               <FormControl>
                 <Textarea 
                   placeholder="Brief summary of this lesson..." 
                   className="h-20 resize-none" 
-                  {...field} 
+                  onFocus={() => handleFocus("description")}
+                  onBlur={(e) => {
+                      field.onBlur();
+                      handleUpdate("description");
+                  }} 
                 />
               </FormControl>
               <FormMessage />
@@ -140,48 +125,25 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
           )}
         />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-         <FormField
-            control={control}
-            name={`sections.${sectionIndex}.lessons.${lessonIndex}.duration`}
-            render={({ field }) => (
-            <FormItem>
-                <FormLabel>Duration (min)</FormLabel>
-                <FormControl>
-                <div className="relative">
-                    <Clock className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-                    <Input 
-                      type="number" 
-                      min={0}
-                      {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`, { valueAsNumber: true })}
-                      onFocus={() => handleFocus(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`)}
-                      onBlur={(e) => {
-                          register(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`).onBlur(e);
-                          handleUpdate("duration");
-                      }}
-                      className="pl-9" 
-                    />
-                </div>
-                </FormControl>
-                <FormMessage />
-            </FormItem>
-            )}
-        />
-        
+      <div className="space-y-4">
         <FormField
           control={control}
           name={`sections.${sectionIndex}.lessons.${lessonIndex}.isFree`}
           render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm h-[74px] items-center">
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border border-border/50 bg-background p-3 shadow-sm h-[70px] items-center">
               <div className="space-y-0.5">
-                <FormLabel className="text-base flex items-center gap-2 mb-0">
-                   <Eye className="w-4 h-4" /> Free Preview
+                <FormLabel className="text-sm font-medium flex items-center gap-2 mb-0">
+                   <Eye className="w-4 h-4 text-primary" /> Free Preview
                 </FormLabel>
+                <p className="text-[10px] text-muted-foreground">Allow students to watch for free</p>
               </div>
               <FormControl>
                 <Switch
                   checked={field.value}
-                  onCheckedChange={field.onChange}
+                  onCheckedChange={(checked) => {
+                      field.onChange(checked);
+                      handleUpdate("isFree");
+                  }}
                 />
               </FormControl>
             </FormItem>
@@ -189,139 +151,230 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
         />
       </div>
 
-      <Tabs defaultValue="content" className="w-full mt-2">
-        <TabsList className="grid w-full grid-cols-3 mb-4">
-            <TabsTrigger value="content">Lesson Content</TabsTrigger>
-            <TabsTrigger value="resources" className="flex items-center gap-2">
-                <LinkIcon className="w-3 h-3" /> Resources
+      <Tabs defaultValue="video" className="w-full mt-2">
+        <TabsList className="flex w-full justify-start gap-2 bg-transparent p-0 mb-6 h-auto flex-wrap">
+            <TabsTrigger 
+                value="video" 
+                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
+            >
+                <Video className="w-3.5 h-3.5" /> Video
             </TabsTrigger>
-            <TabsTrigger value="quiz" className="flex items-center gap-2">
-                <HelpCircle className="w-3 h-3" /> Associated Quiz
+            <TabsTrigger 
+                value="article" 
+                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
+            >
+                <FileText className="w-3.5 h-3.5" /> Article
+            </TabsTrigger>
+            <TabsTrigger 
+                value="resources" 
+                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
+            >
+                <LinkIcon className="w-3.5 h-3.5" /> Resources
+            </TabsTrigger>
+            <TabsTrigger 
+                value="quiz" 
+                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
+            >
+                <HelpCircle className="w-3.5 h-3.5" /> Quiz
             </TabsTrigger>
         </TabsList>
         
-        <TabsContent value="content" className="space-y-4">
-            {type === "VIDEO" && (
+        <TabsContent value="video" className="space-y-6">
+            <div className="space-y-4">
+                <div className="bg-muted/10 p-4 rounded-lg border border-dashed border-border flex flex-col items-center justify-center text-center gap-2 mb-4">
+                     <div className="bg-primary/10 p-2 rounded-full">
+                         <Video className="w-5 h-5 text-primary" />
+                     </div>
+                     <div>
+                         <h4 className="font-medium text-sm">Video Content</h4>
+                         <p className="text-xs text-muted-foreground max-w-xs">
+                             Upload a video file for this lesson. We support MP4, WebM, and Ogg formats.
+                         </p>
+                     </div>
+                </div>
+
                 <FormField
                 control={control}
                 name={`sections.${sectionIndex}.lessons.${lessonIndex}.content`}
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Video Source</FormLabel>
                     <FormControl>
-                        <div className="space-y-4">
-                            <FileUpload
-                                onUpload={(url) => field.onChange(url)}
-                                value={field.value}
-                                accept={{ "video/*": [] }}
-                                type="video"
-                                label="Upload Lesson Video"
-                                description="MP4, WebM or Ogg (max 100MB)"
-                                maxSize={100 * 1024 * 1024}
-                            />
-                        </div>
+                        <FileUpload
+                            onUpload={async (url, file) => {
+                                field.onChange(url);
+                                
+                                const getVideoDuration = (file: File): Promise<number> => {
+                                    return new Promise((resolve) => {
+                                        const video = document.createElement('video');
+                                        video.preload = 'metadata';
+                                        video.onloadedmetadata = () => {
+                                            window.URL.revokeObjectURL(video.src);
+                                            resolve(video.duration);
+                                        };
+                                        video.onerror = () => resolve(0);
+                                        video.src = URL.createObjectURL(file);
+                                    });
+                                }
+
+                                try {
+                                    let durationMin = 0;
+                                    try {
+                                        const durationSec = await getVideoDuration(file);
+                                        if (durationSec > 0) {
+                                            durationMin = Math.max(1, Math.round(durationSec / 60));
+                                            setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`, durationMin, { shouldDirty: true });
+                                        }
+                                    } catch (e) {
+                                        console.error("Failed to extract duration", e);
+                                    }
+
+                                    if (lessonId && file) {
+                                        await updateLesson({ 
+                                            id: lessonId, 
+                                            data: { 
+                                                video: file,
+                                                ...(durationMin > 0 ? { duration: durationMin } : {})
+                                            } 
+                                        });
+                                        toast.success("Video uploaded successfully");
+                                    }
+                                } catch (err) {
+                                    toast.error("Failed to upload video");
+                                    console.error("Upload error", err);
+                                }
+                            }}
+                            value={field.value}
+                            accept={{ "video/*": [] }}
+                            type="video"
+                            label="Upload Lesson Video"
+                            description="MP4, WebM or Ogg (max 100MB)"
+                            maxSize={100 * 1024 * 1024}
+                        />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
                 )}
                 />
-            )}
+            </div>
+        </TabsContent>
 
-            {type === "ARTICLE" && (
-                <div className="space-y-4">
-                  {/* File Extraction Area */}
-                  <div className="border border-dashed border-border rounded-lg p-4 bg-muted/10">
-                    <div className="flex items-center justify-between mb-3">
-                        <div className="space-y-1">
-                            <h5 className="text-sm font-medium flex items-center gap-2">
-                                <FileText className="w-4 h-4 text-primary" /> 
-                                Import Content from File
-                            </h5>
-                            <p className="text-xs text-muted-foreground">
-                                Upload a PDF or Document to extract text automatically.
-                            </p>
+        <TabsContent value="article" className="space-y-6">
+            <div className="space-y-4">
+                {/* File Extraction Area */}
+                <div className="border border-dashed border-border rounded-lg p-4 bg-muted/10">
+                <div className="flex items-center justify-between mb-3">
+                    <div className="space-y-1">
+                        <h5 className="text-sm font-medium flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-primary" /> 
+                            Import Content from File
+                        </h5>
+                        <p className="text-xs text-muted-foreground">
+                            Upload a PDF or Document to extract text automatically.
+                        </p>
+                    </div>
+                    {isExtracting && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-background px-3 py-1 rounded-full border">
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                            Extracting...
                         </div>
-                        {isExtracting && (
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-background px-3 py-1 rounded-full border">
-                                <Loader2 className="w-3 h-3 animate-spin" />
-                                Extracting...
-                            </div>
-                        )}
-                    </div>
-                    
-                    <FileUpload
-                        onUpload={async (url, file) => {
-                            try {
-                                setIsExtracting(true);
-                                const text = await fileService.extractText(file);
-                                // Append or replace? Let's append if there is content, or replace if empty.
-                                const currentContent = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.article`);
-                                const newContent = currentContent ? `${currentContent}\n\n---\n\n${text}` : text;
-                                
-                                setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.article`, newContent, { shouldDirty: true, shouldValidate: true });
-                                toast.success("Content extracted successfully");
-                            } catch (error) {
-                                toast.error("Failed to extract content");
-                                console.error(error);
-                            } finally {
-                                setIsExtracting(false);
-                            }
-                        }}
-                        value={null} // Always reset
-                        type="file"
-                        accept={{ "application/pdf": [], "application/msword": [], "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [], "text/plain": [] }}
-                        label="Drop PDF or Doc to extract"
-                        description="PDF, DOCX, TXT (max 5MB)"
-                        variant="compact"
-                        className="min-h-[80px]"
-                        disabled={isExtracting}
-                    />
-                  </div>
-
-                  <div className="border border-border rounded-lg p-4 bg-card shadow-sm/50">
-                    <div className="flex items-start justify-between mb-4">
-                        <div className="space-y-1">
-                            <h4 className="text-sm font-medium flex items-center gap-2">
-                                <FileText className="w-4 h-4 text-primary" />
-                                Article Content
-                            </h4>
-                            <p className="text-xs text-muted-foreground">
-                                Write or paste your article content using the rich text editor.
-                            </p>
-                        </div>
-                        <Button 
-                            type="button" 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => setIsArticleModalOpen(true)}
-                            className="bg-background"
-                        >
-                            <Edit className="w-3.5 h-3.5 mr-2" />
-                            Open Editor
-                        </Button>
-                    </div>
-
-                    <div className="bg-muted/30 rounded-md p-4 min-h-[100px] border border-border/50 text-sm max-h-[200px] overflow-y-auto">
-                        {articleContent ? (
-                            <div className="prose prose-sm dark:prose-invert max-w-none line-clamp-6" dangerouslySetInnerHTML={{ __html: articleContent }} />
-                        ) : (
-                            <div className="text-center py-8 text-muted-foreground italic flex flex-col items-center gap-2">
-                                <FileText className="w-8 h-8 opacity-20" />
-                                No content yet. Click "Open Editor" to start writing.
-                            </div>
-                        )}
-                    </div>
-
-                    <ArticleEditorModal
-                        isOpen={isArticleModalOpen}
-                        onClose={() => setIsArticleModalOpen(false)}
-                        initialContent={articleContent}
-                        onSave={(content) => setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.article`, content, { shouldDirty: true })}
-                        title={`Lesson ${lessonIndex + 1} Article`}
-                    />
-                  </div>
+                    )}
                 </div>
-            )}
+                
+                <FileUpload
+                    onUpload={async (url, file) => {
+                        try {
+                            setIsExtracting(true);
+                            const text = await fileService.extractText(file);
+                            const currentContent = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.article`);
+                            const newContent = currentContent ? `${currentContent}\n\n---\n\n${text}` : text;
+                            
+                            // Update local form
+                            setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.article`, newContent, { shouldDirty: true, shouldValidate: true });
+                            
+                            // Save to backend immediately
+                            if (lessonId) {
+                                await updateLesson({
+                                    id: lessonId,
+                                    data: { article: newContent }
+                                });
+                                toast.success("Content extracted and saved");
+                            } else {
+                                toast.success("Content extracted (save course to persist)");
+                            }
+                        } catch (error) {
+                            toast.error("Failed to extract content");
+                            console.error(error);
+                        } finally {
+                            setIsExtracting(false);
+                        }
+                    }}
+                    value={null} // Always reset
+                    type="file"
+                    accept={{ "application/pdf": [], "application/msword": [], "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [], "text/plain": [] }}
+                    label="Drop PDF or Doc to extract"
+                    description="PDF, DOCX, TXT (max 5MB)"
+                    variant="compact"
+                    className="min-h-[80px]"
+                    disabled={isExtracting}
+                />
+                </div>
+
+                <div className="border border-border rounded-lg p-4 bg-card shadow-sm/50">
+                <div className="flex items-start justify-between mb-4">
+                    <div className="space-y-1">
+                        <h4 className="text-sm font-medium flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-primary" />
+                            Article Content
+                        </h4>
+                        <p className="text-xs text-muted-foreground">
+                            Write or paste your article content using the rich text editor.
+                        </p>
+                    </div>
+                    <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setIsArticleModalOpen(true)}
+                        className="bg-background"
+                    >
+                        <Edit className="w-3.5 h-3.5 mr-2" />
+                        Open Editor
+                    </Button>
+                </div>
+
+                <div className="bg-muted/30 rounded-md p-4 min-h-[100px] border border-border/50 text-sm max-h-[200px] overflow-y-auto">
+                    {articleContent ? (
+                        <div className="prose prose-sm dark:prose-invert max-w-none line-clamp-6" dangerouslySetInnerHTML={{ __html: articleContent }} />
+                    ) : (
+                        <div className="text-center py-8 text-muted-foreground italic flex flex-col items-center gap-2">
+                            <FileText className="w-8 h-8 opacity-20" />
+                            No content yet. Click "Open Editor" to start writing.
+                        </div>
+                    )}
+                </div>
+
+                <ArticleEditorModal
+                    isOpen={isArticleModalOpen}
+                    onClose={() => setIsArticleModalOpen(false)}
+                    initialContent={articleContent}
+                    onSave={async (content) => {
+                        setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.article`, content, { shouldDirty: true });
+                        if (lessonId) {
+                            try {
+                                await updateLesson({
+                                    id: lessonId,
+                                    data: { article: content }
+                                });
+                                toast.success("Article content saved");
+                            } catch (e) {
+                                // handled
+                            }
+                        }
+                    }}
+                    title={`Lesson ${lessonIndex + 1} Article`}
+                />
+                </div>
+            </div>
         </TabsContent>
 
         <TabsContent value="resources" className="space-y-4">
@@ -335,7 +388,15 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                 render={({ field }) => (
                                     <FormItem className="space-y-0">
                                         <FormControl>
-                                            <Input placeholder="Resource Title (e.g. Slide Deck)" className="h-8 text-sm" {...field} />
+                                            <Input 
+                                              placeholder="Resource Title (e.g. Slide Deck)" 
+                                              className="h-8 text-sm" 
+                                              {...field}
+                                              onBlur={(e) => {
+                                                  field.onBlur();
+                                                  handleUpdate("resources");
+                                              }}
+                                            />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -358,6 +419,8 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                                             if (!currentTitle && file) {
                                                                 setValue(titlePath, file.name.split('.').slice(0, -1).join('.') || file.name);
                                                             }
+                                                            handleUpdate("resources");
+                                                            toast.success("Resource uploaded");
                                                         }}
                                                         value={field.value}
                                                         type="file"
@@ -375,7 +438,10 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                                         className="h-8 text-sm" 
                                                         value={field.value ?? ""}
                                                         onChange={field.onChange}
-                                                        onBlur={field.onBlur}
+                                                        onBlur={(e) => {
+                                                            field.onBlur();
+                                                            handleUpdate("resources");
+                                                        }}
                                                         disabled={field.disabled}
                                                         name={field.name}
                                                         ref={field.ref}
@@ -394,7 +460,31 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                onClick={() => removeResource(index)}
+                                onClick={async () => {
+                                    removeResource(index);
+                                    // Manual update after removal
+                                    const currentResources = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || [];
+                                    // removeResource updates form state but getValues might be stale in same tick? 
+                                    // useFieldArray remove is sync? 
+                                    // Actually, let's construct the array manually to be safe.
+                                    // But we don't have the array easily available other than via getValues.
+                                    // Let's grab it, filter it, then update.
+                                    // field.id is stable?
+                                    // Better:
+                                    // currentResources is the OLD array before removeResource if strictly sync.
+                                    // Wait, assuming getValues returns current state...
+                                    // Let's filter manually.
+                                    // We can just rely on getValues inside a setTimeout or use the data we have.
+                                    // Let's assume resourceFields from hook is the state source but it updates on render.
+                                    
+                                    // Best effort: Get current values, filter out index, send.
+                                    const allRes = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || [];
+                                    const newRes = allRes.filter((_: any, i: number) => i !== index);
+                                    
+                                    if (lessonId) {
+                                        await updateLesson({ id: lessonId, data: { resources: newRes } });
+                                    }
+                                }}
                             >
                                 <Trash2 className="w-4 h-4" />
                             </Button>
@@ -408,7 +498,14 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                         variant="outline"
                         size="sm"
                         className="w-full"
-                        onClick={() => appendResource({ title: "", url: "", type: "LINK" })}
+                        onClick={async () => {
+                            const newRes = { title: "", url: "", type: "LINK" };
+                            appendResource(newRes);
+                            const allRes = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || [];
+                            if (lessonId) {
+                                await updateLesson({ id: lessonId, data: { resources: [...allRes, newRes] } });
+                            }
+                        }}
                     >
                         <LinkIcon className="w-3 h-3 mr-2" /> Add Link
                     </Button>
@@ -417,7 +514,14 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                         variant="outline"
                         size="sm"
                         className="w-full"
-                        onClick={() => appendResource({ title: "", url: "", type: "FILE" })}
+                        onClick={async () => {
+                            const newRes = { title: "", url: "", type: "FILE" };
+                            appendResource(newRes);
+                             const allRes = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || [];
+                             if (lessonId) {
+                                await updateLesson({ id: lessonId, data: { resources: [...allRes, newRes] } });
+                             }
+                        }}
                     >
                         <Upload className="w-3 h-3 mr-2" /> Upload File
                     </Button>

@@ -8,6 +8,7 @@ import { GripVertical, Trash2, Video, FileText, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { LessonEditor } from "./LessonEditor";
+import { useDeleteLesson } from "@/features/courses/hooks/lessons/useDeleteLesson";
 import { useFormContext } from "react-hook-form";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -48,10 +49,19 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { watch } = useFormContext();
   
+  const { mutateAsync: deleteLesson } = useDeleteLesson();
+
+  const lessonId = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.id`);
+
   const handleDelete = async () => {
-      // Local removal only
+    if (!lessonId) return;
+    try {
+      await deleteLesson(lessonId);
       removeLesson(lessonIndex);
       setIsDeleteDialogOpen(false);
+    } catch (error) {
+      // Error handled by hook
+    }
   };
   const title = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.title`) || "Untitled Lecture";
   const type = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.type`);
@@ -59,87 +69,74 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
   const isFree = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.isFree`);
 
   const getTypeIcon = () => {
-    switch(type) {
-      case "VIDEO": return <Video className="w-4 h-4" />;
-      case "ARTICLE": return <FileText className="w-4 h-4" />;
-      default: return <Video className="w-4 h-4" />;
-    }
+    return <Video className="w-4 h-4" />;
   }
 
   const getTypeColor = () => {
-    switch(type) {
-      case "VIDEO": return "text-blue-600 bg-blue-50 dark:text-blue-400 dark:bg-blue-950";
-      case "ARTICLE": return "text-orange-600 bg-orange-50 dark:text-orange-400 dark:bg-orange-950";
-      default: return "text-muted-foreground bg-muted";
-    }
+    return "text-blue-600 bg-blue-50 dark:text-blue-400 dark:bg-blue-950";
   }
 
   return (
     <div ref={setNodeRef} style={style}>
       <div className={cn(
-        "border rounded-lg bg-card transition-all",
-        isOpen ? "shadow-sm border-primary/20" : "hover:border-border"
+        "border rounded-xl transition-all duration-200 group",
+        isOpen 
+          ? "bg-background border-primary/20 shadow-md ring-1 ring-primary/5" 
+          : "bg-muted/20 border-transparent hover:bg-background hover:border-primary/20 hover:shadow-sm"
       )}>
         {/* Header */}
-        <div className="flex items-center gap-2 p-3">
+        <div className="flex items-center gap-3 p-3">
           <div 
             {...attributes} 
             {...listeners} 
-            className="cursor-grab text-muted-foreground hover:text-foreground transition-colors p-1"
+            className="cursor-grab text-muted-foreground/40 hover:text-foreground transition-colors p-1"
           >
             <GripVertical className="h-4 w-4" />
           </div>
           
           <div 
-            className="flex-1 flex items-center gap-3 min-w-0 cursor-pointer"
+            className="flex-1 flex items-center gap-4 min-w-0 cursor-pointer"
             onClick={() => setIsOpen(!isOpen)}
           >
-            <div className={cn("p-2 rounded-md", getTypeColor())}>
+            <div className={cn(
+              "p-2.5 rounded-lg transition-colors", 
+              isOpen ? "bg-primary/10 text-primary" : "bg-background border border-border/50 text-muted-foreground group-hover:text-primary group-hover:border-primary/20"
+            )}>
               {getTypeIcon()}
             </div>
             
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 space-y-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground font-mono">
-                  {lessonIndex + 1}.
+                <span className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground/60 group-hover:text-primary/60 transition-colors">
+                  Lesson {lessonIndex + 1}
                 </span>
-                <span className="text-sm font-medium truncate">
-                  {title}
-                </span>
-              </div>
-              
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-xs text-muted-foreground">
-                  {type === "VIDEO" ? "Video" : "Article"}
-                </span>
-                {duration > 0 && (
-                  <>
-                    <span className="text-muted-foreground">•</span>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {duration} min
-                    </span>
-                  </>
-                )}
                 {isFree && (
-                  <>
-                    <span className="text-muted-foreground">•</span>
-                    <Badge variant="outline" className="text-xs h-5 px-1.5 border-green-200 text-green-600 dark:border-green-800 dark:text-green-400">
-                      Free
-                    </Badge>
-                  </>
+                  <Badge variant="outline" className="text-[10px] h-4 px-1 border-green-200 text-green-600 bg-green-50">
+                    Free Preview
+                  </Badge>
                 )}
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                  <span className="text-sm font-medium truncate text-foreground/90 group-hover:text-foreground transition-colors">
+                    {title}
+                  </span>
+                  {duration > 0 && (
+                     <span className="text-xs text-muted-foreground/70 flex items-center gap-1 whitespace-nowrap bg-background px-2 py-0.5 rounded-full border border-border/50">
+                        <Clock className="w-3 h-3" />
+                        {duration} min
+                      </span>
+                  )}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => setIsOpen(!isOpen)}
-              className="h-8 px-3 text-xs font-normal"
+              className="h-8 px-3 text-xs font-medium hover:bg-primary/5 hover:text-primary"
             >
               {isOpen ? "Close" : "Edit"}
             </Button>
@@ -148,7 +145,7 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
               variant="ghost"
               size="icon"
               onClick={() => setIsDeleteDialogOpen(true)}
-              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+              className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -157,7 +154,7 @@ export function SortableLesson({ lesson, lessonIndex, sectionIndex, removeLesson
 
         {/* Editor Panel */}
         {isOpen && (
-          <div className="border-t p-4 bg-muted/5">
+          <div className="border-t border-border/50 p-4 bg-muted/5 rounded-b-xl">
             <LessonEditor sectionIndex={sectionIndex} lessonIndex={lessonIndex} />
           </div>
         )}

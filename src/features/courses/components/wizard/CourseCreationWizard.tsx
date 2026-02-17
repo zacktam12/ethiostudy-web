@@ -60,11 +60,14 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
     mode: "onChange",
   });
 
+  const [initialized, setInitialized] = useState(false);
+
   useEffect(() => {
-    if (mode === "update" && initialData) {
+    if (mode === "update" && initialData && !initialized) {
       methods.reset({ ...defaultCourseValues, ...initialData });
+      setInitialized(true);
     }
-  }, [mode, initialData, methods]);
+  }, [mode, initialData, methods, initialized]);
 
   const { trigger, getValues, formState: { isValid, isDirty } } = methods;
 

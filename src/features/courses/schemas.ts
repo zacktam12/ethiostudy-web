@@ -22,9 +22,10 @@ export const courseSchema = z.object({
           id: z.string().optional(),
           title: z.string().min(1, "Lecture title is required"),
           description: z.string().optional(),
-          type: z.enum(["VIDEO", "ARTICLE"]),
-          content: z.string().optional(),
-          article: z.string().optional(),
+          type: z.enum(["VIDEO", "ARTICLE"]).default("VIDEO"), // Default to VIDEO, but meaningful distinction might fade
+          content: z.string().min(1, "Video content is required"), // Video URL
+
+          article: z.string().optional(), // Article HTML/Markdown
           duration: z.coerce.number().min(0, "Duration must be positive").optional(), // in minutes
           isFree: z.boolean().default(false),
           order: z.number().int().min(1).optional(),
