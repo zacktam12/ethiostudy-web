@@ -1,0 +1,91 @@
+"use strict";
+"use client";
+
+import { useFormContext } from "react-hook-form";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Video, FileText, HelpCircle, Clock, Eye, PlayCircle, Lock, Link as LinkIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function CoursePreview() {
+  const { watch } = useFormContext();
+  const sections = watch("sections") || [];
+
+  return (
+    <div className="space-y-6">
+       <div className="bg-card rounded-xl border border-border p-6">
+          <h3 className="text-lg font-semibold mb-4">Course Curriculum Preview</h3>
+          
+          {sections.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+                No sections added yet. Go back to the Edit tab to add content.
+            </div>
+          ) : (
+            <Accordion type="single" collapsible className="w-full space-y-4">
+                {sections.map((section: any, idx: number) => (
+                    <AccordionItem key={section.id || idx} value={`section-${idx}`} className="border border-border rounded-lg px-4 bg-background/50">
+                        <AccordionTrigger className="hover:no-underline py-4">
+                            <span className="font-semibold text-left">{section.title || `Section ${idx + 1}`}</span>
+                            <span className="ml-auto mr-4 text-xs text-muted-foreground font-normal">
+                                {section.lectures?.length || 0} Lectures
+                            </span>
+                        </AccordionTrigger>
+                        <AccordionContent className="pb-4 pt-0">
+                            {section.description && (
+                                <p className="text-sm text-muted-foreground px-1 pb-3">{section.description}</p>
+                            )}
+                            <div className="space-y-1">
+                                {section.lectures && section.lectures.map((lecture: any, lIdx: number) => (
+                                    <div key={lecture.id || lIdx} className="flex items-center p-3 rounded-md hover:bg-muted/50 transition-colors group">
+                                        <div className="mr-3 text-muted-foreground group-hover:text-primary transition-colors">
+                                            {lecture.type === "VIDEO" && <PlayCircle className="w-4 h-4" />}
+                                            {lecture.type === "ARTICLE" && <FileText className="w-4 h-4" />}
+                                            {lecture.type === "QUIZ" && <HelpCircle className="w-4 h-4" />}
+                                            {!lecture.type && <Video className="w-4 h-4" />}
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-sm font-medium truncate">{lecture.title || "Untitled Lecture"}</p>
+                                            {lecture.description && (
+                                                <p className="text-xs text-muted-foreground truncate opacity-80">{lecture.description}</p>
+                                            )}
+                                            {lecture.resources && lecture.resources.length > 0 && (
+                                                <div className="flex flex-wrap gap-2 mt-1.5">
+                                                    {lecture.resources.map((res: any, rIdx: number) => (
+                                                        <div key={rIdx} className="flex items-center gap-1 text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground border border-border/50">
+                                                            <LinkIcon className="w-3 h-3" />
+                                                            <span className="truncate max-w-[100px]">{res.title}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                        
+                                        <div className="flex items-center gap-3 text-xs text-muted-foreground ml-4">
+                                            {lecture.isPreview && (
+                                                <span className="flex items-center gap-1 text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/20 px-2 py-0.5 rounded-full">
+                                                    <Eye className="w-3 h-3" /> Preview
+                                                </span>
+                                            )}
+                                            {lecture.duration > 0 && (
+                                                <span className="flex items-center gap-1">
+                                                    <Clock className="w-3 h-3" /> {lecture.duration}m
+                                                </span>
+                                            )}
+                                            {!lecture.isPreview && (
+                                                <Lock className="w-3 h-3 opacity-50" />
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                                {(!section.lectures || section.lectures.length === 0) && (
+                                    <p className="text-sm text-muted-foreground pl-10 py-2">No lectures in this section.</p>
+                                )}
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+            </Accordion>
+          )}
+       </div>
+    </div>
+  );
+}
