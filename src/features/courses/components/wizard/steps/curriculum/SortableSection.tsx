@@ -14,7 +14,9 @@ import { useFormContext } from "react-hook-form";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { SortableLesson } from "./SortableLesson";
 import { useFieldArray } from "react-hook-form";
-import { Plus } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
+import { useCreateLesson } from "@/features/courses/hooks/lessons/useCreateLesson";
+import { useReorderLessons } from "@/features/courses/hooks/lessons/useReorderLessons";
 import {
   DndContext,
   closestCenter,
@@ -38,6 +40,7 @@ import { useUpdateSection } from "@/features/courses/hooks/sections/useUpdateSec
 export function SortableSection({ section, sectionIndex, removeSection }: SortableSectionProps) {
   const { control, getValues } = useFormContext();
   const { mutateAsync: updateSection } = useUpdateSection();
+  const { mutateAsync: createLesson, isPending: isCreating } = useCreateLesson();
   const defaultValueRef = useRef<string>("");
 
   const handleFocus = (field: "title" | "description") => {
@@ -83,13 +86,36 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
     useSensor(KeyboardSensor)
   );
 
+  const { mutateAsync: reorderLessons } = useReorderLessons();
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     
     if (active.id !== over?.id) {
       const oldIndex = lessonFields.findIndex((item) => item.id === active.id);
       const newIndex = lessonFields.findIndex((item) => item.id === over?.id);
+      
+      // Get current data BEFORE move
+      const currentLessonsData = getValues(`sections.${sectionIndex}.lessons`);
+      const updatedLessonsData = [...currentLessonsData];
+      const [movedItem] = updatedLessonsData.splice(oldIndex, 1);
+      updatedLessonsData.splice(newIndex, 0, movedItem);
+      
+      // Update UI first
       moveLesson(oldIndex, newIndex);
+
+      // Send payload based on our manual calculation
+      const reorderPayload = updatedLessonsData.map((lesson: any, index: number) => ({
+          id: lesson.id,
+          order: index + 1
+      }));
+
+      // Call API
+      try {
+          reorderLessons(reorderPayload);
+      } catch (e) {
+          // Revert? Complex with field array. relying on toast error.
+      }
     }
   }
 
@@ -97,24 +123,24 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
     <div ref={setNodeRef} style={style}>
       <AccordionItem 
         value={`item-${sectionIndex}`} 
-        className="border rounded-lg bg-card data-[state=open]:shadow-sm transition-shadow"
+        className="group border border-border rounded-xl bg-card transition-all duration-200 hover:border-primary/20 hover:shadow-sm"
       >
-        <div className="flex items-center gap-2 p-4">
+        <div className="flex items-center gap-3 p-4 bg-muted/10 rounded-xl group-data-[state=open]:rounded-b-none transition-all duration-200">
           <div 
             {...attributes} 
             {...listeners} 
-            className="cursor-grab text-muted-foreground hover:text-foreground transition-colors"
+            className="cursor-grab text-muted-foreground/50 hover:text-foreground transition-colors p-1"
           >
             <GripVertical className="h-5 w-5" />
           </div>
           
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <Badge variant="secondary" className="text-xs">
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="text-[10px] font-semibold tracking-wider uppercase bg-background text-muted-foreground border-border/50">
                 Section {sectionIndex + 1}
               </Badge>
               {lessonFields.length > 0 && (
-                <span className="text-xs text-muted-foreground">
+                <span className="text-[10px] text-muted-foreground font-medium px-2 py-0.5 rounded-full bg-background border border-border/50">
                   {lessonFields.length} {lessonFields.length === 1 ? 'lesson' : 'lessons'}
                 </span>
               )}
@@ -127,8 +153,8 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                 <FormItem className="space-y-0">
                   <FormControl>
                     <Input
-                      placeholder="Section title"
-                      className="font-medium border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                      placeholder="Enter Section Title..."
+                      className="text-lg font-semibold border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent placeholder:text-muted-foreground/50"
                       {...field}
                       value={field.value || ""}
                       onFocus={() => handleFocus("title")}
@@ -145,13 +171,13 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
           </div>
           
           <div className="flex items-center gap-1">
-            <AccordionTrigger className="hover:no-underline py-0 px-2" />
+            <AccordionTrigger className="hover:no-underline py-0 px-2 text-muted-foreground hover:text-foreground transition-colors" />
             <Button
               type="button"
               variant="ghost"
               size="icon"
               onClick={() => removeSection(sectionIndex)}
-              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+              className="h-8 w-8 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-colors"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -211,19 +237,28 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                   appendLesson({
-                      id: crypto.randomUUID(), // Temp ID for DnD
-                      title: "New Lesson",
-                      type: "VIDEO",
-                      isFree: false,
-                      duration: 0,
-                      content: ""
-                   });
+                onClick={async () => {
+                   try {
+                     const newLesson = await createLesson({ 
+                        sectionId: section.id, 
+                        data: {
+                          title: "New Lesson",
+                          type: "VIDEO",
+                          sectionId: section.id,
+                          order: (lessonFields.length || 0) + 1
+                        }
+                     });
+                     if (newLesson) {
+                        appendLesson(newLesson);
+                     }
+                   } catch (error) {
+                     // Error handled by hook
+                   }
                 }}
                 className="w-full mt-2"
+                disabled={isCreating}
               >
-                <Plus className="h-4 w-4 mr-2" />
+                {isCreating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
                 Add Lesson
               </Button>
             </div>

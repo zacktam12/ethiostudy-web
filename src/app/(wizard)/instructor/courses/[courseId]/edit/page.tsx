@@ -86,7 +86,18 @@ export default function EditCoursePage() {
              const orderDiff = (a.order || 0) - (b.order || 0);
              if (orderDiff !== 0) return orderDiff;
              return (a.id || "").localeCompare(b.id || "");
-        }) || [] 
+        }).map((l: any) => ({
+            id: l.id,
+            title: l.title,
+            description: l.description || "",
+            duration: l.duration || 0,
+            isFree: l.isFree || l.isPreview || false,
+            type: l.type || "VIDEO",
+            content: getMediaUrl(l.content || l.videoUrl || ""), // Handle both potential field names
+            article: l.article || l.articleContent || "", // Handle both
+            resources: l.resources || [],
+            order: l.order
+        })) || [] 
     })) || [],
     thumbnail: getMediaUrl(course.thumbnailUrl),
     promoVideo: getMediaUrl(course.previewVideoUrl),

@@ -41,9 +41,10 @@ import { useCreateSection } from "@/features/courses/hooks/sections/useCreateSec
 import { useDeleteSection } from "@/features/courses/hooks/sections/useDeleteSection";
 import { useReorderSections } from "@/features/courses/hooks/sections/useReorderSections";
 import { useParams } from "next/navigation";
+import { useDeleteLesson } from "@/features/courses/hooks/lessons/useDeleteLesson";
 
 export function CurriculumStep({ courseId: propCourseId }: { courseId?: string }) {
-  const { control } = useFormContext();
+  const { control, getValues } = useFormContext();
   
   const { fields: sectionFields, append: appendSection, remove: removeSection, move: moveSection } = useFieldArray({
     control,
@@ -53,6 +54,7 @@ export function CurriculumStep({ courseId: propCourseId }: { courseId?: string }
 
   const { mutateAsync: createSection, isPending: isCreating } = useCreateSection();
   const { mutateAsync: deleteSection, isPending: isDeleting } = useDeleteSection();
+  const { mutateAsync: deleteLesson } = useDeleteLesson();
   const { mutateAsync: reorderSections, isPending: isReordering } = useReorderSections();
   const params = useParams();
   const courseId = propCourseId || (params?.courseId as string);
@@ -76,10 +78,15 @@ export function CurriculumStep({ courseId: propCourseId }: { courseId?: string }
   const confirmDeleteSection = async () => {
       if (deleteSectionIndex === null) return;
       
-      const section = sectionFields[deleteSectionIndex] as any;
+      const section = getValues(`sections.${deleteSectionIndex}`);
       if (!section.id) return; 
 
       try {
+          if (section.lessons && section.lessons.length > 0) {
+              await Promise.all(section.lessons.map((lesson: any) => 
+                  lesson.id ? deleteLesson(lesson.id) : Promise.resolve()
+              ));
+          }
           await deleteSection(section.id);
           removeSection(deleteSectionIndex);
           setDeleteSectionIndex(null);

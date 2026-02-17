@@ -93,7 +93,6 @@ export function FileUpload({
         setProgress(100);
         setPreview(mockUrl);
         onUpload(mockUrl, file);
-        toast.success("File uploaded successfully");
       } catch (err) {
         console.error("Upload failed", err);
         setError("Upload failed. Please try again.");

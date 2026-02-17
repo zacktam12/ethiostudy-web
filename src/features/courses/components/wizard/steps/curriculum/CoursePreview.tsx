@@ -26,7 +26,7 @@ export function CoursePreview() {
                         <AccordionTrigger className="hover:no-underline py-4">
                             <span className="font-semibold text-left">{section.title || `Section ${idx + 1}`}</span>
                             <span className="ml-auto mr-4 text-xs text-muted-foreground font-normal">
-                                {section.lectures?.length || 0} Lectures
+                                {section.lessons?.length || 0} Lectures
                             </span>
                         </AccordionTrigger>
                         <AccordionContent className="pb-4 pt-0">
@@ -34,22 +34,25 @@ export function CoursePreview() {
                                 <p className="text-sm text-muted-foreground px-1 pb-3">{section.description}</p>
                             )}
                             <div className="space-y-1">
-                                {section.lectures && section.lectures.map((lecture: any, lIdx: number) => (
-                                    <div key={lecture.id || lIdx} className="flex items-center p-3 rounded-md hover:bg-muted/50 transition-colors group">
-                                        <div className="mr-3 text-muted-foreground group-hover:text-primary transition-colors">
-                                            {lecture.type === "VIDEO" && <PlayCircle className="w-4 h-4" />}
-                                            {lecture.type === "ARTICLE" && <FileText className="w-4 h-4" />}
-                                            {lecture.type === "QUIZ" && <HelpCircle className="w-4 h-4" />}
-                                            {!lecture.type && <Video className="w-4 h-4" />}
+                                {section.lessons && section.lessons.map((lesson: any, lIdx: number) => (
+                                    <div key={lesson.id || lIdx} className="flex items-center p-3 rounded-md hover:bg-muted/50 transition-colors group">
+                                        <div className="mr-3 text-muted-foreground group-hover:text-primary transition-colors flex gap-1">
+                                            {/* Unified Icon Logic: Use Video by default, maybe add Article icon if article content exists */}
+                                            {lesson.type === "ARTICLE" ? <FileText className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
+                                            {/* We could show both if both exist, but space is limited. Let's stick to type or default */}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-medium truncate">{lecture.title || "Untitled Lecture"}</p>
-                                            {lecture.description && (
-                                                <p className="text-xs text-muted-foreground truncate opacity-80">{lecture.description}</p>
+                                            <div className="flex items-center gap-2">
+                                                <p className="text-sm font-medium truncate">{lesson.title || "Untitled Lecture"}</p>
+                                                {/* Mini indicator for article content */}
+                                                {lesson.article && <FileText className="w-3 h-3 text-muted-foreground" title="Has article" />}
+                                            </div>
+                                            {lesson.description && (
+                                                <p className="text-xs text-muted-foreground truncate opacity-80">{lesson.description}</p>
                                             )}
-                                            {lecture.resources && lecture.resources.length > 0 && (
+                                            {lesson.resources && lesson.resources.length > 0 && (
                                                 <div className="flex flex-wrap gap-2 mt-1.5">
-                                                    {lecture.resources.map((res: any, rIdx: number) => (
+                                                    {lesson.resources.map((res: any, rIdx: number) => (
                                                         <div key={rIdx} className="flex items-center gap-1 text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground border border-border/50">
                                                             <LinkIcon className="w-3 h-3" />
                                                             <span className="truncate max-w-[100px]">{res.title}</span>
@@ -60,23 +63,23 @@ export function CoursePreview() {
                                         </div>
                                         
                                         <div className="flex items-center gap-3 text-xs text-muted-foreground ml-4">
-                                            {lecture.isPreview && (
+                                            {lesson.isFree && (
                                                 <span className="flex items-center gap-1 text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/20 px-2 py-0.5 rounded-full">
-                                                    <Eye className="w-3 h-3" /> Preview
+                                                    <Eye className="w-3 h-3" /> Free
                                                 </span>
                                             )}
-                                            {lecture.duration > 0 && (
+                                            {lesson.duration > 0 && (
                                                 <span className="flex items-center gap-1">
-                                                    <Clock className="w-3 h-3" /> {lecture.duration}m
+                                                    <Clock className="w-3 h-3" /> {lesson.duration}m
                                                 </span>
                                             )}
-                                            {!lecture.isPreview && (
+                                            {!lesson.isFree && (
                                                 <Lock className="w-3 h-3 opacity-50" />
                                             )}
                                         </div>
                                     </div>
                                 ))}
-                                {(!section.lectures || section.lectures.length === 0) && (
+                                {(!section.lessons || section.lessons.length === 0) && (
                                     <p className="text-sm text-muted-foreground pl-10 py-2">No lectures in this section.</p>
                                 )}
                             </div>
