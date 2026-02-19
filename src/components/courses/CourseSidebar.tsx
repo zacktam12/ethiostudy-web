@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlayCircle, Download, FileText, Smartphone, Award, Infinity } from "lucide-react";
+import { CourseImage } from "@/components/ui/course-image";
 import { Course } from "@/lib/mock-courses";
 import { useState, useEffect } from "react";
 
@@ -59,10 +60,13 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
         setIsPlaying(true);
       }}
     >
-      <img
-        src={course.imageUrl}
+      <CourseImage
+        src={course.thumbnailUrl}
         className="w-full h-full object-cover"
         alt=""
+        fill
+        sizes="(max-width: 768px) 100vw, 50vw"
+        priority
       />
       <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
         <span className="bg-transparent text-white px-5 py-2 rounded-full font-semibold">
@@ -76,9 +80,9 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
 
       <CardContent className="p-6 space-y-6">
         <div className="space-y-1">
-            <h3 className="text-3xl font-bold">ETB {course.currentPrice > 0 ? course.currentPrice : 'Free'}</h3>
-             {course.originalPrice > course.currentPrice && (
-                 <p className="text-muted-foreground line-through text-sm">ETB {course.originalPrice}</p>
+            <h3 className="text-3xl font-bold">ETB {course.price > 0 ? course.price : 'Free'}</h3>
+             {course.discountPrice && course.discountPrice > course.price && (
+                 <p className="text-muted-foreground line-through text-sm">ETB {course.discountPrice}</p>
              )}
         </div>
 

@@ -1,69 +1,64 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { CourseService } from "@/services/courseService";
 import { EnrolledCourse } from "../types";
-import { MOCK_COURSES } from "@/lib/mock-courses";
-
-const ENROLLED_COURSES_KEY = "ethiostudy-enrolled-v2";
 
 export function useMyLearning() {
-  const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const loadCourses = () => {
-      const stored = localStorage.getItem(ENROLLED_COURSES_KEY);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["my-learning"],
+    queryFn: async () => {
+      const result: any = await CourseService.getEnrollments();
+      console.log("getEnrollments result:", result);
       
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setEnrolledCourses(parsed);
-            setIsLoading(false);
-            return;
-          }
-        } catch (e) {
-          console.error("Failed to parse enrolled courses", e);
-        }
+      let enrollments: any[] = [];
+      
+      // Handle { success: true, data: { enrollments: [...] } }
+      if (result?.data?.enrollments && Array.isArray(result.data.enrollments)) {
+        enrollments = result.data.enrollments;
+      } 
+      // Handle { enrollments: [...] }
+      else if (result?.enrollments && Array.isArray(result.enrollments)) {
+        enrollments = result.enrollments;
+      } 
+      // Handle array directly
+      else if (Array.isArray(result)) {
+        enrollments = result;
+      } else {
+        console.warn("Unexpected response format from getEnrollments:", result);
       }
-
-      // Seed with random mock data if empty
-      const shuffled = [...MOCK_COURSES].sort(() => 0.5 - Math.random());
-      const selectedCount = Math.floor(Math.random() * 6) + 4; // 4 to 9 courses
-      const selectedCourses = shuffled.slice(0, selectedCount);
-
-      const displayCourses = selectedCourses.map((course) => {
-        const progress = Math.floor(Math.random() * 101); // 0 to 100
-        const totalLessons = Math.floor(Math.random() * 50) + 10;
-        const completedLessons = Math.round((progress / 100) * totalLessons);
+      
+      const courses: EnrolledCourse[] = enrollments.map((enrollment: any) => {
+        // Handle if enrollment is the course itself or wraps a course
+        const courseData = enrollment.course || enrollment;
         
-        let currentLesson = "Introduction";
-        if (progress > 0 && progress < 100) {
-             currentLesson = `Lesson ${Math.floor(completedLessons) + 1}: Deep Dive`;
-        } else if (progress === 100) {
-            currentLesson = "Completed";
-        }
-
         return {
-          ...course,
-          progress,
-          totalLessons,
-          completedLessons,
-          lastAccessed: new Date().toISOString(),
-          currentLesson,
-          categoryColor: "text-primary" 
+            id: courseData.id,
+            title: courseData.title,
+            thumbnailUrl: courseData.thumbnailUrl || "/placeholder-course.jpg",
+            category: courseData.category?.name || "General",
+            description: courseData.description || "",
+            instructor: courseData.teacher?.name || "Unknown Instructor",
+            // EnrolledCourse specific fields
+            progress: enrollment.progress || 0,
+            completedLessons: 0, // Backend TODO
+            totalLessons: courseData.sections?.reduce((acc: number, sec: any) => acc + (sec.lessons?.length || 0), 0) || 0,
+            lastAccessed: enrollment.lastAccessedAt || new Date().toISOString(),
+            currentLesson: "Start Learning", // Backend TODO
+            categoryColor: "text-primary",
+            categoryId: courseData.categoryId || courseData.category?.id
         } as EnrolledCourse;
       });
 
-      setEnrolledCourses(displayCourses);
-      localStorage.setItem(ENROLLED_COURSES_KEY, JSON.stringify(displayCourses));
-      setIsLoading(false);
-    };
+      console.log("Parsed courses:", courses);
+      return courses;
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes cache
+  });
 
-    // Simulate network delay for realistic feel
-    const timer = setTimeout(loadCourses, 600);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return { enrolledCourses, isLoading };
+  return { 
+    enrolledCourses: data || [], 
+    isLoading,
+    error 
+  };
 }

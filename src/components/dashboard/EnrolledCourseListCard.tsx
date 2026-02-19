@@ -4,7 +4,7 @@ import { EnrolledCourse } from "@/features/my-learning/types";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
+import { CourseImage } from "@/components/ui/course-image";
 import Link from "next/link";
 
 import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
@@ -38,11 +38,12 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
       <div className="flex flex-col sm:flex-row gap-4">
         {/* Image */}
         <div className="relative w-full sm:w-48 aspect-video rounded-lg overflow-hidden bg-muted">
-          <Image
-            src={course.imageUrl}
+          <CourseImage
+            src={course.thumbnailUrl}
             alt={course.title}
             fill
             className="object-cover"
+            sizes="(max-width: 768px) 100vw, 300px"
           />
           <div className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors flex items-center justify-center">
             <PlayCircle className="h-10 w-10 text-white opacity-0 hover:opacity-100 transition-opacity" />

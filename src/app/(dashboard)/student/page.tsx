@@ -1,195 +1,85 @@
 "use client";
 
-import { useState, useEffect } from "react";
-
+import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { CourseService } from "@/services/courseService";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useMyLearning } from "@/features/my-learning/hooks/useMyLearning";
 import { ResumeCourseCard, ResumeCourse } from "@/components/dashboard/ResumeCourseCard";
-import { CourseProgressCard, EnrolledCourse } from "@/components/dashboard/CourseProgressCard";
+import { CourseProgressCard } from "@/components/dashboard/CourseProgressCard";
 import { CourseCard, CourseCardProps } from "@/components/dashboard/CourseCard";
+import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, ChevronRight } from "lucide-react";
+import { CheckCircle2, ChevronRight, Loader2 } from "lucide-react";
 import RoleGuard from "@/features/auth/components/RoleGuard";
 import { ApplicationDecisionModal } from "@/components/teach/ApplicationDecisionModal";
+import { Course } from "@/features/courses/types";
+import { CategoryService } from "@/services/category.service";
+import { Category } from "@/features/categories/types";
 
 
-// Mock Data
-const resumeCourse: ResumeCourse = {
-    id: "active-1",
-    category: "Mathematics • Grade 12",
-    title: "Introduction to Calculus",
-    description: "Continue exploring derivatives and their applications in real-world scenarios. You are currently on Lesson 4.2.",
-    imageUrl: "/img2.jpg",
-    progress: 65,
-    currentLesson: "Lesson 4.2"
-};
 
-const enrolledCourses: EnrolledCourse[] = [
-  {
-    id: "1",
-    category: "LITERATURE",
-    categoryColor: "text-primary",
-    title: "Amharic Literature History",
-    description: "Explore the golden age of Ethiopian literature and poetry.",
-    instructor: "Dr. Kebede",
-    imageUrl: "/course1.jpg", 
-    progress: 10,
-    totalLessons: 120,
-    completedLessons: 12,
-  },
-  {
-    id: "2",
-    category: "COMPUTER SCIENCE",
-    categoryColor: "text-primary",
-    title: "Python for Beginners",
-    description: "Master the basics of Python programming, from variables to loops.",
-    instructor: "Maximilian Schwarzmüller",
-    imageUrl: "/course2.jpg",
-    progress: 90,
-    totalLessons: 20,
-    completedLessons: 18,
-  },
-   {
-    id: "3",
-    category: "PHYSICS",
-    categoryColor: "text-primary",
-    title: "Grade 11 Physics",
-    description: "Mechanics, Thermodynamics, and Electromagnetism basics.",
-    instructor: "Kirill Eremenko",
-    imageUrl: "/course3.jpg", 
-    progress: 0,
-    totalLessons: 60,
-    completedLessons: 0,
-  },
-];
-
-const recommendedTopics = [
-    "Ethical Hacking", "ChatGPT", "Penetration Testing", "Generative AI (GenAI)", "Machine Learning",
-    "Python", "Artificial Intelligence (AI)", "Data Science", "Cybersecurity", "Kali Linux"
-];
-
-const trendingCourses: CourseCardProps[] = [
-  {
-    id: "t1",
-    title: "AI Engineer Agentic Track: The Complete Agent & MCP Course",
-    instructor: "Ed Donner, Ligency",
-    imageUrl: "/img1.jpg",
-    rating: 4.7,
-    ratingCount: 29661,
-    currentPrice: 9.99,
-    originalPrice: 19.99,
-    isPremium: true,
-    isBestseller: true,
-    slug: ""
-  },
-  {
-    id: "t2",
-    title: "Ultimate AWS Certified Solutions Architect Associate",
-    instructor: "Stephane Maarek | AWS Certified Cloud...",
-    imageUrl: "/course2.jpg",
-    rating: 4.7,
-    ratingCount: 280817,
-    currentPrice: 12.99,
-    originalPrice: 89.99,
-    isPremium: true,
-    isBestseller: true,
-    slug: ""
-  },
-   {
-     id: "t3",
-     title: "[NEW] Ultimate AWS Certified Cloud Practitioner CLF-C02...",
-     instructor: "Stephane Maarek | AWS Certified Cloud...",
-     imageUrl: "/course3.jpg",
-     rating: 4.7,
-     ratingCount: 279051,
-     currentPrice: 12.99,
-     originalPrice: 89.99,
-     isPremium: true,
-     isBestseller: true,
-     slug: ""
-   },
-    {
-      id: "t4",
-      title: "AI Engineer Core Track: LLM Engineering, RAG, QLoRA...",
-      instructor: "Ligency, Ed Donner",
-      imageUrl: "/course4.jpg",
-      rating: 4.7,
-      ratingCount: 27081,
-      currentPrice: 9.99,
-      originalPrice: 64.99,
-      isPremium: true,
-      isBestseller: true,
-      slug: ""
-    },
-];
-
-const recommendedCourses: CourseCardProps[] = [
-  {
-    id: "4",
-    title: "Entrepreneurship 101",
-    description: "Learn how to start and grow a business from scratch with no funding.",
-    instructor: "Business",
-    imageUrl: "/course4.jpg",
-    rating: 4.5,
-    ratingCount: 1240,
-    currentPrice: 19.99,
-    originalPrice: 49.99,
-    isBestseller: true,
-    slug: ""
-  },
-  {
-    id: "5",
-    title: "Chemistry Lab Safety",
-    description: "Essential safety protocols for working in chemical laboratories.",
-    instructor: "Science",
-    imageUrl: "/img2.jpg",
-    rating: 4.8,
-    ratingCount: 8500,
-    currentPrice: 14.99,
-    originalPrice: 29.99,
-    slug: ""
-  },
-   {
-     id: "6",
-     title: "Geography for Exams",
-     description: "Comprehensive guide to ace your geography final exams.",
-     instructor: "Prep",
-     imageUrl: "/img3.jpg",
-     rating: 4.2,
-     ratingCount: 3200,
-     currentPrice: 0,
-     isPremium: false,
-     slug: ""
-   },
-    {
-      id: "7",
-      title: "Study Skills Masterclass",
-      description: "Techniques to improve your memory, reading speed, and focus.",
-      instructor: "Personal Dev",
-      imageUrl: "/img4.jpg",
-      rating: 4.9,
-      ratingCount: 1500,
-      currentPrice: 49.99,
-      originalPrice: 99.99,
-      isPremium: true,
-      slug: ""
-    },
-];
-
+import { useRouter } from "next/navigation";
 
 export default function StudentDashboardPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const [showDecisionModal, setShowDecisionModal] = useState(false);
-  const completedCount = 12; // Mock
+  
+  const { enrolledCourses, isLoading: isLoadingEnrolled } = useMyLearning();
+  
+  const mostFrequentCategoryId = useMemo(() => {
+    if (!enrolledCourses.length) return undefined;
+    
+    const categoryCounts: Record<string, number> = {};
+    enrolledCourses.forEach(course => {
+        if (course.categoryId) {
+            categoryCounts[course.categoryId] = (categoryCounts[course.categoryId] || 0) + 1;
+        }
+    });
+    
+    // Find the category with maximum occurrence
+    return Object.keys(categoryCounts).reduce((a, b) => categoryCounts[a] > categoryCounts[b] ? a : b, undefined as string | undefined);
+  }, [enrolledCourses]);
+
+  const { data: trendingCourses = [], isLoading: isLoadingTrending } = useQuery<Course[]>({
+    queryKey: ['trending-courses'],
+    queryFn: async () => {
+        const res: any = await CourseService.getTrending();
+        // Handle if response is { courses: [...], pagination: ... } or just [...]
+        if (res && !Array.isArray(res) && res.courses) {
+            return res.courses;
+        }
+        return Array.isArray(res) ? res : [];
+    }
+  });
+
+  const { data: recommendedCourses = [], isLoading: isLoadingRecommended } = useQuery<Course[]>({
+    queryKey: ['recommended-courses', mostFrequentCategoryId],
+    queryFn: async () => {
+        const res: any = await CourseService.getRecommended({ categoryId: mostFrequentCategoryId });
+        if (res && !Array.isArray(res) && res.courses) {
+            return res.courses;
+        }
+        return Array.isArray(res) ? res : [];
+    },
+    enabled: !isLoadingEnrolled // Wait for enrolled courses to load
+  });
+
+  const { data: categories = [], isLoading: isLoadingCategories } = useQuery<Category[]>({
+    queryKey: ['categories'],
+    queryFn: CategoryService.getAll
+  });
+
+
 
   const teacherProfile = user?.teacherProfile;
   const applicationStatus = teacherProfile?.status;
   const rejectionReason = teacherProfile?.verifications?.[0]?.adminNotes || undefined;
 
   useEffect(() => {
-    // Show modal if application is approved or rejected
     if ((applicationStatus === "APPROVED" || applicationStatus === "REJECTED") && user?.id) {
-        // Check if user has already seen this notification
         const key = `app-decision-seen-${user.id}`;
         const hasSeen = localStorage.getItem(key);
         
@@ -199,10 +89,64 @@ export default function StudentDashboardPage() {
     }
   }, [applicationStatus, user?.id]);
 
+  const completedCount = useMemo(() => {
+    return enrolledCourses.filter(c => c.progress === 100).length;
+  }, [enrolledCourses]);
+
+  const activeCourses = useMemo(() => {
+    return enrolledCourses.filter(c => c.progress < 100);
+  }, [enrolledCourses]);
+
+  const resumeCourseData = useMemo(() => {
+    if (activeCourses.length === 0) return null;
+    // Find the most recently accessed course that isn't completed, or just the first active one
+    return activeCourses[0];
+  }, [activeCourses]);
+
+  const resumeCourse: ResumeCourse | null = resumeCourseData ? {
+      id: resumeCourseData.id,
+      category: resumeCourseData.category,
+      title: resumeCourseData.title,
+      description: resumeCourseData.description || "",
+      thumbnailUrl: resumeCourseData.thumbnailUrl,
+      progress: resumeCourseData.progress,
+      currentLesson: resumeCourseData.currentLesson || "Start Learning"
+  } : null;
+
+  const mapToCardProps = (course: any): CourseCardProps => {
+    // console.log("Mapping course:", course.title, "Short:", course.shortDescription, "Sub:", course.subtitle);
+    return {
+    id: course.id,
+    slug: course.slug,
+    title: course.title,
+    // Handle both 'instructor' string and 'teacher' object
+    instructor: course.instructor || course.teacher?.name || "Unknown Instructor",
+    thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
+    rating: course.rating || 0,
+    ratingCount: course.ratingCount || 0,
+    price: typeof course.price === 'number' ? course.price : 0,
+    discountPrice: course.discountPrice,
+    // Derived or existing flags
+    isPremium: course.isPremium ?? (course.price > 0),
+    isBestseller: course.isBestseller ?? (course.rating >= 4.0 && (course.enrollments || course.students || 0) > 10),
+    category: course.category?.name || course.category || "General",
+    // Prioritize shortDescription, then subtitle, then description
+    description: course.shortDescription || course.subtitle || course.description || "",
+    students: course.enrollments || course.students || 0
+    };
+  };
+
+  if (isLoadingEnrolled || isLoadingTrending || isLoadingRecommended) {
+      return (
+          <div className="flex h-[50vh] items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+      );
+  }
 
   return (
     <RoleGuard allowedRoles={['STUDENT', 'TEACHER', 'INSTRUCTOR']}>
-    <div className="space-y-10 px-8 max-w-7xl mx-auto">
+    <div className="space-y-10 px-8 max-w-7xl mx-auto pb-10">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -223,68 +167,91 @@ export default function StudentDashboardPage() {
         </Card>
       </div>
 
-      {/* Hero Section */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground">Pick up where you left off</h2>
-        <ResumeCourseCard course={resumeCourse} />
-      </div>
+      {/* Hero Section / Onboarding */}
+      {activeCourses.length === 0 ? (
+        <DashboardHero />
+      ) : (
+        resumeCourse && (
+            <div className="space-y-4">
+                <h2 className="text-xl font-bold text-foreground">Pick up where you left off</h2>
+                <ResumeCourseCard course={resumeCourse} />
+            </div>
+        )
+      )}
 
-      {/* Enrolled Courses */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-           <h2 className="text-xl font-bold text-foreground">Your Courses</h2>
-           <a href="#" className="text-sm font-bold text-primary hover:underline flex items-center">
-             View All <span className="ml-1">›</span>
-           </a>
+      {/* Enrolled Courses (Active Only) */}
+      {activeCourses.length > 0 && (
+        <div className="space-y-4">
+            <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-foreground">Your Active Courses</h2>
+            <a href="/my-learning" className="text-sm font-bold text-primary hover:underline flex items-center">
+                View All <span className="ml-1">›</span>
+            </a>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {activeCourses.slice(0, 3).map((course) => (
+                <CourseProgressCard key={course.id} course={course} />
+            ))}
+            </div>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {enrolledCourses.map((course) => (
-            <CourseProgressCard key={course.id} course={course} />
-          ))}
-        </div>
-      </div>
+      )}
+      
        <div className="text-xl font-bold text-foreground pt-6">What to learn next</div>
-       
+      
 
-      {/* More Recommendations */}
-      <div className="space-y-4">
-         <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-            Recommended For you
-         </h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {recommendedCourses.map((course) => (
-             <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
-      </div>
-
-      {/* Topics Recommended */}
        <div className="space-y-4">
         <h2 className="text-xl font-bold text-foreground">Topics recommended for you</h2>
         <div className="flex flex-wrap gap-3">
-            {recommendedTopics.map((topic) => (
-                <Button key={topic} variant="outline" className="h-12 px-6 text-base font-semibold border-border hover:border-foreground hover:bg-accent/50 text-foreground">
-                    {topic}
+            {categories.slice(0, 10).map((category) => (
+                <Button 
+                    key={category.id} 
+                    variant="outline" 
+                    className="h-12 px-6 text-base font-semibold border-border hover:border-foreground hover:bg-accent/50 text-foreground"
+                    onClick={() => router.push(`/courses?category=${category.slug}`)}
+                >
+                    {category.name}
                 </Button>
             ))}
-            <Button variant="ghost" className="h-12 w-12 rounded-full border border-border p-0 text-muted-foreground hover:text-foreground">
-                <ChevronRight className="h-6 w-6" />
-            </Button>
+            {categories.length > 10 && (
+                <Button 
+                    variant="ghost" 
+                    className="h-12 w-12 rounded-full border border-border p-0 text-muted-foreground hover:text-foreground"
+                    onClick={() => router.push('/courses')}
+                >
+                    <ChevronRight className="h-6 w-6" />
+                </Button>
+            )}
         </div>
       </div>
 
-       {/* Trending Courses */}
-       <div className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground">Trending courses</h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {trendingCourses.map((course) => (
-             <CourseCard key={course.id} course={course} />
-          ))}
+
+      {recommendedCourses.length > 0 && (
+        <div className="space-y-4">
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                Recommended For you
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {recommendedCourses.map((course: Course) => (
+                <CourseCard key={course.id} course={mapToCardProps(course)} />
+            ))}
+            </div>
         </div>
-      </div>
+      )}
+
+
+
+       {trendingCourses.length > 0 && (
+        <div className="space-y-4">
+            <h2 className="text-xl font-bold text-foreground">Trending courses</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {trendingCourses.map((course: Course) => (
+                <CourseCard key={course.id} course={mapToCardProps(course)} />
+            ))}
+            </div>
+        </div>
+       )}
       </div>
 
-      {/* Application Decision Modal */}
       <ApplicationDecisionModal 
         isOpen={showDecisionModal} 
         onClose={() => {

@@ -22,6 +22,11 @@ export function getAvatarUrl(url?: string | null) {
 export function getFileUrl(url?: string | null) {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("https")) return url;
+
+  // If it's a local static image (not in uploads), return as is
+  if (!url.startsWith("/uploads") && !url.startsWith("uploads")) {
+      return url;
+  }
   
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
   const baseUrl = apiUrl.replace('/api/v1', '');

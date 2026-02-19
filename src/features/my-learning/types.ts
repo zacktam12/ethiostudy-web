@@ -1,3 +1,5 @@
+
+
 import { Course } from "@/lib/mock-courses";
 
 export interface EnrolledCourse extends Course {
@@ -7,4 +9,5 @@ export interface EnrolledCourse extends Course {
   lastAccessed: string;
   currentLesson: string; // Title of the current lesson
   categoryColor?: string; // Optional for UI mapping
+  categoryId?: string;
 }
