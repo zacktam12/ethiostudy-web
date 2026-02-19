@@ -20,7 +20,7 @@ export function CourseImage({
   return (
     <Image
       {...props}
-      src={imageUrl || "/img1.jpg"}
+      src={imageUrl}
       alt={alt}
       className={cn("bg-muted", className)}
       unoptimized={true} // Bypass Next.js Image Optimization to valid direct loading

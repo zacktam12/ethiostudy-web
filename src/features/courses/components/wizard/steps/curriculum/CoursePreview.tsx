@@ -3,7 +3,7 @@
 
 import { useFormContext } from "react-hook-form";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Video, FileText, HelpCircle, Clock, Eye, PlayCircle, Lock, Link as LinkIcon } from "lucide-react";
+import { Video, HelpCircle, Clock, Eye, PlayCircle, Lock, Link as LinkIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function CoursePreview() {
@@ -37,15 +37,12 @@ export function CoursePreview() {
                                 {section.lessons && section.lessons.map((lesson: any, lIdx: number) => (
                                     <div key={lesson.id || lIdx} className="flex items-center p-3 rounded-md hover:bg-muted/50 transition-colors group">
                                         <div className="mr-3 text-muted-foreground group-hover:text-primary transition-colors flex gap-1">
-                                            {/* Unified Icon Logic: Use Video by default, maybe add Article icon if article content exists */}
-                                            {lesson.type === "ARTICLE" ? <FileText className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
-                                            {/* We could show both if both exist, but space is limited. Let's stick to type or default */}
+                                            <PlayCircle className="w-4 h-4" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2">
                                                 <p className="text-sm font-medium truncate">{lesson.title || "Untitled Lecture"}</p>
-                                                {/* Mini indicator for article content */}
-                                                {lesson.article && <FileText className="w-3 h-3 text-muted-foreground" title="Has article" />}
+
                                             </div>
                                             {lesson.description && (
                                                 <p className="text-xs text-muted-foreground truncate opacity-80">{lesson.description}</p>

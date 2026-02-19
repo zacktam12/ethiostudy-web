@@ -51,6 +51,26 @@ export default function CoursesListContainer() {
   const totalCourses = data?.pagination?.total || 0;
   const totalPages = data?.pagination?.totalPages || 1;
 
+  const mapToCardProps = (course: any) => ({
+    id: course.id,
+    slug: course.slug,
+    title: course.title,
+    // Handle both 'instructor' string and 'teacher' object
+    instructor: course.instructor || course.teacher?.name || "Unknown Instructor",
+    thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
+    rating: course.rating || 0,
+    ratingCount: course.ratingCount || 0,
+    price: typeof course.price === 'number' ? course.price : 0,
+    discountPrice: course.discountPrice,
+    // Derived or existing flags
+    isPremium: course.isPremium ?? (course.price > 0),
+    isBestseller: course.isBestseller ?? (course.rating >= 4.0 && (course.enrollments || course.students || 0) > 10),
+    category: course.category?.name || course.category || "General",
+    // Prioritize shortDescription, then subtitle, then description
+    description: course.shortDescription || course.subtitle || course.description || "",
+    students: course.enrollments || course.students || 0
+  });
+
   if (isError) {
       return (
           <div className="text-center py-20 text-red-500">
@@ -73,7 +93,7 @@ export default function CoursesListContainer() {
             ))}
         </div>
       ) : (
-        <CourseGrid courses={courses} />
+        <CourseGrid courses={courses.map(mapToCardProps)} />
       )}
 
       {/* Pagination */}

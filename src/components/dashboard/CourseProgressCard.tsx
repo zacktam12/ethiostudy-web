@@ -8,7 +8,7 @@ import { CourseImage } from "@/components/ui/course-image";
 export interface EnrolledCourse {
   id: string;
   category: string;
-  categoryColor: string; // e.g., "text-green-600" or just the color name to map to a class
+  categoryColor?: string; // e.g., "text-green-600" or just the color name to map to a class
   title: string;
   description: string;
   thumbnailUrl: string;

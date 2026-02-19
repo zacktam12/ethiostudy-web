@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const courseSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters").max(100, "Title cannot exceed 100 characters"),
-  subtitle: z.string().max(200, "Short description cannot exceed 200 characters").optional().or(z.literal("")),
+  shortDescription: z.string().max(200, "Short description cannot exceed 200 characters").optional().or(z.literal("")),
   category: z.string().min(1, "Please select a category"),
   language: z.array(z.string()).min(1, "Please select at least one language"),
   educationalLevel: z.enum(["UNIVERSITY", "HIGH_SCHOOL", "GENERAL"]),
@@ -65,7 +65,7 @@ export type CourseFormValues = z.infer<typeof courseSchema>;
 
 export const defaultCourseValues: Partial<CourseFormValues> = {
   title: "",
-  subtitle: "",
+  shortDescription: "",
   category: "",
   language: [],
   educationalLevel: "GENERAL",

@@ -2,7 +2,7 @@ export interface Course {
   id: string;
   slug: string;
   title: string;
-  subtitle?: string;
+  shortDescription?: string;
   instructor: string; 
   instructorDetails?: {
       name: string;
@@ -14,7 +14,7 @@ export interface Course {
       avatarUrl: string;
   };
   thumbnailUrl: string;
-  promoVideoUrl?: string; // Optional
+  promoVideoUrl?: string;
   rating: number;
   ratingCount: number;
   students?: number;
@@ -27,8 +27,8 @@ export interface Course {
   description?: string;
   learningObjectives?: string[];
   lastUpdated?: string;
-  language?: string | string[]; // Can be string or array
-  curriculum?: any[]; // Keep flexible or define strictly if needed
+  language?: string | string[];
+  curriculum?: any[];
   reviews?: any[];
   isPublished?: boolean;
   createdAt?: string;
@@ -42,7 +42,7 @@ export interface CourseQueryParams {
   search?: string;
   category?: string;
   level?: string;
-  price?: string; // "Free" | "Paid" | range
+  price?: string;
   minPrice?: number;
   maxPrice?: number;
   rating?: number;

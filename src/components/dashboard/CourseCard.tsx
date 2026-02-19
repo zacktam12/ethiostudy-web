@@ -15,14 +15,14 @@ export interface CourseCardProps {
   instructor: string;
   thumbnailUrl: string;
   rating: number;
-  ratingCount?: number; // Optional, or use students count
-  students?: number;    // Alternative social proof
+  ratingCount?: number;
+  students?: number;
   price: number;
   discountPrice?: number;
   isPremium?: boolean;
   isBestseller?: boolean;
-  category?: string; // Added for flexibility if needed
-  description?: string; // Added description
+  category?: string;
+  description?: string;
 }
 
 export function CourseCard({ course }: { course: CourseCardProps }) {
@@ -118,15 +118,18 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
 
           <div className="flex items-center gap-2 mt-auto pt-2">
             <span className="font-bold text-base text-card-foreground">
-              {course.price === 0 ? "Free" : `$${course.price}`}
+              {course.price === 0 ? "Free" : (
+                 course.discountPrice && course.discountPrice < course.price ? 
+                 `ETB ${course.discountPrice.toLocaleString()}` : 
+                 `ETB ${course.price.toLocaleString()}`
+              )}
             </span>
 
-            {course.discountPrice &&
-              course.discountPrice > course.price && (
-                <span className="text-xs text-muted-foreground line-through">
-                  ${course.discountPrice}
+            {course.discountPrice && course.discountPrice < course.price && (
+                <span className="text-xs text-red-500 line-through">
+                  ETB {course.price.toLocaleString()}
                 </span>
-              )}
+             )}
           </div>
         </CardContent>
       </Card>
