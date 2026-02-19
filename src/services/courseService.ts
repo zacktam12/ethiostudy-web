@@ -145,5 +145,73 @@ export const CourseService = {
         ...params 
     };
     return CourseService.getAll(filter);
+  },
+
+  importQuizFromDocument: async (file: File): Promise<any[]> => {
+    // Simulate parsing an existing quiz file
+    const formData = new FormData();
+    formData.append("file", file);
+    
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // Return mock parsed questions
+    return [
+        {
+            question: `(Imported) Question from ${file.name}`,
+            type: "MULTIPLE_CHOICE",
+            choices: [
+                { text: "Option A", isCorrect: true },
+                { text: "Option B", isCorrect: false }
+            ],
+            explanation: "Parsed from document structure."
+        },
+        {
+            question: `(Imported) Another question from file`,
+            type: "TRUE_FALSE",
+            choices: [
+                { text: "True", isCorrect: true },
+                { text: "False", isCorrect: false }
+            ]
+        }
+    ];
+  },
+
+  generateQuizFromDocument: async (file: File, options?: { count: number, difficulty: string, language: string }): Promise<any[]> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    if (options) {
+        formData.append("count", options.count.toString());
+        formData.append("difficulty", options.difficulty);
+        formData.append("language", options.language);
+    }
+
+    // In a real application, you would send this to the backend:
+    // const response = await api.post("/courses/generate-quiz/upload", formData, {
+    //   headers: { "Content-Type": "multipart/form-data" }
+    // });
+    // return response.data.questions;
+
+    // Simulating backend response
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Generate mock questions based on count (clamping to a few for demo)
+    const count = options?.count || 2;
+    const questions = [];
+    
+    for (let i = 0; i < count; i++) {
+        questions.push({
+            question: `(Generated from ${file.name}) Question ${i + 1}: What is the primary subject?`,
+            type: "MULTIPLE_CHOICE",
+            choices: [
+                { text: "Subject A", isCorrect: true },
+                { text: "Subject B", isCorrect: false },
+                { text: "Subject C", isCorrect: false },
+                { text: "Subject D", isCorrect: false },
+            ],
+            explanation: "Based on the introductory paragraph."
+        });
+    }
+
+    return questions;
   }
 };

@@ -14,9 +14,10 @@ import { useFormContext } from "react-hook-form";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { SortableLesson } from "./SortableLesson";
 import { useFieldArray } from "react-hook-form";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2, HelpCircle } from "lucide-react";
 import { useCreateLesson } from "@/features/courses/hooks/lessons/useCreateLesson";
 import { useReorderLessons } from "@/features/courses/hooks/lessons/useReorderLessons";
+import { QuizBuilder } from "./QuizBuilder";
 import {
   DndContext,
   closestCenter,
@@ -38,10 +39,15 @@ import { useRef, useState } from "react";
 import { useUpdateSection } from "@/features/courses/hooks/sections/useUpdateSection";
 
 export function SortableSection({ section, sectionIndex, removeSection }: SortableSectionProps) {
-  const { control, getValues } = useFormContext();
+  const { control, getValues, watch, setValue } = useFormContext();
   const { mutateAsync: updateSection } = useUpdateSection();
   const { mutateAsync: createLesson, isPending: isCreating } = useCreateLesson();
   const defaultValueRef = useRef<string>("");
+  const [isQuizOpen, setIsQuizOpen] = useState(false);
+
+  const quiz = watch(`sections.${sectionIndex}.quiz`);
+  const hasQuiz = !!quiz;
+  const quizQuestions = watch(`sections.${sectionIndex}.quiz.questions`) || [];
 
   const handleFocus = (field: "title" | "description") => {
       defaultValueRef.current = getValues(`sections.${sectionIndex}.${field}`);
@@ -255,12 +261,81 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                      // Error handled by hook
                    }
                 }}
-                className="w-full mt-2"
+                className="w-full mt-2 border-dashed"
                 disabled={isCreating}
               >
                 {isCreating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
                 Add Lesson
               </Button>
+
+              {/* Quiz Section */}
+              <div className="mt-8 pt-6 border-t border-border/50">
+                  <div className="flex items-center justify-between mb-4">
+                      <div>
+                          <h4 className="text-sm font-semibold flex items-center gap-2">
+                             <span className="bg-primary/10 text-primary p-1 rounded-md"><HelpCircle className="w-4 h-4" /></span>
+                             Section Quiz
+                          </h4>
+                          <p className="text-xs text-muted-foreground mt-1">
+                              {hasQuiz 
+                                  ? `${quizQuestions.length} questions defined.` 
+                                  : "Test student knowledge at the end of this section."}
+                          </p>
+                      </div>
+                      
+                      {!hasQuiz ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-8"
+                            onClick={() => {
+                                // Add empty quiz object
+                                setValue(`sections.${sectionIndex}.quiz`, {
+                                    title: `${section.title} Quiz`,
+                                    questions: []
+                                });
+                            }}
+                          >
+                              <Plus className="w-3.5 h-3.5 mr-2" />
+                              Add Quiz
+                          </Button>
+                      ) : (
+                          <div className="flex gap-2">
+                              <Button
+                                type="button"
+                                variant={isQuizOpen ? "secondary" : "ghost"}
+                                size="sm"
+                                className="h-8"
+                                onClick={() => setIsQuizOpen(!isQuizOpen)}
+                              >
+                                  {isQuizOpen ? "Close Quiz" : "Edit Quiz"}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                onClick={() => {
+                                    // Remove quiz
+                                    setValue(`sections.${sectionIndex}.quiz`, undefined);
+                                    setIsQuizOpen(false);
+                                }}
+                              >
+                                  <Trash2 className="w-4 h-4" />
+                              </Button>
+                          </div>
+                      )}
+                  </div>
+
+                  {hasQuiz && (
+                      <QuizBuilder 
+                        sectionIndex={sectionIndex} 
+                        isOpen={isQuizOpen} 
+                        onClose={() => setIsQuizOpen(false)} 
+                      />
+                  )}
+              </div>
             </div>
           </div>
         </AccordionContent>

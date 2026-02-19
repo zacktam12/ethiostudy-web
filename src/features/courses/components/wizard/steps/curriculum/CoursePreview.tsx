@@ -26,7 +26,7 @@ export function CoursePreview() {
                         <AccordionTrigger className="hover:no-underline py-4">
                             <span className="font-semibold text-left">{section.title || `Section ${idx + 1}`}</span>
                             <span className="ml-auto mr-4 text-xs text-muted-foreground font-normal">
-                                {section.lessons?.length || 0} Lectures
+                                {(section.lessons?.length || 0) + (section.quiz ? 1 : 0)} Lectures
                             </span>
                         </AccordionTrigger>
                         <AccordionContent className="pb-4 pt-0">
@@ -76,7 +76,39 @@ export function CoursePreview() {
                                         </div>
                                     </div>
                                 ))}
-                                {(!section.lessons || section.lessons.length === 0) && (
+                                
+                                {section.quiz && (
+                                     <div className="flex items-center p-3 rounded-md hover:bg-muted/50 transition-colors group border-t border-border/50 mt-2">
+                                        <div className="mr-3 text-muted-foreground group-hover:text-primary transition-colors flex gap-1">
+                                            <HelpCircle className="w-4 h-4" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2">
+                                                <p className="text-sm font-medium truncate">{section.quiz.title || "Section Quiz"}</p>
+                                                <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded border border-primary/20">Quiz</span>
+                                            </div>
+                                            <p className="text-xs text-muted-foreground truncate opacity-80">
+                                                {section.quiz.questions?.length || 0} Questions
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-3 text-xs text-muted-foreground ml-4">
+                                            {section.quiz.timeLimit ? (
+                                                <span className="flex items-center gap-1">
+                                                    <Clock className="w-3 h-3" /> {section.quiz.timeLimit}m
+                                                </span>
+                                            ) : (
+                                                 <span className="flex items-center gap-1">
+                                                    <Clock className="w-3 h-3" /> No Limit
+                                                </span>
+                                            )}
+                                            <span className="flex items-center gap-1 border-l pl-3 border-border/50">
+                                                To Pass: {section.quiz.passScore}%
+                                            </span>
+                                        </div>
+                                     </div>
+                                )}
+
+                                {(!section.lessons || section.lessons.length === 0) && !section.quiz && (
                                     <p className="text-sm text-muted-foreground pl-10 py-2">No lectures in this section.</p>
                                 )}
                             </div>

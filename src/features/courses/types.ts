@@ -8,12 +8,37 @@ export interface Lesson {
   order: number;
 }
 
+export interface QuestionOption {
+  id: string;
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface Question {
+  id: string;
+  question: string;
+  type: "MULTIPLE_CHOICE" | "TRUE_FALSE";
+  choices: QuestionOption[];
+  explanation?: string;
+}
+
+export interface Quiz {
+  id: string;
+  title: string;
+  description?: string;
+  questions: Question[];
+  timeLimit?: number;
+  passScore: number;
+  mode: "MANUAL" | "AI_GENERATED" | "FILE_UPLOAD";
+}
+
 export interface Section {
   id: string;
   title: string;
   description: string;
   order: number;
   lessons: Lesson[];
+  quiz?: Quiz;
   lessonCount: number;
   duration: string;
 }
