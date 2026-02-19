@@ -38,7 +38,7 @@ export default function CoursesListContainer() {
     page,
     limit,
     search,
-    category,
+    categoryId: category,
     level,
     price,
     minPrice,

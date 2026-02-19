@@ -107,7 +107,7 @@ export function CourseStructureStep() {
 
           <FormField
             control={control}
-            name="subtitle"
+            name="shortDescription"
             render={({ field }) => (
               <FormItem>
                 <div className="flex items-center justify-between">

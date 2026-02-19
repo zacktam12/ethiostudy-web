@@ -9,6 +9,7 @@ import {
 import dynamic from 'next/dynamic';
 import { Loader2, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { getFileUrl } from "@/lib/utils";
 
 // Dynamically import ReactPlayer to avoid hydration mismatch
 const ReactPlayer = dynamic(() => import("react-player"), { 
@@ -44,7 +45,7 @@ export function PreviewModal({ isOpen, onClose, videoUrl, title }: PreviewModalP
         
         <div className="aspect-video w-full bg-black relative">
             <ReactPlayer
-                src={videoUrl || "/video1.mp4"}
+                src={getFileUrl(videoUrl) || "/video1.mp4"}
                 width="100%"
                 height="100%"
                 playing={isOpen}

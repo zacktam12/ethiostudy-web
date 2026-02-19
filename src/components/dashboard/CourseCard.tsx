@@ -36,7 +36,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
   };
 
   return (
-    <Link href={`/courses/${course.slug}`}>
+    <Link href={`/courses/${course.id}`}>
       <Card className="group flex flex-col h-full bg-card rounded-xl border border-border overflow-hidden transition-all hover:shadow-lg h-full cursor-pointer relative">
         
         {/* Image */}

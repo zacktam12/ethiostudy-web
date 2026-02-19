@@ -55,7 +55,7 @@ export function PublishStep() {
              </div>
              <div>
                 <h3 className="font-bold text-lg">{values.title || "Untitled Course"}</h3>
-                <p className="text-sm text-muted-foreground line-clamp-2">{values.subtitle || "No subtitle provided"}</p>
+                <p className="text-sm text-muted-foreground line-clamp-2">{values.shortDescription || "No short description provided"}</p>
              </div>
              <div className="flex items-center gap-2">
                 <Badge variant="secondary">{values.category || "Uncategorized"}</Badge>

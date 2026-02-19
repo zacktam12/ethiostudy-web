@@ -1,38 +1,61 @@
+export interface Lesson {
+  id: string;
+  title: string;
+  description: string;
+  duration: number;
+  videoUrl: string | null;
+  isPreview: boolean;
+  order: number;
+}
+
+export interface Section {
+  id: string;
+  title: string;
+  description: string;
+  order: number;
+  lessons: Lesson[];
+  lessonCount: number;
+  duration: string;
+}
+
+export interface Teacher {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  headline: string;
+  bio: string;
+  totalStudents: number;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export interface Course {
   id: string;
-  slug: string;
   title: string;
-  shortDescription?: string;
-  instructor: string; 
-  instructorDetails?: {
-      name: string;
-      headline: string;
-      bio: string;
-      students: number;
-      courses: number;
-      rating: number;
-      avatarUrl: string;
-  };
-  thumbnailUrl: string;
-  promoVideoUrl?: string;
-  rating: number;
-  ratingCount: number;
-  students?: number;
+  description: string;
+  shortDescription: string;
   price: number;
-  discountPrice?: number;
-  isBestseller?: boolean;
-  isPremium?: boolean;
-  category: string;
-  level: string;
-  description?: string;
-  learningObjectives?: string[];
-  lastUpdated?: string;
-  language?: string | string[];
-  curriculum?: any[];
-  reviews?: any[];
-  isPublished?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+  discountPrice: number | null;
+  currency: string;
+  totalRating: number;
+  totalEnrollments: number;
+  totalLessons: number;
+  totalDuration: string;
+  educationalLevel: string;
+  gradeLevel: string;
+  requirements: string[];
+  learningOutcomes: string[];
+  thumbnailUrl: string;
+  previewVideoUrl: string | null;
+  status: string;
+  publishedAt: string;
+  teacher: Teacher;
+  category: Category;
+  sections: Section[];
 }
 
 export interface CourseQueryParams {
@@ -40,7 +63,7 @@ export interface CourseQueryParams {
   limit?: number;
   sort?: string;
   search?: string;
-  category?: string;
+  categoryId?: string;
   level?: string;
   price?: string;
   minPrice?: number;
