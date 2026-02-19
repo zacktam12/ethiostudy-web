@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { CourseImage } from "@/components/ui/course-image";
+import Link from "next/link";
 
 export interface EnrolledCourse {
   id: string;
@@ -43,7 +44,9 @@ export function CourseProgressCard({ course }: CourseProgressCardProps) {
             <span className={`text-[10px] font-bold uppercase tracking-wider ${course.categoryColor || "text-primary"}`}>
                 {course.category}
             </span>
-            <h3 className="font-bold text-lg leading-tight text-foreground">{course.title}</h3>
+            <Link href={`/courses/${course.id}`} className="block">
+                <h3 className="font-bold text-lg leading-tight text-foreground hover:text-primary transition-colors">{course.title}</h3>
+            </Link>
             <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
         </div>
         
@@ -56,13 +59,10 @@ export function CourseProgressCard({ course }: CourseProgressCardProps) {
             <Progress value={course.progress} className="h-1.5 bg-secondary" indicatorClassName="bg-primary" />
         </div>
 
-        {/* Design doesn't show a button on the card in the "Your Courses" grid image explicitly, 
-            or it shows "Start Learning" at the bottom. 
-            The image shows a "Start Learning" button for the Physics card.
-            Let's add the button.
-        */}
-        <Button variant="outline" className={`w-full mt-2 font-semibold hover:bg-primary/5 hover:text-primary ${course.progress > 0 ? "" : "text-primary border-primary/20 "}`}>
-            {course.progress > 0 ? "Continue Learning" : "Start Learning"}
+        <Button asChild variant="outline" className={`w-full mt-2 font-semibold hover:bg-primary/5 hover:text-primary ${course.progress > 0 ? "" : "text-primary border-primary/20 "}`}>
+            <Link href={`/courses/${course.id}/learn`}>
+                {course.progress > 0 ? "Continue Learning" : "Start Learning"}
+            </Link>
         </Button>
       </CardContent>
     </Card>

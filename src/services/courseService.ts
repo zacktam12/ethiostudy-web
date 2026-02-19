@@ -1,13 +1,11 @@
-import { MOCK_COURSES, Course } from "@/lib/mock-courses";
+import { MOCK_COURSES } from "@/lib/mock-courses";
+import { Course } from "@/features/courses/types";
 import { api } from "@/lib/api";
 import { CourseFormValues } from "@/features/courses/schemas";
 
-export const getCourseBySlug = async (slug: string): Promise<Course | undefined> => {
-  const response = await api.get(`/courses/${slug}`);
-  const data = response.data;
-  if (data.data?.course) return data.data.course;
-  if (data.data) return data.data;
-  return data;
+export const getCourseBySlug = async (slug: string): Promise<Course> => {
+  const response = await api.get(`/courses/${slug}`); // Ensure backend supports slug or use query param
+  return response.data.data;
 };
 
 export const CourseService = {
@@ -52,12 +50,9 @@ export const CourseService = {
     return response.data;
   },
 
-  getById: async (id: string) => {
+  getCourseById: async (id: string): Promise<Course> => {
     const response = await api.get(`/courses/${id}`);
-    const data = response.data;
-    if (data.data?.course) return data.data.course;
-    if (data.data) return data.data;
-    return data;
+    return response.data.data;
   },
 
   update: async (id: string, data: Partial<CourseFormValues>) => {

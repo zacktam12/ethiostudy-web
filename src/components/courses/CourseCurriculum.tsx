@@ -2,22 +2,30 @@
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PlayCircle, FileText, HelpCircle, Lock, MonitorPlay } from "lucide-react";
-import { CurriculumSection } from "@/lib/mock-courses";
+import { Section } from "@/features/courses/types";
 import { Button } from "@/components/ui/button";
 
 interface CourseCurriculumProps {
-  curriculum: CurriculumSection[];
+  curriculum: Section[];
   onPreview: (videoUrl: string, title: string) => void;
 }
 
 export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProps) {
   if (!curriculum || curriculum.length === 0) return null;
 
+  const formatDuration = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const remMinutes = minutes % 60;
+    if (hours > 0) return `${hours}h ${remMinutes}m`;
+    return `${minutes}m`;
+  };
+
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold">Course Content</h2>
       <p className="text-muted-foreground text-sm">
-        {curriculum.length} sections • {curriculum.reduce((acc, sec) => acc + sec.lectures.length, 0)} lectures
+        {curriculum.length} sections • {curriculum.reduce((acc, sec) => acc + (sec.lessons?.length || 0), 0)} lectures
       </p>
 
       <Accordion type="multiple" defaultValue={[curriculum[0]?.id]} className="w-full border rounded-lg">
@@ -25,27 +33,26 @@ export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProp
           <AccordionItem key={section.id} value={section.id} className="bg-muted/50 border-b last:border-0 px-2">
             <AccordionTrigger className="hover:no-underline hover:bg-accent/50 px-4 py-3 text-foreground">
               <span className="font-semibold text-left">{section.title}</span>
+              <span className="text-xs text-muted-foreground ml-auto pr-4">{section.duration}</span>
             </AccordionTrigger>
             <AccordionContent className="bg-background p-0">
-               {section.lectures.map((lecture) => (
+               {section.lessons && section.lessons.map((lecture) => (
                  <div key={lecture.id} className="flex items-center justify-between p-4 border-b last:border-0 hover:bg-accent/50 transition-colors group">
                     <div className="flex items-center gap-3">
-                        {lecture.type === 'video' && <PlayCircle className="h-4 w-4 text-muted-foreground" />}
-                        {lecture.type === 'assignment' && <FileText className="h-4 w-4 text-muted-foreground" />}
-                        {lecture.type === 'quiz' && <HelpCircle className="h-4 w-4 text-muted-foreground" />}
+                        <PlayCircle className="h-4 w-4 text-muted-foreground" /> 
                         
                         <div className="flex flex-col">
-                            <span className={`text-sm ${lecture.isFreePreview ? 'text-primary font-medium' : 'text-foreground'}`}>
+                            <span className={`text-sm ${lecture.isPreview ? 'text-primary font-medium' : 'text-foreground'}`}>
                                 {lecture.title}
                             </span>
-                            {lecture.isFreePreview && (
+                            {lecture.isPreview && (
                                 <span className="text-[10px] text-primary hidden sm:inline-block">Free Preview</span>
                             )}
                         </div>
                     </div>
 
                     <div className="flex items-center gap-4">
-                        {lecture.isFreePreview ? (
+                        {lecture.isPreview ? (
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
@@ -61,7 +68,7 @@ export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProp
                         ) : (
                             <Lock className="h-4 w-4 text-muted-foreground/50" />
                         )}
-                        <span className="text-xs text-muted-foreground w-12 text-right">{lecture.duration}</span>
+                        <span className="text-xs text-muted-foreground w-12 text-right">{formatDuration(lecture.duration)}</span>
                     </div>
                  </div>
                ))}

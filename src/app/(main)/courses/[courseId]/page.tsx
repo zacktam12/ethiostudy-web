@@ -1,7 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { getCourseBySlug } from "@/services/courseService";
+import { useCourse } from "@/features/courses/hooks/useCourse";
 import { CourseDetailHero } from "@/components/courses/CourseDetailHero";
 import { CourseSidebar } from "@/components/courses/CourseSidebar";
 import { CourseCurriculum } from "@/components/courses/CourseCurriculum";
@@ -14,18 +13,15 @@ import { useState } from "react";
 import { PreviewModal } from "@/components/courses/PreviewModal";
 
 export default function CourseDetailPage() {
-  const { slug } = useParams() as { slug: string };
+  const { courseId } = useParams() as { courseId: string };
   const [previewVideo, setPreviewVideo] = useState<{url: string, title: string} | null>(null);
 
   const handlePreview = (url: string, title: string) => {
     setPreviewVideo({ url, title });
   };
 
-
-  const { data: course, isLoading, isError } = useQuery({
-    queryKey: ["course", slug],
-    queryFn: () => getCourseBySlug(slug),
-  });
+  // Assuming slug acts as ID in this context as per user request
+  const { data: course, isLoading, isError } = useCourse(courseId);
 
   if (isLoading) {
     return (
@@ -64,30 +60,34 @@ export default function CourseDetailPage() {
           <div className="lg:col-span-2 space-y-10">
             
             {/* What you'll learn */}
-            <div className="border border-border p-6 rounded-lg bg-card">
-              <h2 className="text-2xl font-bold mb-4">What you'll learn</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
-                {course.learningObjectives.map((objective, index) => (
-                  <div key={index} className="flex items-start gap-2">
-                    <Check className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                    <span className="text-sm text-foreground/90">{objective}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {course.learningOutcomes && course.learningOutcomes.length > 0 && (
+                <div className="border border-border p-6 rounded-lg bg-card">
+                <h2 className="text-2xl font-bold mb-4">What you'll learn</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
+                    {course.learningOutcomes.map((objective, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                        <Check className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                        <span className="text-sm text-foreground/90">{objective}</span>
+                    </div>
+                    ))}
+                </div>
+                </div>
+            )}
 
             {/* Course Content */}
-            <CourseCurriculum curriculum={course.curriculum} onPreview={handlePreview} />
+            <CourseCurriculum curriculum={course.sections} onPreview={handlePreview} />
 
-            {/* Requirements - Placeholder for now if not in mock data */}
-            <div className="space-y-4">
-                <h2 className="text-2xl font-bold">Requirements</h2>
-                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-                    <li>No prior knowledge required.</li>
-                    <li>A computer with internet access.</li>
-                    <li>Passion to learn!</li>
-                </ul>
-            </div>
+            {/* Requirements */}
+            {course.requirements && course.requirements.length > 0 && (
+                <div className="space-y-4">
+                    <h2 className="text-2xl font-bold">Requirements</h2>
+                    <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                        {course.requirements.map((req, i) => (
+                            <li key={i}>{req}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
              {/* Description */}
              <div className="space-y-4">
@@ -95,14 +95,13 @@ export default function CourseDetailPage() {
                 <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line mb-4">
                     {course.description}
                 </p>
-                {/* Collapsible description could go here for very long texts */}
              </div>
 
             {/* Instructor */}
-            <InstructorSection instructor={course.instructorDetails} />
+            {course.teacher && <InstructorSection instructor={course.teacher} />}
 
             {/* Student Feedback */}
-            <StudentFeedback rating={course.rating} ratingCount={course.ratingCount} reviews={course.reviews} />
+            <StudentFeedback rating={course.totalRating} ratingCount={course.totalEnrollments} reviews={[]} />
 
           </div>
 

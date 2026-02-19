@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlayCircle, Download, FileText, Smartphone, Award, Infinity } from "lucide-react";
 import { CourseImage } from "@/components/ui/course-image";
-import { Course } from "@/lib/mock-courses";
+import { Course } from "@/features/courses/types";
 import { useState, useEffect } from "react";
 
 import ReactPlayer from 'react-player';
+import { getFileUrl } from "@/lib/utils";
 
 export function CourseSidebar({ course, shouldPause }: { course: Course; shouldPause?: boolean }) {
   const [mounted, setMounted] = useState(false);
@@ -25,15 +26,13 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
     }
   }, [shouldPause]);
 
-  console.log("CourseSidebar rendering with:", course);
-
   return (
     <Card className="sticky top-24 overflow-hidden border-0 shadow-xl z-20">
       {/* Video Preview */}
       <div className="relative aspect-video w-full bg-black">
   {mounted && showPlayer && (
     <ReactPlayer
-      src={course.promoVideoUrl || "/video1.mp4"}
+      src={getFileUrl(course.previewVideoUrl) || ""}
       width="100%"
       height="100%"
       controls
@@ -56,8 +55,10 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
     <div
       className="absolute inset-0 cursor-pointer"
       onClick={() => {
-        setShowPlayer(true);
-        setIsPlaying(true);
+        if (course.previewVideoUrl) {
+            setShowPlayer(true);
+            setIsPlaying(true);
+        }
       }}
     >
       <CourseImage
@@ -68,11 +69,13 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
         sizes="(max-width: 768px) 100vw, 50vw"
         priority
       />
-      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-        <span className="bg-transparent text-white px-5 py-2 rounded-full font-semibold">
-          ▶ Preview this course
-        </span>
-      </div>
+      {course.previewVideoUrl && (
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <span className="bg-transparent text-white px-5 py-2 rounded-full font-semibold">
+              ▶ Preview this course
+            </span>
+          </div>
+      )}
     </div>
   )}
 </div>
@@ -80,9 +83,9 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
 
       <CardContent className="p-6 space-y-6">
         <div className="space-y-1">
-            <h3 className="text-3xl font-bold">ETB {course.price > 0 ? course.price : 'Free'}</h3>
+            <h3 className="text-3xl font-bold">{course.currency} {course.price > 0 ? course.price : 'Free'}</h3>
              {course.discountPrice && course.discountPrice > course.price && (
-                 <p className="text-muted-foreground line-through text-sm">ETB {course.discountPrice}</p>
+                 <p className="text-muted-foreground line-through text-sm">{course.currency} {course.discountPrice}</p>
              )}
         </div>
 
@@ -95,15 +98,15 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
            <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-3">
                   <PlayCircle className="h-4 w-4" />
-                  <span>14.5 hours on-demand video</span>
+                  <span>{course.totalDuration} on-demand video</span>
               </li>
               <li className="flex items-center gap-3">
                   <FileText className="h-4 w-4" />
-                  <span>5 articles</span>
+                  <span>{course.totalLessons} lessons</span>
               </li>
               <li className="flex items-center gap-3">
                    <Download className="h-4 w-4" />
-                   <span>15 downloadable resources</span>
+                   <span>Downloadable resources</span>
               </li>
                <li className="flex items-center gap-3">
                    <Smartphone className="h-4 w-4" />

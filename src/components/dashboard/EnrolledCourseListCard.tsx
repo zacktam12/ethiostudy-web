@@ -80,7 +80,7 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
                     </span>
                   )}
                 </div>
-                <Link href={`/courses/${course.slug}`}>
+                <Link href={`/courses/${course.id}`}>
                   <h3 className="font-semibold text-lg hover:text-primary transition-colors">
                     {course.title}
                   </h3>
@@ -118,7 +118,7 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
               )}
             </div>
             <Button asChild className="w-full sm:w-auto">
-              <Link href={`/courses/${course.slug}/learn`}>
+              <Link href={`/courses/${course.id}/learn`}>
                 {course.progress === 100 ? (
                   <>
                     <CheckCircle className="h-4 w-4 mr-2" />

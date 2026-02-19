@@ -72,7 +72,7 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
   const { trigger, getValues, formState: { isValid, isDirty } } = methods;
 
   const getFieldsForStep = (step: number): (keyof CourseFormValues)[] => {
-    if (step === 0) return ["title", "subtitle", "category", "educationalLevel", "gradeLevel", "language"];
+    if (step === 0) return ["title", "shortDescription", "category", "educationalLevel", "gradeLevel", "language"];
     if (step === 1) return ["description", "thumbnail", "promoVideo"];
     if (step === 2) return ["objectives", "requirements"];
     if (step === 3) return ["sections"];

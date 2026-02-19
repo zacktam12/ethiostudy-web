@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ArrowRight } from "lucide-react";
 import { CourseImage } from "@/components/ui/course-image";
+import Link from "next/link";
 
 export interface ResumeCourse {
   id: string;
@@ -54,8 +55,10 @@ export function ResumeCourseCard({ course }: ResumeCourseCardProps) {
         </div>
 
         <div>
-          <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-6 rounded-lg shadow-md transition-all">
-            Resume Learning <ArrowRight className="ml-2 h-5 w-5" />
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-6 rounded-lg shadow-md transition-all">
+            <Link href={`/courses/${course.id}/learn`}>
+                Resume Learning <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
           </Button>
         </div>
       </div>
