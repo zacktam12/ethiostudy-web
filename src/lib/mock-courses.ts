@@ -5,6 +5,7 @@ export interface CurriculumItem {
   type: 'video' | 'quiz' | 'assignment';
   isFreePreview?: boolean;
   videoUrl?: string;
+  article?: string;
 }
 
 export interface CurriculumSection {
