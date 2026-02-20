@@ -1,3 +1,34 @@
+export interface QAAnswer {
+  id: string;
+  author: string;
+  authorAvatar?: string;
+  content: string;
+  createdAt: string;
+  upvotes: number;
+  role: 'student' | 'instructor';
+}
+
+export interface QAQuestion {
+  id: string;
+  title: string;
+  content: string;
+  author: string;
+  authorAvatar?: string;
+  createdAt: string;
+  upvotes: number;
+  answers: QAAnswer[];
+  role: 'student' | 'instructor';
+}
+
+export interface Resource {
+  id: string;
+  title: string;
+  type: 'file' | 'link';
+  url: string;
+  fileSize?: string;
+  fileType?: string;
+}
+
 export interface CurriculumItem {
   id: string;
   title: string;
@@ -6,6 +37,8 @@ export interface CurriculumItem {
   isFreePreview?: boolean;
   videoUrl?: string;
   article?: string;
+  resources?: Resource[];
+  questions?: QAQuestion[];
   quiz?: {
     questions: {
       id: string;
