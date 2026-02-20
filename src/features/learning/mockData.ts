@@ -50,6 +50,54 @@ export const MOCK_LEARNING_COURSE: Course = {
           type: "video",
           videoUrl: "/video2.mp4",
           article: "Setting up your development environment is the first step towards success. We will walk you through installing Node.js, setting up VS Code, and initializing your first Next.js project. Proper setup ensures a smooth development experience throughout the course."
+        },
+        {
+          id: "quiz-1",
+          title: "Section 1 Quiz",
+          duration: "15:00",
+          type: "quiz",
+          quiz: {
+            questions: [
+              {
+                id: "q1",
+                question: "What is Next.js primarily used for?",
+                options: [
+                  "Building backend APIs only",
+                  "Building production-ready React applications",
+                  "Styling web pages",
+                  "Managing databases"
+                ],
+                correctAnswer: 1,
+                explanation: "Next.js is a React framework that provides features like SSR, SSG, and routing to build full-stack web applications."
+              },
+              {
+                id: "q2",
+                question: "Which hook is used for client-side state in React?",
+                options: [
+                  "useEffect",
+                  "useRouter",
+                  "useState",
+                  "useServerAction"
+                ],
+                correctAnswer: 2,
+                explanation: "useState is the core React hook for managing state within a functional component."
+              },
+              {
+                id: "q3",
+                question: "Next.js App Router uses which components by default?",
+                options: [
+                  "Client Components",
+                  "Server Components",
+                  "Class Components",
+                  "Redux Components"
+                ],
+                correctAnswer: 1,
+                explanation: "In the App Router, all components in the app directory are React Server Components by default."
+              }
+            ],
+            timeLimit: 15,
+            passScore: 70
+          }
         }
       ]
     },

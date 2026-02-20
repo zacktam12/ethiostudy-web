@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import CoursePlayerLayout from "@/features/learning/components/CoursePlayerLayout";
 import LessonSidebar from "@/features/learning/components/LessonSidebar";
 import VideoPlayer from "@/features/learning/components/VideoPlayer";
+import QuizTaking from "@/features/learning/components/QuizTaking";
 import LearningTabs from "@/features/learning/components/LearningTabs";
 import { MOCK_LEARNING_COURSE } from "@/features/learning/mockData";
 import { CurriculumItem } from "@/lib/mock-courses";
@@ -91,6 +92,13 @@ export default function LearnPage() {
     }
   };
 
+  const handleQuizComplete = (score: number, passed: boolean) => {
+    console.log("Quiz completed:", { score, passed });
+    if (passed && !completedLessonIds.includes(activeLessonId)) {
+      setCompletedLessonIds([...completedLessonIds, activeLessonId]);
+    }
+  };
+
   return (
     <CoursePlayerLayout
       courseTitle={course.title}
@@ -105,22 +113,32 @@ export default function LearnPage() {
       }
     >
       <div className="flex flex-col gap-8">
-        <VideoPlayer
-          key={activeLessonId}
-          url={activeLesson.videoUrl || "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
-          onTimeUpdate={handleTimeUpdate}
-          onDuration={handleDuration}
-          onEnded={handleLessonEnded}
-          startTime={lessonProgress[activeLessonId] || 0}
-        />
+        {activeLesson.type === 'quiz' && activeLesson.quiz ? (
+          <QuizTaking 
+            key={activeLessonId} 
+            quiz={activeLesson.quiz} 
+            onComplete={handleQuizComplete} 
+          />
+        ) : (
+          <VideoPlayer
+            key={activeLessonId}
+            url={activeLesson.videoUrl || "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
+            onTimeUpdate={handleTimeUpdate}
+            onDuration={handleDuration}
+            onEnded={handleLessonEnded}
+            startTime={lessonProgress[activeLessonId] || 0}
+          />
+        )}
         
-        <LearningTabs 
-            lesson={activeLesson} 
-            currentTimestamp={currentTimestamp}
-            duration={duration}
-            isCompleted={completedLessonIds.includes(activeLessonId)}
-            onToggleComplete={handleToggleComplete}
-        />
+        {activeLesson.type !== 'quiz' && (
+          <LearningTabs 
+              lesson={activeLesson} 
+              currentTimestamp={currentTimestamp}
+              duration={duration}
+              isCompleted={completedLessonIds.includes(activeLessonId)}
+              onToggleComplete={handleToggleComplete}
+          />
+        )}
       </div>
     </CoursePlayerLayout>
   );
