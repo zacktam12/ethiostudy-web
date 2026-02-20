@@ -8,7 +8,7 @@ import VideoPlayer from "@/features/learning/components/VideoPlayer";
 import QuizTaking from "@/features/learning/components/QuizTaking";
 import LearningTabs from "@/features/learning/components/LearningTabs";
 import { MOCK_LEARNING_COURSE } from "@/features/learning/mockData";
-import { CurriculumItem } from "@/lib/mock-courses";
+import { CurriculumItem, QAQuestion } from "@/lib/mock-courses";
 
 export default function LearnPage() {
   const params = useParams();
@@ -45,6 +45,22 @@ export default function LearnPage() {
     }
     return course.curriculum[0].lectures[0];
   }, [activeLessonId, course.curriculum]);
+
+  const activeSection = useMemo(() => {
+    return course.curriculum.find(sec =>
+      sec.lectures.some(l => l.id === activeLessonId)
+    ) ?? course.curriculum[0];
+  }, [activeLessonId, course.curriculum]);
+
+  const sectionQuestions = useMemo<QAQuestion[]>(() => {
+    return activeSection.lectures.flatMap(l => l.questions ?? []);
+  }, [activeSection]);
+
+  const courseQuestions = useMemo<QAQuestion[]>(() => {
+    return course.curriculum.flatMap(sec =>
+      sec.lectures.flatMap(l => l.questions ?? [])
+    );
+  }, [course.curriculum]);
 
   const totalLessons = useMemo(() => {
     return course.curriculum.reduce((acc, section) => acc + section.lectures.length, 0);
@@ -132,7 +148,9 @@ export default function LearnPage() {
         
         {activeLesson.type !== 'quiz' && (
           <LearningTabs 
-              lesson={activeLesson} 
+              lesson={activeLesson}
+              sectionQuestions={sectionQuestions}
+              courseQuestions={courseQuestions}
               currentTimestamp={currentTimestamp}
               duration={duration}
               isCompleted={completedLessonIds.includes(activeLessonId)}
