@@ -37,6 +37,25 @@ export const courseSchema = z.object({
           })).optional().default([]),
         })
       ).min(1, "At least one lecture is required per section"),
+      quiz: z.object({
+        id: z.string().optional(),
+        title: z.string().min(1, "Quiz title is required"),
+        description: z.string().optional(),
+        mode: z.enum(["MANUAL", "AI_GENERATED", "FILE_UPLOAD"]).default("MANUAL"),
+        questions: z.array(z.object({
+            id: z.string().optional(),
+            question: z.string().min(1, "Question text is required"),
+            type: z.enum(["MULTIPLE_CHOICE", "TRUE_FALSE"]),
+            choices: z.array(z.object({
+                id: z.string().optional(),
+                text: z.string().min(1, "Option text is required"),
+                isCorrect: z.boolean().default(false)
+            })).min(2, "At least 2 choices are required"),
+            explanation: z.string().optional(),
+        })).min(1, "At least one question is required"),
+        timeLimit: z.coerce.number().min(0, "Time limit must be positive").optional(), // in minutes
+        passScore: z.coerce.number().min(0).max(100).default(70),
+      }).optional()
     })
   ).min(1, "At least one section is required"),
 

@@ -5,6 +5,18 @@ export interface CurriculumItem {
   type: 'video' | 'quiz' | 'assignment';
   isFreePreview?: boolean;
   videoUrl?: string;
+  article?: string;
+  quiz?: {
+    questions: {
+      id: string;
+      question: string;
+      options: string[];
+      correctAnswer: number;
+      explanation?: string;
+    }[];
+    timeLimit?: number; // in minutes
+    passScore: number;
+  };
 }
 
 export interface CurriculumSection {

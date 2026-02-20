@@ -171,12 +171,6 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
             >
                 <LinkIcon className="w-3.5 h-3.5" /> Resources
             </TabsTrigger>
-            <TabsTrigger 
-                value="quiz" 
-                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
-            >
-                <HelpCircle className="w-3.5 h-3.5" /> Quiz
-            </TabsTrigger>
         </TabsList>
         
         <TabsContent value="video" className="space-y-6">
@@ -529,22 +523,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
             </div>
         </TabsContent>
 
-        <TabsContent value="quiz">
-            <div className="bg-muted/30 p-8 rounded-lg text-center border-2 border-dashed border-border flex flex-col items-center justify-center gap-3">
-                <div className="bg-primary/10 p-3 rounded-full">
-                    <HelpCircle className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                     <h4 className="font-medium">Quiz Association</h4>
-                     <p className="text-sm text-muted-foreground mt-1 max-w-sm">
-                        You can attach a quiz to this lesson to test student knowledge after they complete the video or article.
-                    </p>
-                </div>
-                <Button variant="outline" size="sm" className="mt-2">
-                    Create/Select Quiz
-                </Button>
-            </div>
-        </TabsContent>
+
       </Tabs>
     </div>
   );
