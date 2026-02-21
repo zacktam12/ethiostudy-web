@@ -456,7 +456,7 @@ export default function InstructorDashboard() {
         ].map((filter) => (
           <button
             key={filter.value}
-            onClick={() => setCourseFilter(filter.value)}
+            onClick={() => setCourseFilter(filter.value as "All" | "Published" | "Drafts")}
             className={`
               flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all
               ${courseFilter === filter.value 
