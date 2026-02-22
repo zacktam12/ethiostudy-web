@@ -20,8 +20,8 @@ export default function Header() {
   const { viewMode, setViewMode, getHomeRoute } = useViewMode();
   const { unreadCount } = useNotifications();
   const pathname = usePathname();
-  // isInstructorView logic now depends on path or viewMode, but let's keep path check for UI layout
-  const isInstructorView = pathname?.startsWith('/instructor') || pathname?.startsWith('/admin'); 
+  // isInstructorView logic uses viewMode context to persist mode across pages
+  const isInstructorView = viewMode === 'teacher' || viewMode === 'admin'; 
   const userRole = (user?.role || '').toString().toUpperCase();
   const isAdmin = userRole === 'ADMIN';
   const isInstructor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || isAdmin;

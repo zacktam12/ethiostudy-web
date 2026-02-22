@@ -25,34 +25,21 @@ interface ProfileMenuProps {
 }
 
 export default function ProfileMenu({ user, logout }: ProfileMenuProps) {
-  const { setViewMode } = useViewMode();
-  const pathname = usePathname();
-
+  const { viewMode, setViewMode } = useViewMode();
   
-  // Determine if we are in "Instructor View". 
-  // We assume Instructor View is when the user is an instructor AND on an instructor-specific path 
-  // OR explicitly wants to see instructor controls. 
-  // For the "switch" logic:
-  // - If user is instructor:
-  //   - If on /dashboard/teacher*: Show Instructor Menu (UI 2)
-  //   - Else: Show Student Menu (UI 1) with "Instructor Dashboard" link
-  // - If user is student:
-  //   - Always show Student Menu (UI 1) without "Instructor Dashboard" link
-
   const userRole = (user.role || '').toString().toUpperCase();
-  const isAdmin = userRole === 'ADMIN';
-  const isInstructor = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || isAdmin; 
-  const isInstructorView = isInstructor && (pathname?.startsWith('/instructor'));
+  const isAdminRole = userRole === 'ADMIN';
+  const isInstructorRole = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || isAdminRole; 
 
-  if (isAdmin) {
+  if (viewMode === 'admin' && isAdminRole) {
       return <AdminMenu user={user} logout={logout} setViewMode={setViewMode} />;
   }
 
-  if (isInstructorView) {
+  if (viewMode === 'teacher' && isInstructorRole) {
     return <InstructorMenu user={user} logout={logout} setViewMode={setViewMode} />;
   }
 
-  return <StudentMenu user={user} logout={logout} isInstructor={isInstructor} setViewMode={setViewMode} />;
+  return <StudentMenu user={user} logout={logout} isInstructor={isInstructorRole} setViewMode={setViewMode} />;
 }
 
 function StudentMenu({ user, logout, isInstructor, setViewMode }: { user: User; logout: () => void; isInstructor: boolean; setViewMode: (mode: 'student' | 'teacher' | 'admin') => void }) {

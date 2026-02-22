@@ -14,7 +14,9 @@ export interface CourseStat {
 export interface Course {
   id: string;
   title: string;
-  status: Exclude<CourseStatus, "All">;
+  status: Exclude<CourseStatus, "All"> | string;
+  enrollments: number;
+  rating: number;
+  revenue: number;
   createdAt: string;
-  stats: CourseStat;
 }
