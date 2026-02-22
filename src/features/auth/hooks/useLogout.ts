@@ -18,7 +18,6 @@ export function useLogout() {
       queryClient.setQueryData(USER_QUERY_KEY, null);
       queryClient.removeQueries({ queryKey: USER_QUERY_KEY });
 
-      // Navigate once (single source of truth)
       router.replace("/auth/login");
     },
   });

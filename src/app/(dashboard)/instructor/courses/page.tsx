@@ -11,43 +11,39 @@ import { CourseStatus } from "./_components/types";
 import { MOCK_COURSES } from "./_components/mockData";
 import { CourseCard } from "./_components/CourseCard";
 import { LoadingSkeleton, EmptyState, ErrorUI, UnauthorizedUI } from "./_components/DashboardStates";
+import { useMyCourses, MyCourse } from "@/features/courses/hooks/useMyCourses";
 
 export default function MyCoursesDashboard() {
   // Use "TEACHER" to simulate authorized view, change to anything else to see Unauthorized UI
   const mockUserRole = "TEACHER"; 
   
   const [filter, setFilter] = useState<CourseStatus>("All");
-  
-  // UI States for simulating loading/error
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 3;
+  const itemsPerPage = 10; // As per API details limit: 10
+
+  // 1️⃣ & 2️⃣ & 3️⃣ Connect API + Pagination + Filter
+  const { 
+    data, 
+    isLoading: queryLoading, 
+    isError: queryError, 
+    refetch 
+  } = useMyCourses({
+    page: currentPage,
+    limit: itemsPerPage,
+    ...(filter !== "All" && { status: filter.toUpperCase().replace(' ', '_') })
+  });
+
+  const isLoading = queryLoading;
+  const isError = queryError;
+  const courses: MyCourse[] = data?.courses || [];
+  const pagination = data?.pagination;
+  const totalPages = pagination?.totalPages || 1;
+  const totalItems = pagination?.total || 0;
 
   useEffect(() => {
-    // Simulate initial loading
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (mockUserRole !== "TEACHER") {
-    return <UnauthorizedUI />;
-  }
-
-  if (isError) {
-    return <ErrorUI onRetry={() => setIsError(false)} />;
-  }
-
-  const filteredCourses = MOCK_COURSES.filter(c => filter === "All" || c.status === filter);
-  
-  // Pagination
-  const totalPages = Math.ceil(filteredCourses.length / itemsPerPage);
-  const paginatedCourses = filteredCourses.slice(
-    (currentPage - 1) * itemsPerPage, 
-    currentPage * itemsPerPage
-  );
+    // Reset page when filter changes
+    setCurrentPage(1);
+  }, [filter]);
 
   return (
     <div className="w-full max-w-7xl mx-auto px-2 pb-8 space-y-8">
@@ -93,15 +89,15 @@ export default function MyCoursesDashboard() {
 
       {isLoading ? (
         <LoadingSkeleton />
-      ) : filteredCourses.length === 0 ? (
+      ) : courses.length === 0 ? (
         <EmptyState filter={filter} />
       ) : (
         <div className="space-y-6">
           {/* 3️⃣ Course List */}
-          {paginatedCourses.map(course => (
+          {courses.map((course: MyCourse) => (
             <CourseCard 
               key={course.id}
-              course={course}
+              course={course as any}
             />
           ))}
 
@@ -109,7 +105,7 @@ export default function MyCoursesDashboard() {
           {totalPages > 1 && (
             <div className="flex items-center justify-between border-t border-border pt-6 mt-6">
               <span className="text-sm text-muted-foreground">
-                Showing <span className="font-semibold text-foreground">{(currentPage - 1) * itemsPerPage + 1}</span> to <span className="font-semibold text-foreground">{Math.min(currentPage * itemsPerPage, filteredCourses.length)}</span> of <span className="font-semibold text-foreground">{filteredCourses.length}</span> courses
+                Showing <span className="font-semibold text-foreground">{(currentPage - 1) * itemsPerPage + 1}</span> to <span className="font-semibold text-foreground">{Math.min(currentPage * itemsPerPage, totalItems)}</span> of <span className="font-semibold text-foreground">{totalItems}</span> courses
               </span>
               <div className="flex items-center gap-2">
                 <Button 

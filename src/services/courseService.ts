@@ -113,6 +113,19 @@ export const CourseService = {
     return response.data.data;
   },
 
+  getMyCourses: async (params?: Record<string, any>) => {
+    const query = new URLSearchParams();
+    if (params) {
+        Object.keys(params).forEach(key => {
+            if (params[key] !== undefined && params[key] !== null && params[key] !== "") {
+                query.append(key, String(params[key]));
+            }
+        });
+    }
+    const response = await api.get(`/teachers/me/courses?${query.toString()}`);
+    return response.data.data; // Returns { courses, pagination }
+  },
+
   getEnrollments: async (params?: Record<string, any>) => {
     const query = new URLSearchParams();
     if (params) {
