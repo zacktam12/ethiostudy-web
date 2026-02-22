@@ -131,7 +131,7 @@ export default function CourseAnalyticsPage() {
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in duration-300">
+    <div className="w-full max-w-7xl mx-auto px-2 pb-8 space-y-8 animate-in fade-in duration-300">
       
       {/* 1️⃣ Page Header with Actions */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
