@@ -111,6 +111,7 @@ export default function EditCoursePage() {
         mode="update"
         courseId={courseId}
         initialData={initialData}
+        courseStatus={course.status}
       />
     </RoleGuard>
   );

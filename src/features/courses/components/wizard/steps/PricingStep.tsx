@@ -10,10 +10,9 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import { CreditCard, MessageSquare, BadgeCheck, DollarSign } from "lucide-react";
+import { CreditCard, MessageSquare, DollarSign } from "lucide-react";
 
 export function PricingStep() {
   const { control } = useFormContext();
@@ -154,32 +153,6 @@ export function PricingStep() {
                     )}
                 />
             </div>
-
-            <Separator />
-
-            <FormField
-                control={control}
-                name="isPublished"
-                render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border border-border border-gray-300 dark:border-gray-600 p-4 bg-muted/20">
-                    <div className="space-y-0.5">
-                        <FormLabel className="text-base font-medium text-foreground flex items-center gap-2">
-                            <BadgeCheck className="w-4 h-4 text-primary" />
-                            Publish Course
-                        </FormLabel>
-                        <FormDescription className="text-sm text-muted-foreground">
-                        Make this course public immediately after creation
-                        </FormDescription>
-                    </div>
-                    <FormControl>
-                        <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        />
-                    </FormControl>
-                    </FormItem>
-                )}
-            />
         </div>
       </div>
     </div>
