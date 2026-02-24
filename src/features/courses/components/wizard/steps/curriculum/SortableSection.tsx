@@ -289,13 +289,7 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                             variant="outline"
                             size="sm"
                             className="h-8"
-                            onClick={() => {
-                                // Add empty quiz object
-                                setValue(`sections.${sectionIndex}.quiz`, {
-                                    title: `${section.title} Quiz`,
-                                    questions: []
-                                });
-                            }}
+                            onClick={() => setIsQuizOpen(true)}
                           >
                               <Plus className="w-3.5 h-3.5 mr-2" />
                               Add Quiz
@@ -328,11 +322,19 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                       )}
                   </div>
 
-                  {hasQuiz && (
+                  {(hasQuiz || isQuizOpen) && (
                       <QuizBuilder 
+                        sectionId={section.id}
                         sectionIndex={sectionIndex} 
                         isOpen={isQuizOpen} 
-                        onClose={() => setIsQuizOpen(false)} 
+                        onClose={() => {
+                            setIsQuizOpen(false);
+                            // Cleanup empty quiz if user just closed without adding anything
+                            const currentQuiz = getValues(`sections.${sectionIndex}.quiz`);
+                            if (currentQuiz && !currentQuiz.title && (!currentQuiz.questions || currentQuiz.questions.length === 0)) {
+                                setValue(`sections.${sectionIndex}.quiz`, undefined);
+                            }
+                        }} 
                       />
                   )}
               </div>

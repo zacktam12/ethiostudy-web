@@ -10,19 +10,18 @@ import { X, Plus, CheckCircle2, Circle, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface QuestionEditorProps {
-    sectionIndex: number;
     questionIndex: number;
     onDelete: () => void;
 }
 
-export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: QuestionEditorProps) {
+export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps) {
     const { control, register, watch, setValue } = useFormContext();
     
-    const questionType = watch(`sections.${sectionIndex}.quiz.questions.${questionIndex}.type`);
+    const questionType = watch(`questions.${questionIndex}.type`);
     
     const { fields: optionFields, append: appendOption, remove: removeOption } = useFieldArray({
         control,
-        name: `sections.${sectionIndex}.quiz.questions.${questionIndex}.choices`
+        name: `questions.${questionIndex}.choices`
     });
 
     return (
@@ -36,7 +35,7 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                     <div className="grid grid-cols-1 md:grid-cols-[1fr,180px] gap-4">
                         <FormField
                             control={control}
-                            name={`sections.${sectionIndex}.quiz.questions.${questionIndex}.question`}
+                            name={`questions.${questionIndex}.question`}
                             render={({ field }) => (
                                 <FormItem className="flex-1">
                                     <FormControl>
@@ -52,7 +51,7 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                         />
                         <FormField
                             control={control}
-                            name={`sections.${sectionIndex}.quiz.questions.${questionIndex}.type`}
+                            name={`questions.${questionIndex}.type`}
                             render={({ field }) => (
                                 <FormItem>
                                     <Select 
@@ -60,12 +59,12 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                                             field.onChange(value);
                                             // Reset choices based on type if needed
                                             if (value === "TRUE_FALSE") {
-                                                setValue(`sections.${sectionIndex}.quiz.questions.${questionIndex}.choices`, [
+                                                setValue(`questions.${questionIndex}.choices`, [
                                                     { text: "True", isCorrect: true },
                                                     { text: "False", isCorrect: false }
                                                 ]);
-                                            } else if (value === "MULTIPLE_CHOICE" && (!optionFields.length || optionFields[0].text === "True")) {
-                                                setValue(`sections.${sectionIndex}.quiz.questions.${questionIndex}.choices`, [
+                                            } else if (value === "MULTIPLE_CHOICE" && (!optionFields.length || (optionFields[0] as any).text === "True")) {
+                                                setValue(`questions.${questionIndex}.choices`, [
                                                     { text: "", isCorrect: false },
                                                     { text: "", isCorrect: false }
                                                 ]);
@@ -115,21 +114,21 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                                         size="icon"
                                         className={cn(
                                             "flex-shrink-0 h-8 w-8 rounded-full transition-all",
-                                            watch(`sections.${sectionIndex}.quiz.questions.${questionIndex}.choices.${optionIndex}.isCorrect`) 
+                                            watch(`questions.${questionIndex}.choices.${optionIndex}.isCorrect`) 
                                                 ? "text-green-600 bg-green-100 hover:bg-green-200 ring-2 ring-green-100 ring-offset-1" 
                                                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
                                         )}
                                         onClick={() => {
                                             optionFields.forEach((_, idx) => {
                                                 setValue(
-                                                    `sections.${sectionIndex}.quiz.questions.${questionIndex}.choices.${idx}.isCorrect`, 
+                                                    `questions.${questionIndex}.choices.${idx}.isCorrect`, 
                                                     idx === optionIndex
                                                 );
                                             });
                                         }}
                                         title="Mark as correct answer"
                                     >
-                                        {watch(`sections.${sectionIndex}.quiz.questions.${questionIndex}.choices.${optionIndex}.isCorrect`) 
+                                        {watch(`questions.${questionIndex}.choices.${optionIndex}.isCorrect`) 
                                             ? <CheckCircle2 className="h-5 w-5" /> 
                                             : <Circle className="h-5 w-5" />
                                         }
@@ -137,7 +136,7 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                                     
                                     <FormField
                                         control={control}
-                                        name={`sections.${sectionIndex}.quiz.questions.${questionIndex}.choices.${optionIndex}.text`}
+                                        name={`questions.${questionIndex}.choices.${optionIndex}.text`}
                                         render={({ field }) => (
                                             <FormItem className="flex-1 space-y-0">
                                                 <FormControl>
@@ -146,7 +145,7 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                                                         {...field} 
                                                         className={cn(
                                                             "h-9 bg-white transition-all",
-                                                            watch(`sections.${sectionIndex}.quiz.questions.${questionIndex}.choices.${optionIndex}.isCorrect`) && "border-green-200 bg-green-50/30"
+                                                            watch(`questions.${questionIndex}.choices.${optionIndex}.isCorrect`) && "border-green-200 bg-green-50/30"
                                                         )}
                                                         readOnly={questionType === "TRUE_FALSE"}
                                                     />
@@ -174,7 +173,7 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                     
                     <FormField
                         control={control}
-                        name={`sections.${sectionIndex}.quiz.questions.${questionIndex}.explanation`}
+                        name={`questions.${questionIndex}.explanation`}
                         render={({ field }) => (
                             <FormItem>
                                 <FormControl>
@@ -199,7 +198,9 @@ export function QuestionEditor({ sectionIndex, questionIndex, onDelete }: Questi
                     variant="ghost"
                     size="icon"
                     onClick={onDelete}
-                    className="flex-shrink-0 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 -mt-2 -mr-2 h-8 w-8"
+                    disabled={true}
+                    className="flex-shrink-0 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 -mt-2 -mr-2 h-8 w-8 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground/50"
+                    title="Deletion is managed via a separate endpoint"
                 >
                     <X className="h-4 w-4" />
                 </Button>
