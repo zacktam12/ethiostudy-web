@@ -115,5 +115,20 @@ export const QuizService = {
   publishQuiz: async (quizId: string) => {
     const response = await api.patch(`/quizzes/${quizId}/publish`);
     return response.data;
+  },
+
+  getQuiz: async (quizId: string) => {
+    const response = await api.get(`/quizzes/${quizId}`);
+    return response.data;
+  },
+
+  deleteQuiz: async (quizId: string) => {
+    const response = await api.delete(`/quizzes/${quizId}`);
+    return response.data;
+  },
+
+  addQuestionsToQuiz: async (quizId: string, questions: QuizQuestion[]) => {
+    const response = await api.post(`/quizzes/${quizId}/questions`, { questions });
+    return response.data;
   }
 };

@@ -10,8 +10,6 @@ export const useUpdateQuiz = () => {
   return useMutation({
     mutationFn: (data: UpdateQuizOptions) => QuizService.updateQuiz(data),
     onSuccess: (data, variables) => {
-        // We will likely invalidate course details or section details here to refetch
-        // For now, toast on success
     },
     onError: (error: any) => {
         const message = error.response?.data?.message || "Failed to update quiz.";

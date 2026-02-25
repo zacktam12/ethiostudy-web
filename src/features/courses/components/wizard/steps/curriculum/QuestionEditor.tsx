@@ -25,7 +25,7 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
     });
 
     return (
-        <div className="group bg-white border border-border rounded-xl shadow-sm hover:shadow-md transition-all duration-200">
+        <div className="group bg-card border border-border rounded-xl shadow-sm hover:shadow-md transition-all duration-200">
             <div className="p-4 flex gap-4">
                 <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center font-medium text-sm group-hover:bg-primary/10 group-hover:text-primary transition-colors">
                     {questionIndex + 1}
@@ -42,6 +42,7 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
                                         <Input 
                                             placeholder="Enter your question here..." 
                                             {...field} 
+                                            value={field.value || ""}
                                             className="font-medium text-base border-0 border-b rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary placeholder:text-muted-foreground/50 transition-colors bg-transparent" 
                                         />
                                     </FormControl>
@@ -57,7 +58,6 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
                                     <Select 
                                         onValueChange={(value) => {
                                             field.onChange(value);
-                                            // Reset choices based on type if needed
                                             if (value === "TRUE_FALSE") {
                                                 setValue(`questions.${questionIndex}.choices`, [
                                                     { text: "True", isCorrect: true },
@@ -98,7 +98,7 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => appendOption({ text: "", isCorrect: false })}
-                                    className="h-6 text-xs hover:bg-white"
+                                    className="h-6 text-xs hover:bg-background"
                                 >
                                     <Plus className="h-3 w-3 mr-1" /> Add Option
                                 </Button>
@@ -143,9 +143,10 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
                                                     <Input 
                                                         placeholder={`Option ${optionIndex + 1}`} 
                                                         {...field} 
+                                                        value={field.value || ""}
                                                         className={cn(
-                                                            "h-9 bg-white transition-all",
-                                                            watch(`questions.${questionIndex}.choices.${optionIndex}.isCorrect`) && "border-green-200 bg-green-50/30"
+                                                            "h-9 bg-card transition-all",
+                                                            watch(`questions.${questionIndex}.choices.${optionIndex}.isCorrect`) && "border-green-200 bg-green-50/30 dark:bg-green-900/20"
                                                         )}
                                                         readOnly={questionType === "TRUE_FALSE"}
                                                     />
@@ -180,8 +181,9 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
                                     <div className="relative">
                                         <Textarea 
                                             placeholder="Add an explanation for the correct answer (optional)..." 
-                                            className="min-h-[60px] resize-none text-sm bg-muted/5 focus:bg-white transition-colors pl-9" 
+                                            className="min-h-[60px] resize-none text-sm bg-muted/5 focus:bg-background transition-colors pl-9" 
                                             {...field} 
+                                            value={field.value || ""}
                                         />
                                         <div className="absolute top-3 left-3 text-muted-foreground">
                                             <HelpCircle className="w-4 h-4" />
@@ -198,9 +200,8 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
                     variant="ghost"
                     size="icon"
                     onClick={onDelete}
-                    disabled={true}
-                    className="flex-shrink-0 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 -mt-2 -mr-2 h-8 w-8 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground/50"
-                    title="Deletion is managed via a separate endpoint"
+                    className="flex-shrink-0 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 -mt-2 -mr-2 h-8 w-8"
+                    title="Remove question"
                 >
                     <X className="h-4 w-4" />
                 </Button>
