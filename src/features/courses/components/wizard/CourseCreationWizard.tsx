@@ -18,6 +18,19 @@ import { PricingStep } from "./steps/PricingStep";
 import { PublishStep } from "./steps/PublishStep";
 import { useCreateCourse } from "@/features/courses/hooks/useCreateCourse";
 import { useUpdateCourse } from "@/features/courses/hooks/useUpdateCourse";
+import { usePublishCourse } from "@/features/courses/hooks/usePublishCourse";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useRouter } from "next/navigation";
 
 const steps = [
   { id: "structure", title: "Course Structure", component: CourseStructureStep },
@@ -32,9 +45,11 @@ interface CourseCreationWizardProps {
   mode?: "create" | "update";
   courseId?: string;
   initialData?: Partial<CourseFormValues>;
+  courseStatus?: string;
 }
 
-export function CourseCreationWizard({ mode = "create", courseId, initialData }: CourseCreationWizardProps) {
+export function CourseCreationWizard({ mode = "create", courseId, initialData, courseStatus }: CourseCreationWizardProps) {
+  const router = useRouter();
   const [createdCourseId, setCreatedCourseId] = useState<string | null>(null);
   
   // Use either the prop id (edit mode) or the locally created id (create flow)
@@ -47,6 +62,17 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
 
   const { mutateAsync: createCourse } = useCreateCourse();
   const { mutateAsync: updateCourse } = useUpdateCourse();
+  const { mutateAsync: publishCourse, isPending: isPublishing } = usePublishCourse();
+
+  const handleSubmitForReview = async () => {
+    if (!activeCourseId) return;
+    try {
+        await publishCourse(activeCourseId);
+        router.push('/instructor/courses');
+    } catch {
+        // error handling inside hook
+    }
+  };
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -302,7 +328,7 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
 
                  <FormProvider {...methods}>
                     <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
-                        <CurrentStepComponent courseId={activeCourseId!} />
+                        <CurrentStepComponent courseId={activeCourseId!} courseStatus={courseStatus} />
                     </form>
                  </FormProvider>
              </div>
@@ -313,7 +339,7 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
                  <Button variant="ghost" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10">
                     <Trash2 className="mr-2 h-4 w-4" /> Delete Course
                  </Button>
-             ) : mode === "update" ? (
+             ) : mode === "update" && !isLastStep ? (
                   <Button onClick={handleManualSave} disabled={isSaving || !isDirty} className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[130px]">
                       {isSaving ? "Saving..." : "Save Changes"}
                   </Button>
@@ -336,9 +362,35 @@ export function CourseCreationWizard({ mode = "create", courseId, initialData }:
                  )}
                  
                   {isLastStep ? (
-                    <Button onClick={methods.handleSubmit(onSubmit)} disabled={isSaving} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                        {isSaving ? "Saving..." : (methods.watch("isPublished") ? "Save Changes" : "Publish Course")}
-                    </Button>
+                    <div className="flex gap-2">
+                       {(!courseStatus || courseStatus === "DRAFT") && activeCourseId ? (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button disabled={isSaving || isPublishing} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                                 {isPublishing ? "Submitting..." : "Submit for Review"}
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Submit Course for Review?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to submit this course for review? You won't be able to edit it after submission until it is reviewed.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleSubmitForReview} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                                   Continue
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                       ) : (
+                          <Button onClick={methods.handleSubmit(onSubmit)} disabled={isSaving || isPublishing} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                              {isSaving ? "Saving..." : "Save Changes"}
+                          </Button>
+                       )}
+                    </div>
                  ) : (
                      mode === "update" ? (
                          <Button type="button" variant="ghost" onClick={nextStep} className="hidden md:flex ml-auto text-muted-foreground hover:text-foreground">

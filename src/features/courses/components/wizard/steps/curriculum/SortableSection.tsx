@@ -17,6 +17,7 @@ import { useFieldArray } from "react-hook-form";
 import { Plus, Loader2, HelpCircle } from "lucide-react";
 import { useCreateLesson } from "@/features/courses/hooks/lessons/useCreateLesson";
 import { useReorderLessons } from "@/features/courses/hooks/lessons/useReorderLessons";
+import { useDeleteQuiz } from "@/features/courses/hooks/quizzes/useDeleteQuiz";
 import { QuizBuilder } from "./QuizBuilder";
 import {
   DndContext,
@@ -37,13 +38,27 @@ interface SortableSectionProps {
 
 import { useRef, useState } from "react";
 import { useUpdateSection } from "@/features/courses/hooks/sections/useUpdateSection";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export function SortableSection({ section, sectionIndex, removeSection }: SortableSectionProps) {
   const { control, getValues, watch, setValue } = useFormContext();
   const { mutateAsync: updateSection } = useUpdateSection();
+  const queryClient = useQueryClient();
   const { mutateAsync: createLesson, isPending: isCreating } = useCreateLesson();
+  const { mutateAsync: deleteQuiz, isPending: isDeletingQuiz } = useDeleteQuiz();
   const defaultValueRef = useRef<string>("");
   const [isQuizOpen, setIsQuizOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const quiz = watch(`sections.${sectionIndex}.quiz`);
   const hasQuiz = !!quiz;
@@ -289,13 +304,7 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                             variant="outline"
                             size="sm"
                             className="h-8"
-                            onClick={() => {
-                                // Add empty quiz object
-                                setValue(`sections.${sectionIndex}.quiz`, {
-                                    title: `${section.title} Quiz`,
-                                    questions: []
-                                });
-                            }}
+                            onClick={() => setIsQuizOpen(true)}
                           >
                               <Plus className="w-3.5 h-3.5 mr-2" />
                               Add Quiz
@@ -316,25 +325,66 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                onClick={() => {
-                                    // Remove quiz
-                                    setValue(`sections.${sectionIndex}.quiz`, undefined);
-                                    setIsQuizOpen(false);
-                                }}
+                                disabled={isDeletingQuiz}
+                                onClick={() => setIsDeleteDialogOpen(true)}
                               >
-                                  <Trash2 className="w-4 h-4" />
+                                  {isDeletingQuiz ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                               </Button>
                           </div>
                       )}
                   </div>
 
-                  {hasQuiz && (
+                  {(hasQuiz || isQuizOpen) && (
                       <QuizBuilder 
+                        sectionId={section.id}
                         sectionIndex={sectionIndex} 
                         isOpen={isQuizOpen} 
-                        onClose={() => setIsQuizOpen(false)} 
+                        onClose={() => {
+                            setIsQuizOpen(false);
+                            // Cleanup empty quiz if user just closed without adding anything
+                            const currentQuiz = getValues(`sections.${sectionIndex}.quiz`);
+                            if (currentQuiz && !currentQuiz.title && (!currentQuiz.questions || currentQuiz.questions.length === 0)) {
+                                setValue(`sections.${sectionIndex}.quiz`, undefined);
+                            }
+                        }} 
                       />
                   )}
+
+                  <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Quiz</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete this quiz? This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={async () => {
+                              setIsDeleteDialogOpen(false);
+                              setIsQuizOpen(false); // Close UI immediately for snappier feel
+                              
+                              // If the quiz is saved in backend, delete it there
+                              if (quiz.id) {
+                                  try {
+                                      await deleteQuiz(quiz.id);
+                                  } catch (error) {
+                                      setIsQuizOpen(true); // Re-open on failure
+                                      return; // errors are toasted in hook
+                                  }
+                              }
+                              // Remove quiz locally and clear draft cache
+                              setValue(`sections.${sectionIndex}.quiz`, undefined);
+                              queryClient.removeQueries({ queryKey: ['quizDraft', section.id] });
+                          }}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
               </div>
             </div>
           </div>

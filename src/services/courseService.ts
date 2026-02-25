@@ -100,6 +100,11 @@ export const CourseService = {
     return response.data;
   },
 
+  publishCourse: async (id: string) => {
+    const response = await api.post(`/courses/${id}/publish`);
+    return response.data;
+  },
+
   getAll: async (params?: Record<string, any>) => {
     const query = new URLSearchParams();
     if (params) {

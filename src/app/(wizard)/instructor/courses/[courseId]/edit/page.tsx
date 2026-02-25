@@ -63,7 +63,7 @@ export default function EditCoursePage() {
 
   const initialData: Partial<CourseFormValues> = {
     title: course.title || "",
-    subtitle: course.shortDescription || "",
+    shortDescription: course.shortDescription || "",
     category: typeof course.category === 'object' ? course.category?.id : (course.categoryId || course.category || ""),
     language: Array.isArray(course.language) ? course.language : (course.language ? [course.language] : []),
     educationalLevel: normalizeEducationLevel(course.educationalLevel),
@@ -97,7 +97,18 @@ export default function EditCoursePage() {
             article: l.article || l.articleContent || "", // Handle both
             resources: l.resources || [],
             order: l.order
-        })) || [] 
+        })) || [],
+        quiz: s.quiz ? ({
+            id: s.quiz.id,
+            sectionId: s.quiz.sectionId,
+            title: s.quiz.title,
+            mode: "MANUAL",
+            description: s.quiz.description,
+            isPublished: s.quiz.isPublished,
+            timeLimit: s.quiz.timeLimit,
+            passScore: s.quiz.passScore,
+            questions: s.quiz.questions || []
+        } as any) : undefined
     })) || [],
     thumbnail: getMediaUrl(course.thumbnailUrl),
     promoVideo: getMediaUrl(course.previewVideoUrl),
@@ -111,6 +122,7 @@ export default function EditCoursePage() {
         mode="update"
         courseId={courseId}
         initialData={initialData}
+        courseStatus={course.status}
       />
     </RoleGuard>
   );
