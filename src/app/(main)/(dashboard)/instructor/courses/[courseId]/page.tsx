@@ -10,8 +10,8 @@ import { PreviewModal } from "@/components/courses/PreviewModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CourseImage } from "@/components/ui/course-image";
-import { StatusBadge } from "../_components/StatusBadge";
 import Link from "next/link";
+import { StatusBadge } from "../_components/StatusBadge";
 
 export default function InstructorCourseDetailPage() {
   const { courseId } = useParams() as { courseId: string };

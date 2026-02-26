@@ -13,21 +13,15 @@ export default function TeacherTopBar() {
 
   if (!user) return null;
 
-  const userRole = (user.role || '').toString().toUpperCase();
-  const isAdmin = userRole === 'ADMIN';
-
   return (
-    <div className="flex items-center justify-end gap-4 px-10 py-4 bg-transparent">
-        {!isAdmin && (
+    <div className="flex items-center justify-end gap-4 px-10 py-4 bg-transparent">        
             <Link 
                 href="/student" 
                 className="text-sm font-medium transition-colors hover:bg-muted rounded-md px-4 py-2"
                 onClick={() => setViewMode('student')}
             >
                 Student
-            </Link>
-        )}
-        
+            </Link>  
         <ModeToggle />
         
         <button className="relative p-2 hover:bg-muted rounded-full transition-colors cursor-pointer">

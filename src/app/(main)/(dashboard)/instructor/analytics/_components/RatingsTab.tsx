@@ -6,11 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  MOCK_ANALYSIS_METRICS as metrics,
+
+import { MOCK_ANALYSIS_METRICS as metrics,
   mockRatingDistribution,
-  mockReviews,
-} from "./mockAnalysisData";
+  mockReviews } from "./mockAnalsisData";
 
 export function RatingsTab() {
   return (

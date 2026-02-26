@@ -6,12 +6,10 @@ import { ChevronDown, Filter, Plus, ChevronLeft, ChevronRight } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-
-import { CourseStatus } from "./_components/types";
-import { MOCK_COURSES } from "./_components/mockData";
-import { CourseCard } from "./_components/CourseCard";
-import { LoadingSkeleton, EmptyState, ErrorUI, UnauthorizedUI } from "./_components/DashboardStates";
 import { useMyCourses, MyCourse } from "@/features/courses/hooks/useMyCourses";
+import { CourseStatus } from "./_components/types";
+import { EmptyState, LoadingSkeleton } from "./_components/DashboardStates";
+import { CourseCard } from "./_components/CourseCard";
 
 export default function MyCoursesDashboard() {
   // Use "TEACHER" to simulate authorized view, change to anything else to see Unauthorized UI
@@ -80,7 +78,7 @@ export default function MyCoursesDashboard() {
           </DropdownMenu>
 
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm">
-            <Link href="/instructor/courses/new">
+            <Link href="/instructor/courses/create">
               <Plus className="mr-2 h-4 w-4" /> Create Course
             </Link>
           </Button>

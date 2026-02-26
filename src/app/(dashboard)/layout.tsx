@@ -5,7 +5,6 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import Header from "@/components/common/Header";
 import TeacherTopBar from "@/components/dashboard/TeacherTopBar";
 import InstructorSidebar from "@/components/dashboard/InstructorSidebar";
-import AdminSidebar from "@/components/dashboard/AdminSidebar";
 import Footer from "@/components/common/Footer";
 
 export default function DashboardLayout({
@@ -17,19 +16,8 @@ export default function DashboardLayout({
   const { user } = useAuth();
   
   const isStudentPath = pathname?.startsWith("/student");
-  // const isProfilePath = pathname?.startsWith("/profile"); // Profile is shared
-  const isAdminPath = pathname?.startsWith("/admin");
-  const isInstructorPath = pathname?.startsWith("/instructor");
 
-  // Determine which layout to show
-  // Admin Sidebar for admin routes or admin role
-  const showAdminSidebar = isAdminPath || (user?.role === 'ADMIN' && !isStudentPath);
-  
-  // Instructor Sidebar for instructor routes or instructor/teacher role (if not admin)
-  const showInstructorSidebar = !showAdminSidebar && (isInstructorPath || (user?.role === 'TEACHER' && !isStudentPath) || (user?.role === 'INSTRUCTOR' && !isStudentPath));
-
-  // Student layout serves as default or specific student path
-  const isStudentLayout = isStudentPath || (!showAdminSidebar && !showInstructorSidebar);
+  const isStudentLayout = isStudentPath;
 
   if (isStudentLayout) {
     return (
@@ -47,8 +35,7 @@ export default function DashboardLayout({
   return (
     <div>
       <div className="flex h-screen bg-muted/40 overflow-hidden">
-        {showAdminSidebar && <AdminSidebar />}
-        {showInstructorSidebar && <InstructorSidebar />}
+        <InstructorSidebar />
         
         <div className="flex flex-1 flex-col overflow-hidden">
           <TeacherTopBar />

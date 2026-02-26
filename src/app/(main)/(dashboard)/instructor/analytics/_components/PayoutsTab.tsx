@@ -5,7 +5,7 @@ import { Wallet, CreditCard, Landmark, Download, Smartphone, Building2, Download
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { mockRecentPayouts } from "./mockAnalysisData";
+import { mockRecentPayouts } from "./mockAnalsisData";
 
 export function PayoutsTab() {
   return (
