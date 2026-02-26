@@ -4,7 +4,7 @@ import React from "react";
 import { Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { LineChart, Line, Tooltip, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { mockStudentGrowth } from "./mockAnalysisData";
+import { mockStudentGrowth } from "./mockAnalsisData";
 
 export function StudentsTab() {
   return (

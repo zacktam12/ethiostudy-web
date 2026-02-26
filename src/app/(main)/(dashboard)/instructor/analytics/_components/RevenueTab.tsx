@@ -25,7 +25,7 @@ import {
   mockCourseBreakdown,
   mockMonthlyComparison,
   mockTopCourses,
-} from "./mockAnalysisData";
+} from "./mockAnalsisData";
 import { CustomTooltip } from "./CustomTooltip";
 
 export function RevenueTab() {

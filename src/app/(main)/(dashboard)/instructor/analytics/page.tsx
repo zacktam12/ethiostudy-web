@@ -33,8 +33,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { StatWidget } from "../courses/_components/StatWidget";
-import { MOCK_ANALYSIS_METRICS as metrics } from "./_components/mockAnalysisData";
-
 import { RevenueTab } from "./_components/RevenueTab";
 import { StudentsTab } from "./_components/StudentsTab";
 import { RatingsTab } from "./_components/RatingsTab";

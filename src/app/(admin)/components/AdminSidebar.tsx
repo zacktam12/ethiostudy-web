@@ -11,7 +11,7 @@ export default function AdminSidebar() {
     <div className="w-16 h-full hidden md:block relative z-40">
       <aside className="group fixed left-0 top-0 h-full w-16 hover:w-64 bg-sidebar text-sidebar-foreground shadow-md flex flex-col transition-all duration-300 ease-in-out overflow-hidden border-r border-sidebar-border z-50">
         <div className="relative p-4 flex flex-col items-center justify-center h-20 border-b border-sidebar-border whitespace-nowrap overflow-hidden flex-shrink-0">
-          <Link href="/admin" className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 text-sidebar-foreground">
+          <Link href="/admin/dashboard" className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 text-sidebar-foreground">
              {/* eslint-disable-next-line @next/next/no-img-element */}
              <img src="/logo.png" alt="EthioStudy" className="h-8 w-8 object-contain bg-white rounded-full p-0.5" />
              <span className="font-bold text-lg">EthioStudy</span>
@@ -21,7 +21,7 @@ export default function AdminSidebar() {
           </span>
 
           {/* Collapsed view icon/brand */}
-          <Link href="/admin" className="absolute left-0 top-0 w-full h-full flex flex-col items-center justify-center group-hover:hidden transition-opacity duration-300">
+          <Link href="/admin/dashboard" className="absolute left-0 top-0 w-full h-full flex flex-col items-center justify-center group-hover:hidden transition-opacity duration-300">
              {/* eslint-disable-next-line @next/next/no-img-element */}
              <img src="/logo.png" alt="ES" className="h-8 w-8 object-contain bg-white rounded-full p-0.5" />
              <span className="text-[10px] font-bold text-muted-foreground mt-0.5">ADM</span>
@@ -31,9 +31,9 @@ export default function AdminSidebar() {
           <ul className="space-y-2">
             <li>
               <Link
-                href="/admin"
+                href="/admin/dashboard"
                 className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname === "/admin" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
+                  pathname === "/admin/dashboard" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
                 }`}
                 title="Dashboard"
               >
@@ -79,9 +79,9 @@ export default function AdminSidebar() {
             </li>
             <li>
               <Link
-                href="/profile"
+                href="/admin/profile"
                 className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname?.startsWith("/profile") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
+                  pathname?.startsWith("/admin/profile") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
                 }`}
                 title="Profile"
               >

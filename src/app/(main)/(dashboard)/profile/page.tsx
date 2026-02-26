@@ -28,7 +28,7 @@ export default function ProfilePage() {
 
   return (
     <AuthGuard>
-    <div className="space-y-6">
+    <div className="space-y-6 p-10">
       <ProfileHero user={user} />
       
       <Tabs defaultValue="profile" className="space-y-6">

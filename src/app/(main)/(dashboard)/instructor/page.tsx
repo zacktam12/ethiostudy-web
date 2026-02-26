@@ -120,7 +120,7 @@ export default function InstructorDashboard() {
             <p className="text-muted-foreground mt-1">Here is an overview of your performance and courses.</p>
           </div>
           <Button asChild className="bg-primary  hover:bg-primary/80 text-primary-foreground shadow-sm transition-all duration-200">
-            <Link href="/instructor/courses/new">
+            <Link href="/instructor/courses/create">
               <Plus className="mr-2 h-4 w-4" /> Create New Course
             </Link>
           </Button>
@@ -487,10 +487,14 @@ export default function InstructorDashboard() {
         <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
           <Download className="h-4 w-4" />
         </Button>
+        <Link href="/instructor/courses/create">
         <Button size="sm" className="h-8 gap-1 bg-primary hover:bg-primary/90 text-xs font-medium">
+        
           <Plus className="h-3.5 w-3.5" />
+
           New Course
         </Button>
+        </Link>
       </div>
     </div>
   </CardHeader>

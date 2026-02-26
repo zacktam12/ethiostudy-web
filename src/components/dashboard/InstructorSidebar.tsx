@@ -79,9 +79,9 @@ export default function InstructorSidebar() {
             </li>
             <li>
               <Link
-                href="/profile"
+                href="/instructor/profile"
                 className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname?.startsWith("/profile") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
+                  pathname?.startsWith("/instructor/profile") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
                 }`}
                 title="Profile"
               >

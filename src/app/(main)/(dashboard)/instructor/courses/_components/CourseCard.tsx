@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Course } from "./types";
 import { StatusBadge } from "./StatusBadge";
 
+
 interface CourseCardProps {
   course: Course;
 }
