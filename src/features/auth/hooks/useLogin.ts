@@ -54,7 +54,7 @@ export function useLogin() {
       const role = (user.role || "").toString().toUpperCase();
       switch (role) {
         case "ADMIN":
-          router.push("/admin");
+          router.push("/admin/dashboard");
           break;
         case "TEACHER":
           router.push("/instructor");
