@@ -4,26 +4,34 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, CheckCircle2, XCircle, Clock3, UserCheck, Receipt, CircleEllipsis } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+import { ShieldCheck, CheckCircle2, XCircle, Clock3, CircleEllipsis, Loader2 } from "lucide-react";
+import { usePublishCourse, useDeleteCourse } from "@/features/admin/hooks/useAdminActions";
 
-export default function ModerationPanel() {
-  const [status, setStatus] = useState<'pending' | 'approved' | 'rejected'>('pending');
+interface ModerationPanelProps {
+  courseId: string;
+  currentStatus: string;
+}
+
+export default function ModerationPanel({ courseId, currentStatus }: ModerationPanelProps) {
   const [feedback, setFeedback] = useState("");
+  
+  const publishMutation = usePublishCourse();
+  const deleteMutation = useDeleteCourse();
 
   const handleApprove = () => {
-    setStatus('approved');
-    toast.success("Course approved successfully!");
+    publishMutation.mutate(courseId);
   };
 
   const handleReject = () => {
-    setStatus('rejected');
-    toast.error("Course rejected. Feedback sent to instructor.");
+    // Note: Backend deleteCourse currently doesn't support feedback, 
+    // but we'll call it to set status to REJECTED.
+    deleteMutation.mutate(courseId);
   };
 
+  const isPendingMutation = publishMutation.isPending || deleteMutation.isPending;
+
   return (
-    <Card className="fixed top-16 z-50 mt-6 border border-border/50 shadow-sm rounded-2xl overflow-hidden bg-card text-card-foreground hover:shadow-md transition-all duration-300">
+    <Card className="fixed top-16 z-50 mt-6 border border-border/50 shadow-sm rounded-2xl overflow-hidden bg-card text-card-foreground hover:shadow-md transition-all duration-300 w-[inherit] max-w-[inherit]">
       <CardHeader className="bg-muted/30 border-b border-border/50 py-5">
         <CardTitle className="flex items-center gap-2 text-lg font-bold text-foreground">
            <div className="p-1.5 rounded-md bg-primary/10 dark:bg-primary/20">
@@ -37,21 +45,21 @@ export default function ModerationPanel() {
            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Current Status</p>
            <div className="grid grid-cols-3 gap-2">
               <div 
-                className={`flex flex-col items-center justify-center h-16 gap-1.5 rounded-xl border transition-all duration-300 ${status === 'pending' ? 'bg-primary/10 border-primary/30 text-primary shadow-sm' : 'bg-muted/30 border-border/50 text-muted-foreground/40'}`}
+                className={`flex flex-col items-center justify-center h-16 gap-1.5 rounded-xl border transition-all duration-300 ${currentStatus === 'pending_review' ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 shadow-sm' : 'bg-muted/30 border-border/50 text-muted-foreground/40'}`}
               >
-                 <CircleEllipsis className={`h-4 w-4 ${status === 'pending' ? 'text-primary' : 'text-muted-foreground/30'}`} />
+                 <CircleEllipsis className={`h-4 w-4 ${currentStatus === 'pending_review' ? 'text-amber-500' : 'text-muted-foreground/30'}`} />
                  <span className="text-[10px] uppercase font-bold">Pending</span>
               </div>
               <div 
-                className={`flex flex-col items-center justify-center h-16 gap-1.5 rounded-xl border transition-all duration-300 ${status === 'approved' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'bg-muted/30 border-border/50 text-muted-foreground/40'}`}
+                className={`flex flex-col items-center justify-center h-16 gap-1.5 rounded-xl border transition-all duration-300 ${currentStatus === 'approved' || currentStatus === 'published' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'bg-muted/30 border-border/50 text-muted-foreground/40'}`}
               >
-                 <CheckCircle2 className={`h-4 w-4 ${status === 'approved' ? 'text-emerald-500' : 'text-muted-foreground/30'}`} />
+                 <CheckCircle2 className={`h-4 w-4 ${currentStatus === 'approved' || currentStatus === 'published' ? 'text-emerald-500' : 'text-muted-foreground/30'}`} />
                  <span className="text-[10px] uppercase font-bold">Approved</span>
               </div>
               <div 
-                className={`flex flex-col items-center justify-center h-16 gap-1.5 rounded-xl border transition-all duration-300 ${status === 'rejected' ? 'bg-destructive/10 border-destructive/30 text-destructive shadow-sm' : 'bg-muted/30 border-border/50 text-muted-foreground/40'}`}
+                className={`flex flex-col items-center justify-center h-16 gap-1.5 rounded-xl border transition-all duration-300 ${currentStatus === 'rejected' ? 'bg-destructive/10 border-destructive/30 text-destructive shadow-sm' : 'bg-muted/30 border-border/50 text-muted-foreground/40'}`}
               >
-                 <XCircle className={`h-4 w-4 ${status === 'rejected' ? 'text-destructive' : 'text-muted-foreground/30'}`} />
+                 <XCircle className={`h-4 w-4 ${currentStatus === 'rejected' ? 'text-destructive' : 'text-muted-foreground/30'}`} />
                  <span className="text-[10px] uppercase font-bold">Rejected</span>
               </div>
            </div>
@@ -75,18 +83,20 @@ export default function ModerationPanel() {
 
         <div className="space-y-3 pt-2">
            <Button 
-             className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 font-bold gap-2 text-primary-foreground shadow-lg shadow-primary/20 transition-all active:scale-95"
+             className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 font-bold gap-2 text-primary-foreground shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
              onClick={handleApprove}
+             disabled={isPendingMutation || currentStatus === 'approved' || currentStatus === 'published'}
            >
-              <CheckCircle2 className="h-4 w-4" />
+              {publishMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
               Approve Course
            </Button>
            <Button 
              variant="outline" 
-             className="w-full h-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10 font-bold gap-2 transition-all active:scale-95"
+             className="w-full h-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10 font-bold gap-2 transition-all active:scale-95 disabled:opacity-50"
              onClick={handleReject}
+             disabled={isPendingMutation || currentStatus === 'rejected'}
            >
-              <XCircle className="h-4 w-4" />
+              {deleteMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
               Reject with Feedback
            </Button>
         </div>

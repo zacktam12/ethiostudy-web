@@ -1,14 +1,16 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { ModerationCourse } from "../mockData";
+import { AdminCourse } from "@/features/admin/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Eye, CheckCircle2, Flag } from "lucide-react";
+import { Eye, CheckCircle2, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { DataTable } from "@/components/common/DataTable";
+import { format } from "date-fns";
+import { getFileUrl } from "@/lib/utils";
 
-const columns: ColumnDef<ModerationCourse>[] = [
+const columns: ColumnDef<AdminCourse>[] = [
   {
     accessorKey: "title",
     header: "COURSE TITLE",
@@ -16,33 +18,39 @@ const columns: ColumnDef<ModerationCourse>[] = [
       const course = row.original;
       return (
         <div className="flex items-center gap-3">
-          <div className="w-16 h-12 bg-muted rounded overflow-hidden flex-shrink-0">
-             {course.thumbnail ? (
-               // eslint-disable-next-line @next/next/no-img-element
-               <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
+          <div className="w-10 h-10 bg-muted rounded overflow-hidden flex-shrink-0 flex items-center justify-center border border-border/50">
+             {(course.thumbnailUrl || course.thumbnail) ? (
+               <img 
+                 src={getFileUrl(course.thumbnailUrl || course.thumbnail)} 
+                 alt={course.title} 
+                 className="w-full h-full object-cover" 
+               />
              ) : (
-               <div className="w-full h-full bg-slate-200 dark:bg-slate-700" />
+               <span className="text-[10px] font-bold text-muted-foreground/50">ES</span>
              )}
           </div>
           <div>
             <div className="font-bold text-foreground line-clamp-1">{course.title}</div>
-            <div className="text-xs text-muted-foreground">{course.sectionsCount} Sections • {course.duration} Content</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-tight">ID: {course.id.substring(0, 8)}</div>
           </div>
         </div>
       );
     },
   },
   {
-    accessorKey: "instructor.name",
+    accessorKey: "teacher.name",
     header: "INSTRUCTOR",
     cell: ({ row }) => {
-      const instructor = row.original.instructor;
+      const teacher = row.original.teacher;
       return (
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shadow-sm overflow-hidden shrink-0">
-             {instructor.name.split(' ').map(n => n[0]).join('')}
+             {teacher.name.split(' ').map((n: string) => n[0]).join('')}
           </div>
-          <span className="text-foreground font-medium">{instructor.name}</span>
+          <div className="flex flex-col">
+            <span className="text-foreground font-medium text-sm leading-none">{teacher.name}</span>
+            <span className="text-[10px] text-muted-foreground">{teacher.email}</span>
+          </div>
         </div>
       );
     },
@@ -60,14 +68,14 @@ const columns: ColumnDef<ModerationCourse>[] = [
     },
   },
   {
-    accessorKey: "submittedAt",
+    accessorKey: "createdAt",
     header: "SUBMITTED",
     cell: ({ row }) => {
-      const course = row.original;
+      const date = new Date(row.original.createdAt);
       return (
         <div>
-          <div className="text-foreground font-medium text-sm">{course.submittedAt}</div>
-          <div className="text-[10px] text-muted-foreground uppercase">{course.submittedTime}</div>
+          <div className="text-foreground font-medium text-sm">{format(date, "MMM dd, yyyy")}</div>
+          <div className="text-[10px] text-muted-foreground uppercase">{format(date, "hh:mm a")}</div>
         </div>
       );
     },
@@ -76,13 +84,38 @@ const columns: ColumnDef<ModerationCourse>[] = [
     accessorKey: "status",
     header: "STATUS",
     cell: ({ row }) => {
+      const status = row.original.status.toLowerCase();
+      
+      const statusConfig: Record<string, { label: string, color: string, pulse?: boolean }> = {
+        pending: { label: "Pending-Review", color: "amber", pulse: true },
+        approved: { label: "Approved", color: "emerald" },
+        rejected: { label: "Rejected", color: "destructive" },
+        draft: { label: "Draft", color: "slate" },
+      };
+
+      const config = statusConfig[status] || { label: row.original.status, color: "slate" };
+
+      const colorClasses: Record<string, string> = {
+        amber: "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400 border-amber-200/50 dark:border-amber-800/50",
+        emerald: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border-emerald-200/50 dark:border-emerald-800/50",
+        destructive: "bg-destructive/10 text-destructive border-destructive/20",
+        slate: "bg-muted text-muted-foreground border-border",
+      };
+
+      const dotClasses: Record<string, string> = {
+        amber: "bg-amber-500",
+        emerald: "bg-emerald-500",
+        destructive: "bg-destructive",
+        slate: "bg-muted-foreground",
+      };
+
       return (
         <Badge 
           variant="secondary" 
-          className="bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400 border border-amber-200/50 dark:border-amber-800/50 font-medium text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1.5 w-fit shadow-sm"
+          className={`${colorClasses[config.color]} font-medium text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1.5 w-fit shadow-sm`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-          Pending-Review
+          <span className={`w-1.5 h-1.5 rounded-full ${dotClasses[config.color]} ${config.pulse ? "animate-pulse" : ""}`} />
+          {config.label}
         </Badge>
       );
     },
@@ -99,8 +132,8 @@ const columns: ColumnDef<ModerationCourse>[] = [
               <Eye className="h-4 w-4" />
             </Button>
           </Link>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/50">
-            <CheckCircle2 className="h-4 w-4" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
+            <MoreHorizontal className="h-4 w-4" />
           </Button>
         </div>
       );
@@ -109,7 +142,7 @@ const columns: ColumnDef<ModerationCourse>[] = [
 ];
 
 interface CourseModerationTableProps {
-  data: ModerationCourse[];
+  data: AdminCourse[];
 }
 
 export default function CourseModerationTable({ data }: CourseModerationTableProps) {
