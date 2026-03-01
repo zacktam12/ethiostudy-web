@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Users, Settings, User, Book, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Users, Settings, User, Book, ShieldCheck, Activity } from "lucide-react";
 
 export default function AdminSidebar() {
   const pathname = usePathname();
@@ -42,6 +42,22 @@ export default function AdminSidebar() {
                 </div>
                 <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
                   Dashboard
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/admin/analytics"
+                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
+                  pathname?.startsWith("/admin/analytics") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
+                }`}
+                title="Analytics"
+              >
+                <div className="flex-shrink-0">
+                  <Activity className="w-6 h-6" />
+                </div>
+                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
+                  Analytics
                 </span>
               </Link>
             </li>

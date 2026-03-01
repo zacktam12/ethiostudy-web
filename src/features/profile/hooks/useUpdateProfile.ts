@@ -21,8 +21,12 @@ export function useUpdateProfile() {
       userService.updateProfile(data, file),
 
     onSuccess: (updatedUser: User) => {
+      // Fetch the previous user data to prevent losing fields like `role`
+      const previousUser = queryClient.getQueryData<User>(USER_QUERY_KEY) || {};
+
       // 1️⃣ Construct derived fields (consistency with useCurrentUser)
       const userWithDerivedName = {
+        ...previousUser,
         ...updatedUser,
         name: updatedUser.name || `${updatedUser.firstName || ""} ${updatedUser.lastName || ""}`.trim(),
       };
