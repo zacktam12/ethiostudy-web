@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Users, Settings, User, Book } from "lucide-react";
+import { LayoutDashboard, Users, Settings, User, Book, ShieldCheck } from "lucide-react";
 
 export default function AdminSidebar() {
   const pathname = usePathname();
@@ -106,6 +106,38 @@ export default function AdminSidebar() {
                 </div>
                 <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
                   Categories
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/admin/teacher-verification"
+                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
+                  pathname?.startsWith("/admin/teacher-verification") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
+                }`}
+                title="Teacher Verification"
+              >
+                <div className="flex-shrink-0">
+                  <ShieldCheck className="w-6 h-6 text-emerald-500" />
+                </div>
+                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
+                  Teacher Verification
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/admin/course-moderation"
+                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
+                  pathname?.startsWith("/admin/course-moderation") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
+                }`}
+                title="Course Moderation"
+              >
+                <div className="flex-shrink-0">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
+                  Course Moderation
                 </span>
               </Link>
             </li>

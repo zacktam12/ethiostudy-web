@@ -28,12 +28,14 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   searchKey?: string
+  headerClassName?: string
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   searchKey,
+  headerClassName,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -56,7 +58,7 @@ export function DataTable<TData, TValue>({
   return (
     <div>
       {searchKey && (
-        <div className="flex items-center py-4">
+        <div className="flex items-center py-4 px-6">
           <Input
             placeholder="Search..."
             value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
@@ -67,14 +69,14 @@ export function DataTable<TData, TValue>({
           />
         </div>
       )}
-      <div className="rounded-md border">
+      <div className="rounded-md border-border/50">
         <Table>
-          <TableHeader>
+          <TableHeader className={headerClassName}>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} className="border-border/50 hover:bg-transparent">
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} className="text-xs font-semibold text-muted-foreground tracking-wider py-3 first:pl-6 last:pr-6">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -93,9 +95,10 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  className="border-border/30 hover:bg-muted/30 transition-colors group"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell key={cell.id} className="py-4 first:pl-6 last:pr-6">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
