@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2, XCircle } from "lucide-react";
+import { TwoFactorSetupDialog } from "./TwoFactorSetupDialog";
+import { TwoFactorDisableDialog } from "./TwoFactorDisableDialog";
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -29,6 +31,8 @@ const passwordSchema = z.object({
 export function SecurityTab() {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(false); // Mock state
+  const [isSetupOpen, setIsSetupOpen] = useState(false);
+  const [isDisableOpen, setIsDisableOpen] = useState(false);
 
   const form = useForm<z.infer<typeof passwordSchema>>({
     resolver: zodResolver(passwordSchema),
@@ -141,7 +145,7 @@ export function SecurityTab() {
                 <Button 
                     variant="destructive" 
                     size="sm"
-                    onClick={() => setIsTwoFactorEnabled(false)}
+                    onClick={() => setIsDisableOpen(true)}
                 >
                     Disable 2FA
                 </Button>
@@ -149,7 +153,7 @@ export function SecurityTab() {
                 <Button 
                     variant="default" 
                     size="sm"
-                    onClick={() => setIsTwoFactorEnabled(true)}
+                    onClick={() => setIsSetupOpen(true)}
                 >
                     Enable 2FA
                 </Button>
@@ -157,6 +161,18 @@ export function SecurityTab() {
           </div>
         </CardContent>
       </Card>
+
+      <TwoFactorSetupDialog 
+        open={isSetupOpen} 
+        onOpenChange={setIsSetupOpen} 
+        onSuccess={() => setIsTwoFactorEnabled(true)} 
+      />
+
+      <TwoFactorDisableDialog 
+        open={isDisableOpen} 
+        onOpenChange={setIsDisableOpen} 
+        onSuccess={() => setIsTwoFactorEnabled(false)} 
+      />
     </div>
   );
 }
