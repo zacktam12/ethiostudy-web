@@ -19,7 +19,10 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { cn, getAvatarUrl } from "@/lib/utils";
+import { useAdminCourses } from "@/features/admin/hooks/useAdminCourses";
+import { useAdminVerifications } from "@/features/admin/hooks/useAdminVerifications";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 interface NavItem {
   title: string;
@@ -32,15 +35,24 @@ interface NavItem {
 export default function AdminSidebar() {
   const pathname = usePathname();
   const [isExpanded, setIsExpanded] = useState(false);
+  const { user } = useAuth();
+
+  const { data: pendingCoursesData } = useAdminCourses({ status: 'PENDING_REVIEW', limit: 1 });
+  const { data: verifications } = useAdminVerifications({ limit: 1 });
+
+  const pendingCoursesCount = pendingCoursesData?.pagination.total || 0;
+  const pendingVerificationsCount = verifications?.pagination?.total 
+    || verifications?.verifications?.filter(v => v.status.toLowerCase() === "pending" || v.status.toLowerCase() === "pending_review").length 
+    || 0;
 
   const navItems: NavItem[] = [
     { title: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
     { title: "User Management", href: "/admin/users", icon: Users},
-    { title: "Teacher Verification", href: "/admin/teacher-verification", icon: UserCheck, badge: 3, badgeColor: "bg-red-500" },
-    { title: "Course Moderation", href: "/admin/course-moderation", icon: ShieldCheck, badge: 5, badgeColor: "bg-amber-500" },
+    { title: "Teacher Verification", href: "/admin/teacher-verification", icon: UserCheck, badge: pendingVerificationsCount > 0 ? pendingVerificationsCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
+    { title: "Course Moderation", href: "/admin/course-moderation", icon: ShieldCheck, badge: pendingCoursesCount > 0 ? pendingCoursesCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
     { title: "Categories", href: "/admin/categories", icon: Book },
     { title: "Analytics", href: "/admin/analytics", icon: Activity },
-    { title: "Payouts", href: "/admin/payouts", icon: DollarSign, badge: 12, badgeColor: "bg-purple-500" },
+    { title: "Payouts", href: "/admin/payouts", icon: DollarSign, badge: 12, badgeColor: "bg-primary text-primary-foreground" },
   ];
 
   const bottomNavItems: NavItem[] = [
@@ -92,7 +104,7 @@ export default function AdminSidebar() {
                     <item.icon className="w-6 h-6" />
                     {/* Small badge dot for collapsed view */}
                     {item.badge && !isExpanded && (
-                      <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-blue-600" />
+                      <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary" />
                     )}
                   </div>
                   {isExpanded && (
@@ -118,7 +130,7 @@ export default function AdminSidebar() {
                 <Bell className="w-5 h-5" />
                 <span className="text-sm font-medium">Notifications</span>
               </div>
-              <Badge className="bg-red-500 text-white text-[10px] h-5 px-2 rounded-full">3</Badge>
+              <Badge className="bg-primary text-primary-foreground text-[10px] h-5 px-2 rounded-full">3</Badge>
             </Link>
           )}
 
@@ -140,13 +152,13 @@ export default function AdminSidebar() {
           <div className={cn("flex items-center justify-between")}>
             <div className="flex items-center gap-2 mt-6">
               <Avatar className="h-8 w-8 border-2 border-sidebar-accent/20">
-                <AvatarImage src="/admin-avatar.jpg" />
-                <AvatarFallback>AD</AvatarFallback>
+                <AvatarImage src={getAvatarUrl(user?.avatarUrl)} />
+                <AvatarFallback>{user?.name?.charAt(0).toUpperCase() || "AD"}</AvatarFallback>
               </Avatar>
               {isExpanded && (
                 <div>
-                  <p className="text-sm font-semibold">Admin User</p>
-                  <p className="text-xs text-muted-foreground">admin@ethiostudy.com</p>
+                  <p className="text-sm font-semibold truncate max-w-[120px]">{user?.name || "Admin User"}</p>
+                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">{user?.email || "admin@ethiostudy.com"}</p>
                 </div>
               )}
             </div>

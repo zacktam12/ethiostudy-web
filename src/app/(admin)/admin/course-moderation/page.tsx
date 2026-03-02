@@ -5,7 +5,7 @@ import CourseModerationTable from "./components/CourseModerationTable";
 import { FileClock, Info, Loader2 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { useAdminCourses } from "@/features/admin/hooks/useAdminCourses";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export default function CourseModerationPage() {
   const [status, setStatus] = useState("PENDING_REVIEW");
@@ -27,8 +27,8 @@ export default function CourseModerationPage() {
             Manage and review incoming course submissions for quality assurance.
           </p>
         </div>
-        <div className="w-96">
-          <Card className="pt-6 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+        <div className="w-72">
+          <Card className="pt-4 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
             <CardHeader>
               <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 {status === "PENDING_REVIEW" ? "Pending Courses" : "Total Courses"}

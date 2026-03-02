@@ -1,8 +1,9 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TopTeacher } from "../mocks/adminAnalyticsMock";
+import { TopTeacher } from "@/features/admin/types/analytics";
 import { useEffect, useState } from "react";
+import { formatCurrency } from "@/lib/utils";
 
 interface TopTeachersSectionProps {
   teachers: TopTeacher[];
@@ -73,7 +74,7 @@ export function TopTeachersSection({ teachers }: TopTeachersSectionProps) {
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-emerald-500">
-                    ETB {teacher.revenue.toLocaleString()}
+                    {formatCurrency(teacher.revenue)}
                   </span>
                   <span className="text-xs font-bold text-muted-foreground min-w-[40px] text-right">
                     {Math.round(percentage)}%
@@ -111,8 +112,8 @@ export function TopTeachersSection({ teachers }: TopTeachersSectionProps) {
           
           {/* Revenue summary */}
           <div className="flex justify-between text-[8px] text-muted-foreground mt-3">
-            <span>Highest: ETB {maxRevenue.toLocaleString()}</span>
-            <span>Total: ETB {sortedTeachers.reduce((sum, t) => sum + t.revenue, 0).toLocaleString()}</span>
+            <span>Highest: {formatCurrency(maxRevenue)}</span>
+            <span>Total: {formatCurrency(sortedTeachers.reduce((sum, t) => sum + t.revenue, 0))}</span>
           </div>
         </div>
       </CardContent>

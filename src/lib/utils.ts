@@ -69,3 +69,17 @@ export function getApiErrorMessage(error: unknown): string {
   }
   return "An unknown error occurred.";
 }
+
+export function formatNumber(value: number): string {
+  if (value >= 1000000) {
+    return `${(value / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+  }
+  if (value >= 10000) {
+    return `${(value / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+  }
+  return value.toLocaleString("en-US");
+}
+
+export function formatCurrency(value: number): string {
+  return `ETB ${formatNumber(value)}`;
+}

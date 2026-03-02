@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/common/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { AdminTeacherVerification } from "@/features/admin/types";
-import { Eye, CheckCircle2, XCircle, Loader2, UserCheck, FileText, Calendar } from "lucide-react";
+import { Loader2, UserCheck, FileText, Calendar } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 
@@ -71,15 +71,15 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     id: "actions",
-    header: () => <div className="text-right">ACTIONS</div>,
+    header: () => <div>ACTIONS</div>,
     cell: ({ row }) => (
-      <div className="flex items-center justify-end gap-2">
+      
         <Link href={`/admin/teacher-verification/${row.original.id}`}>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted/50">
-            <Eye className="h-4 w-4" />
+          <Button variant="ghost" className="text-primary hover:text-primary/80">
+            REVIEW
           </Button>
         </Link>
-      </div>
+      
     ),
   },
 ];
@@ -96,8 +96,8 @@ export default function TeacherVerificationPage() {
             Review and approve instructor applications to ensure platform quality.
           </p>
         </div>
-        <div className="w-96">
-          <Card className="pt-6 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+        <div className="w-72">
+          <Card className="pt-4 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
             <CardHeader>
               <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 Pending Requests

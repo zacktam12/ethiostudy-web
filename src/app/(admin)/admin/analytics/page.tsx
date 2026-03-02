@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { Loader2, Activity, Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { PlatformStatsSection } from "./components/PlatformStatsSection";
 import { TimeRangeSelector } from "./components/TimeRangeSelector";
@@ -12,20 +13,33 @@ import { EnrollmentTrendChart } from "./components/EnrollmentTrendChart";
 import { RevenueDistribution } from "./components/RevenueDistribution";
 import { PopularCoursesTable } from "./components/PopularCoursesTable";
 import { TopTeachersSection } from "./components/TopTeachersSection";
-import { adminAnalyticsMock } from "./mocks/adminAnalyticsMock";
+import { useAdminAnalytics } from "@/features/admin/hooks/useAdminAnalytics";
 
 export default function AdminAnalyticsPage() {
-  const [isLoading, setIsLoading] = useState(true);
   const [timeRange, setTimeRange] = useState("monthly");
-  const data = adminAnalyticsMock.data;
 
-  useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
+  const dateParams = useMemo(() => {
+    const today = new Date();
+    const endDate = today.toISOString().split('T')[0];
+    let startDate = new Date();
+    
+    if (timeRange === "weekly") {
+      startDate.setDate(today.getDate() - 7);
+    } else if (timeRange === "monthly") {
+      startDate.setMonth(today.getMonth() - 1);
+    } else if (timeRange === "yearly") {
+      startDate.setFullYear(today.getFullYear() - 1);
+    } else if (timeRange === "daily") {
+      startDate.setDate(today.getDate() - 1);
+    }
+    
+    return {
+      startDate: startDate.toISOString().split('T')[0],
+      endDate
+    };
   }, [timeRange]);
+
+  const { data, isLoading, isFetching, error } = useAdminAnalytics(dateParams.startDate, dateParams.endDate, timeRange);
 
   if (isLoading) {
     return (
@@ -40,6 +54,23 @@ export default function AdminAnalyticsPage() {
             <p className="text-xs text-muted-foreground/60 mt-1">This may take a moment</p>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="w-full h-[70vh] flex flex-col items-center justify-center space-y-4">
+        <div className="text-rose-500 rounded-full bg-rose-500/10 p-4">
+          <Activity className="h-8 w-8" />
+        </div>
+        <div className="text-center">
+          <p className="text-lg font-semibold">Failed to load analytics</p>
+          <p className="text-sm text-muted-foreground mt-1">Please try again later or check your connection</p>
+        </div>
+        <Button variant="outline" onClick={() => window.location.reload()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -63,6 +94,9 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          {isFetching && !isLoading && (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground mr-2" />
+          )}
           <Button variant="outline" size="sm" className="h-9 gap-2">
             <Download className="h-4 w-4" />
             Export
@@ -72,24 +106,28 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* KPI Cards */}
-      <PlatformStatsSection stats={data.platformStats} />
+      <div className={cn("transition-opacity duration-200", isFetching && !isLoading ? "opacity-60 pointer-events-none" : "opacity-100")}>
+        <PlatformStatsSection stats={data.platformStats} timeRange={timeRange} />
+      </div>
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <RevenueTrendChart data={data.revenueTrend} totalRevenue={data.platformStats.totalRevenue} />
+      <div className={cn("grid grid-cols-1 lg:grid-cols-3 gap-6 transition-opacity duration-200", isFetching && !isLoading ? "opacity-60 pointer-events-none" : "opacity-100")}>
+        <RevenueTrendChart data={data.revenueTrend} totalRevenue={data.platformStats.totalRevenue} comparison={data.platformStats.comparison} />
         <TopTeachersSection teachers={data.topTeachers} />
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className={cn("grid grid-cols-1 lg:grid-cols-3 gap-6 transition-opacity duration-200", isFetching && !isLoading ? "opacity-60 pointer-events-none" : "opacity-100")}>
         <div className="col-span-1 lg:col-span-2">
-          <EnrollmentTrendChart data={data.enrollmentTrend} />
+          <EnrollmentTrendChart data={data.enrollmentTrend} comparison={data.platformStats.comparison} timeRange={timeRange} />
         </div>
         <RevenueDistribution stats={data.platformStats} />
       </div>
 
       {/* Popular Courses Table */}
-      <PopularCoursesTable courses={data.popularCourses} />
+      <div className={cn("transition-opacity duration-200", isFetching && !isLoading ? "opacity-60 pointer-events-none" : "opacity-100")}>
+        <PopularCoursesTable courses={data.popularCourses} />
+      </div>
 
       {/* Footer Note */}
       <div className="text-center text-xs text-muted-foreground/60 pt-4">

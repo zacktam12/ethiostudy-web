@@ -12,7 +12,18 @@ export const CATEGORY_KEYS = {
 export function useCategories() {
   return useQuery({
     queryKey: CATEGORY_KEYS.lists(),
-    queryFn: CategoryService.getAll,
+    queryFn: async () => {
+      // For simple dropdowns, we fetch a large limit and just return the array
+      const response = await CategoryService.getAll({ limit: 1000 });
+      return response.data;
+    },
+  });
+}
+
+export function usePaginatedCategories(params?: { page?: number; limit?: number; search?: string }) {
+  return useQuery({
+    queryKey: [...CATEGORY_KEYS.lists(), params],
+    queryFn: () => CategoryService.getAll(params),
   });
 }
 

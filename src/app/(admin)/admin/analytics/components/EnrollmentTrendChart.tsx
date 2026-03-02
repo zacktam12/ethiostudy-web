@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrendData } from "../mocks/adminAnalyticsMock";
+import { TrendData } from "@/features/admin/types/analytics";
 import { 
   BarChart, 
   Bar, 
@@ -12,15 +12,17 @@ import {
   Cell,
   ReferenceLine
 } from "recharts";
-import { TrendingUp, Calendar, Users, ArrowUpRight } from "lucide-react";
+import { TrendingUp, TrendingDown, Calendar, Users, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 
 interface EnrollmentTrendChartProps {
   data: TrendData[];
+  comparison?: { enrollmentGrowthRate: number };
+  timeRange?: string;
 }
 
-export function EnrollmentTrendChart({ data }: EnrollmentTrendChartProps) {
+export function EnrollmentTrendChart({ data, comparison, timeRange = "monthly" }: EnrollmentTrendChartProps) {
   const [hoveredBar, setHoveredBar] = useState<number | null>(null);
   
   // Take last 7 days and format dates
@@ -36,9 +38,24 @@ export function EnrollmentTrendChart({ data }: EnrollmentTrendChartProps) {
   }));
 
   const totalThisWeek = recentData.reduce((acc, curr) => acc + (curr.count || 0), 0);
-  const averageDaily = Math.round(totalThisWeek / recentData.length);
+  const averageDaily = Math.round(totalThisWeek / recentData.length) || 0;
   const peakDay = Math.max(...recentData.map(d => d.count || 0));
-  const growthRate = 20; // This would come from actual calculation
+  const growthRate = comparison?.enrollmentGrowthRate || 0;
+
+  const timeText = timeRange === 'daily' ? 'yesterday' : 
+                   timeRange === 'weekly' ? 'last week' : 
+                   timeRange === 'yearly' ? 'last year' : 'last month';
+  const rangeText = timeRange === 'daily' ? 'Last day' : 
+                    timeRange === 'weekly' ? 'Last 7 days' : 
+                    timeRange === 'yearly' ? 'Last year' : 'Last 30 days';
+  const currentText = timeRange === 'daily' ? 'today' : 
+                      timeRange === 'weekly' ? 'this week' : 
+                      timeRange === 'yearly' ? 'this year' : 'this month';
+
+  const isPositiveGrowth = growthRate >= 0;
+  const growthColor = isPositiveGrowth ? 'text-emerald-500' : 'text-rose-500';
+  const growthBg = isPositiveGrowth ? 'bg-emerald-500/10' : 'bg-rose-500/10';
+  const TrendIcon = isPositiveGrowth ? TrendingUp : TrendingDown;
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -85,7 +102,7 @@ export function EnrollmentTrendChart({ data }: EnrollmentTrendChartProps) {
                 <CardTitle className="text-sm font-medium">Enrollment Trends</CardTitle>
                 <Badge variant="secondary" className="text-[8px] h-4 px-1">
                   <Calendar className="h-2.5 w-2.5 mr-0.5" />
-                  Last 7 days
+                  {rangeText}
                 </Badge>
               </div>
               <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -93,9 +110,11 @@ export function EnrollmentTrendChart({ data }: EnrollmentTrendChartProps) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 bg-blue-500/10 px-2 py-1 rounded-full">
-            <TrendingUp className="h-3 w-3 text-blue-500" />
-            <span className="text-xs font-semibold text-blue-500">+{growthRate}%</span>
+          <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ${growthBg}`}>
+            <TrendIcon className={`h-3 w-3 ${growthColor}`} />
+            <span className={`text-xs font-semibold ${growthColor}`}>
+              {growthRate > 0 ? '+' : ''}{growthRate}%
+            </span>
           </div>
         </div>
       </CardHeader>
@@ -106,7 +125,7 @@ export function EnrollmentTrendChart({ data }: EnrollmentTrendChartProps) {
           <div className="bg-muted/20 rounded-lg p-2">
             <span className="text-[9px] text-muted-foreground uppercase tracking-wider block">Total</span>
             <span className="text-lg font-bold">{totalThisWeek}</span>
-            <span className="text-[8px] text-muted-foreground block">this week</span>
+            <span className="text-[8px] text-muted-foreground block">{currentText}</span>
           </div>
           <div className="bg-muted/20 rounded-lg p-2">
             <span className="text-[9px] text-muted-foreground uppercase tracking-wider block">Daily avg</span>
@@ -132,28 +151,30 @@ export function EnrollmentTrendChart({ data }: EnrollmentTrendChartProps) {
               <CartesianGrid 
                 strokeDasharray="3 3" 
                 vertical={false} 
-                stroke="hsl(var(--border))" 
+                className="stroke-border" 
                 opacity={0.2}
               />
               <XAxis 
                 dataKey="shortDate" 
-                stroke="hsl(var(--muted-foreground))" 
+                stroke="currentColor" 
+                className="text-muted-foreground"
                 fontSize={10}
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<CustomTooltip />} cursor={false} />
               <ReferenceLine 
                 y={averageDaily} 
-                stroke="hsl(var(--muted-foreground))" 
+                className="stroke-muted-foreground" 
                 strokeDasharray="3 3" 
                 strokeOpacity={0.5}
                 label={{ 
                   value: 'Avg', 
                   position: 'right', 
                   fontSize: 8,
-                  fill: 'hsl(var(--muted-foreground))'
+                  fill: 'currentColor',
+                  className: 'fill-muted-foreground'
                 }} 
               />
               <Bar 
@@ -201,8 +222,10 @@ export function EnrollmentTrendChart({ data }: EnrollmentTrendChartProps) {
               {peakDay} enrollments on peak day
             </span>
           </div>
-          <Badge variant="outline" className="text-[8px]">
-            vs last week +{growthRate}%
+          <Badge variant="outline" className={`text-[8px] ${
+            isPositiveGrowth ? 'text-emerald-500 border-emerald-500/20 bg-emerald-500/5' : 'text-rose-500 border-rose-500/20 bg-rose-500/5'
+          }`}>
+            vs {timeText} {growthRate > 0 ? '+' : ''}{growthRate}%
           </Badge>
         </div>
       </CardContent>

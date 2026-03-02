@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AdminPlatformStats } from "../mocks/adminAnalyticsMock";
+import { AdminPlatformStats } from "@/features/admin/types/analytics";
 import { 
   DollarSign, 
   Wallet, 
@@ -15,67 +15,68 @@ import {
   TrendingDown,
   Minus
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency, formatNumber } from "@/lib/utils";
 
 interface PlatformStatsSectionProps {
   stats: AdminPlatformStats;
+  timeRange?: string;
 }
 
-export function PlatformStatsSection({ stats }: PlatformStatsSectionProps) {
+export function PlatformStatsSection({ stats, timeRange = "monthly" }: PlatformStatsSectionProps) {
   const statItems = [
     { 
       title: "Revenue", 
-      value: `$${(stats.totalRevenue / 100).toLocaleString()}`, 
+      value: formatCurrency(stats.totalRevenue), 
       icon: DollarSign, 
-      growth: 12.5,
+      growth: stats.comparison?.revenueGrowthRate || 0,
       iconBg: "bg-emerald-500/10",
       iconColor: "text-emerald-500"
     },
     { 
       title: "Teacher Earn", 
-      value: `$${(stats.totalTeacherEarnings / 100).toLocaleString()}`, 
+      value: formatCurrency(stats.totalTeacherEarnings), 
       icon: Wallet, 
-      growth: 8.2,
+      growth: stats.comparison?.teacherEarningsGrowthRate || 0,
       iconBg: "bg-blue-500/10",
       iconColor: "text-blue-500"
     },
     { 
       title: "Platform Fee", 
-      value: `$${(stats.totalPlatformFees / 100).toLocaleString()}`, 
+      value: formatCurrency(stats.totalPlatformFees), 
       icon: Building2, 
-      growth: 15.1,
+      growth: stats.comparison?.platformFeesGrowthRate || 0,
       iconBg: "bg-purple-500/10",
       iconColor: "text-purple-500"
     },
     { 
       title: "Enrollments", 
-      value: stats.totalEnrollments.toLocaleString(), 
+      value: formatNumber(stats.totalEnrollments), 
       icon: Users, 
-      growth: 5.4,
+      growth: stats.comparison?.enrollmentGrowthRate || 0,
       iconBg: "bg-amber-500/10",
       iconColor: "text-amber-500"
     },
     { 
       title: "Students", 
-      value: stats.totalStudents.toLocaleString(), 
+      value: formatNumber(stats.totalStudents), 
       icon: GraduationCap, 
-      growth: -2.1,
+      growth: 0,
       iconBg: "bg-gray-500/10",
       iconColor: "text-gray-500"
     },
     { 
       title: "Teachers", 
-      value: stats.totalTeachers.toLocaleString(), 
+      value: formatNumber(stats.totalTeachers), 
       icon: UserCheck, 
-      growth: 4.0,
+      growth: stats.comparison?.teachersGrowthRate || 0,
       iconBg: "bg-primary/10",
       iconColor: "text-primary"
     },
     { 
       title: "Courses", 
-      value: stats.totalCourses.toLocaleString(), 
+      value: formatNumber(stats.totalCourses), 
       icon: Video, 
-      growth: 1.5,
+      growth: 0,
       iconBg: "bg-amber-500/10",
       iconColor: "text-amber-500"
     },
@@ -83,7 +84,7 @@ export function PlatformStatsSection({ stats }: PlatformStatsSectionProps) {
       title: "Avg Rating", 
       value: stats.averageRating.toFixed(1), 
       icon: Star, 
-      growth: 0.0,
+      growth: 0,
       iconBg: "bg-yellow-500/10",
       iconColor: "text-yellow-500"
     }
@@ -100,8 +101,8 @@ export function PlatformStatsSection({ stats }: PlatformStatsSectionProps) {
     } else if (growth < 0) {
       return {
         icon: TrendingDown,
-        color: "text-rose-500",
-        bg: "bg-rose-500/10",
+        color: "text-red-500",
+        bg: "bg-red-500/10",
         text: `${growth}%`
       };
     } else {
@@ -119,6 +120,10 @@ export function PlatformStatsSection({ stats }: PlatformStatsSectionProps) {
       {statItems.map((item, idx) => {
         const growth = getGrowthIndicator(item.growth);
         const GrowthIcon = growth.icon;
+        
+        const timeText = timeRange === 'daily' ? 'yesterday' : 
+                         timeRange === 'weekly' ? 'last week' : 
+                         timeRange === 'yearly' ? 'last year' : 'last month';
         
         // Extract the Tailwind color from the item's background class (e.g. bg-emerald-500/10 -> bg-emerald-500)
         // Since we have predefined items, let's map them explicitly or just string manipulate.
@@ -140,7 +145,7 @@ export function PlatformStatsSection({ stats }: PlatformStatsSectionProps) {
               </div>
               <p className={cn("text-xs font-medium mt-1 flex items-center", growth.color)}>
                 <GrowthIcon className="h-3 w-3 mr-1" />
-                {growth.text} {item.growth !== 0 ? 'vs last month' : ''}
+                {growth.text} {item.growth !== 0 ? `vs ${timeText}` : ''}
               </p>
             </CardContent>
             <div className={cn("absolute right-6 top-6 p-3 text-white rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform", badgeBgColor)}>
