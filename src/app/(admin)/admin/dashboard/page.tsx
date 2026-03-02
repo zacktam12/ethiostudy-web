@@ -11,6 +11,7 @@ import {
   FileClock, 
   ShieldCheck, 
   TrendingUp, 
+  TrendingDown,
   Loader2, 
   DollarSign, 
   Activity,
@@ -20,18 +21,25 @@ import {
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { format } from "date-fns";
-import { getFileUrl, cn } from "@/lib/utils";
-import { DashboardRevenueChart } from "./components/DashboardRevenueChart";
+import { getFileUrl, cn, formatNumber, formatCurrency } from "@/lib/utils";
+import { useAdminAnalytics } from "@/features/admin/hooks/useAdminAnalytics";
 import { RevenueTrendChart } from "../analytics/components/RevenueTrendChart";
-import { adminAnalyticsMock } from "../analytics/mocks/adminAnalyticsMock";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default function AdminDashboard() {
   const { data: stats, isLoading: statsLoading } = useAdminStats();
-  const { data: courses, isLoading: coursesLoading } = useAdminCourses({ limit: 5 });
+  const { data: pendingCoursesData, isLoading: coursesLoading } = useAdminCourses({ status: 'PENDING_REVIEW', limit: 5 });
   const { data: verifications, isLoading: verificationsLoading } = useAdminVerifications({ limit: 5 });
-  const data = adminAnalyticsMock.data;
+  const { data: analyticsData, isLoading: analyticsLoading } = useAdminAnalytics(undefined, undefined, "monthly");
 
-  const isLoading = statsLoading || coursesLoading || verificationsLoading;
+  const pendingCoursesCount = pendingCoursesData?.pagination.total ?? 0;
+
+  const pendingVerificationsCount = verifications?.pagination?.total ?? verifications?.verifications?.filter(
+    (v) => v.status.toLowerCase() === "pending" || v.status.toLowerCase() === "pending_review"
+  )?.length ?? 0;
+
+  const isLoading = statsLoading || coursesLoading || verificationsLoading || analyticsLoading;
 
   return (
     <RoleGuard allowedRoles={['ADMIN']}>
@@ -60,11 +68,11 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : stats?.totalUsers.toLocaleString() || "0"}
+                {analyticsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : formatNumber((analyticsData?.platformStats.totalStudents ?? 0) + (analyticsData?.platformStats.totalTeachers ?? 0))}
               </div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
-                <TrendingUp className="h-3 w-3 mr-1" />
-                +{stats?.growth.users || 0}% this month
+              <p className={cn("text-xs font-medium mt-1 flex items-center", (stats?.growth.users || 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
+                {(stats?.growth.users || 0) >= 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
+                {(stats?.growth.users || 0) > 0 ? '+' : ''}{stats?.growth.users || 0}% vs last month
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-blue-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -78,7 +86,7 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                 {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : stats?.activeInstructors.toLocaleString() || "0"}
+                 {analyticsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : formatNumber(analyticsData?.platformStats.totalTeachers ?? 0)}
               </div>
               <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
                 <TrendingUp className="h-3 w-3 mr-1" />
@@ -96,7 +104,7 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                 {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (stats?.pendingCourses || 0) + (stats?.pendingVerifications || 0)}
+                 {statsLoading || coursesLoading || verificationsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : formatNumber(pendingCoursesCount + pendingVerificationsCount)}
               </div>
               <p className="text-xs text-amber-600 dark:text-amber-400 font-medium mt-1 flex items-center">
                 Actions Required
@@ -113,11 +121,11 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                 {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : `ETB ${stats?.totalRevenue.toLocaleString() || "0"}`}
+                 {analyticsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : formatCurrency(analyticsData?.platformStats.totalRevenue ?? 0)}
               </div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
-                 <TrendingUp className="h-3 w-3 mr-1" />
-                 +{stats?.growth.revenue || 0}% growth
+              <p className={cn("text-xs font-medium mt-1 flex items-center", (stats?.growth.revenue || 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
+                 {(stats?.growth.revenue || 0) >= 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
+                 {(stats?.growth.revenue || 0) > 0 ? '+' : ''}{stats?.growth.revenue || 0}% vs last month
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-green-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -129,7 +137,11 @@ export default function AdminDashboard() {
         {/* Chart Range */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
            <div className="lg:col-span-2">
-        <RevenueTrendChart data={data.revenueTrend} totalRevenue={data.platformStats.totalRevenue} />
+             {analyticsLoading || !analyticsData ? (
+               <Card className="h-full min-h-[350px] flex items-center justify-center border-border/50 bg-card"><Loader2 className="animate-spin text-muted-foreground"/></Card>
+             ) : (
+               <RevenueTrendChart data={analyticsData.revenueTrend} totalRevenue={analyticsData.platformStats.totalRevenue} comparison={analyticsData.platformStats.comparison} />
+             )}
            </div>
            
            {/* Pending Teacher Verifications Block from Mockup */}
@@ -144,35 +156,36 @@ export default function AdminDashboard() {
                  <h3 className="text-lg font-bold mb-2 text-foreground">Pending Teacher<br/>Verifications</h3>
                  </div>
                  <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-                   There are <span className="font-bold text-blue-600 dark:text-blue-400">12 new teachers</span> awaiting profile verification and document review.
+                   There are <span className="font-bold text-blue-600 dark:text-blue-400">{pendingVerificationsCount} new teachers</span> awaiting profile verification and document review.
                  </p>
                </div>
                
                <div className="w-full mt-auto">
-                 {/* Mock Pending Teachers List */}
+                 {/* Pending Teachers List */}
                  <div className="flex flex-col border-y border-border/50 divide-y divide-border/50 bg-muted/20">
-                   {[
-                     { name: "Yared Tesfaye", type: "ID & Credentials" },
-                     { name: "Liya Kebede", type: "Degree Certificate" },
-                     { name: "Dawit Alemu", type: "Resume Review" }
-                   ].map((teacher, i) => (
-                     <div key={i} className="flex items-center justify-between px-6 py-3 hover:bg-muted/50 transition-colors">
-                       <div className="flex items-center gap-3">
-                         <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-[10px]">
-                           {teacher.name.split(' ').map(n => n[0]).join('')}
+                   {verificationsLoading ? (
+                     <div className="p-8 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
+                   ) : verifications?.verifications?.length === 0 ? (
+                     <div className="p-8 text-center text-xs text-muted-foreground">No pending verifications</div>
+                   ) : (
+                     verifications?.verifications?.slice(0, 3).map((verification) => (
+                       <div key={verification.id} className="flex items-center justify-between px-6 py-3 hover:bg-muted/50 transition-colors">
+                         <div className="flex items-center gap-3">
+                           <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-[10px]">
+                             {verification.teacher.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
+                           </div>
+                           <div>
+                             <p className="text-xs font-bold text-foreground">{verification.teacher.name}</p>
+                             <p className="text-[10px] text-muted-foreground capitalize">{verification.documentType.replace(/_/g, ' ')}</p>
+                           </div>
                          </div>
-                         <div>
-                           <p className="text-xs font-bold text-foreground">{teacher.name}</p>
-                           <p className="text-[10px] text-muted-foreground">{teacher.type}</p>
-                         </div>
+                         <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20" asChild>
+                           <Link href={`/admin/teacher-verification/${verification.id}`}>
+                             <ArrowRight className="h-3 w-3" />
+                           </Link>
+                         </Button>
                        </div>
-                       <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20" asChild>
-                         <Link href="/admin/teacher-verification">
-                           <ArrowRight className="h-3 w-3" />
-                         </Link>
-                       </Button>
-                     </div>
-                   ))}
+                   )))}
                  </div>
                  
                  <div className="px-6 py-4 bg-muted/30">
@@ -205,37 +218,26 @@ export default function AdminDashboard() {
                {coursesLoading ? (
                  <div className="p-12 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
                ) : (
-                 <table className="w-full text-left border-collapse min-w-[700px]">
-                   <thead>
-                     <tr className="bg-muted/50 border-b border-border/50">
-                       <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Course Title</th>
-                       <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Instructor</th>
-                       <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Category</th>
-                       <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Submission Date</th>
-                       <th className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Action</th>
-                     </tr>
-                   </thead>
-                   <tbody className="divide-y divide-border/50">
-                     {courses?.courses.map((course, idx) => {
-                       // Deterministic pseudo-random generation for mock category styles since real categories might not be populated in this specific API fetch
-                       const hash = course.title.length + idx;
-                       let catStyle = "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400";
-                       let mockCategory = "Languages";
-                       
-                       if (hash % 3 === 1) {
-                         catStyle = "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400";
-                         mockCategory = "Agriculture";
-                       } else if (hash % 3 === 2) {
-                         catStyle = "bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400";
-                         mockCategory = "Business";
-                       }
+                  <Table className="w-full text-left border-collapse min-w-[700px]">
+                    <TableHeader>
+                      <TableRow className="bg-muted/50 border-b border-border/50">
+                        <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Course Title</TableHead>
+                        <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Instructor</TableHead>
+                        <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Category</TableHead>
+                        <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Submission Date</TableHead>
+                        <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-border/50">
+                     {pendingCoursesData?.courses.map((course, idx) => {
 
-                       // Use real category if available, otherwise fallback to mock
-                       const displayCategory = (course as any).category?.name || mockCategory;
+                       const displayCategory = typeof course.category === 'string' 
+                         ? course.category 
+                         : (course as any).category?.name;
 
-                       return (
-                         <tr key={course.id} className="hover:bg-muted/50 transition-colors group">
-                           <td className="px-6 py-4">
+                        return (
+                          <TableRow key={course.id} className="hover:bg-muted/50 transition-colors group">
+                            <TableCell className="px-6 py-4">
                              <div className="flex items-center gap-4">
                                <div className="w-10 h-10 rounded-lg bg-muted border border-border/50 flex flex-shrink-0 items-center justify-center overflow-hidden">
                                  {(course.thumbnailUrl || course.thumbnail) ? (
@@ -249,38 +251,38 @@ export default function AdminDashboard() {
                                  )}
                                </div>
                                <p className="text-sm font-semibold text-foreground max-w-[200px] truncate">{course.title}</p>
-                             </div>
-                           </td>
-                           <td className="px-6 py-4">
-                             <span className="text-sm text-muted-foreground font-medium whitespace-nowrap">{course.teacher.name}</span>
-                           </td>
-                           <td className="px-6 py-4">
-                             <span className={cn("text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap", catStyle)}>
-                               {displayCategory}
-                             </span>
-                           </td>
-                           <td className="px-6 py-4">
-                             <span className="text-sm text-muted-foreground font-medium whitespace-nowrap">
+                              </div>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              <span className="text-sm text-muted-foreground font-medium whitespace-nowrap">{course.teacher.name}</span>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                             <Badge variant="outline" className="bg-muted/50 text-muted-foreground border-border/50 px-2 py-0.5 font-bold text-[9px] tracking-widest uppercase">
+                               {displayCategory || "UNSPECIFIED"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              <span className="text-sm text-muted-foreground font-medium whitespace-nowrap">
                                {format(new Date(course.createdAt), "MMM dd, yyyy")}
-                             </span>
-                           </td>
-                           <td className="px-6 py-4">
-                             <Button variant="link" className="text-primary font-bold p-0 h-auto" asChild>
+                              </span>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              <Button variant="link" className="text-primary font-bold p-0 h-auto" asChild>
                                <Link href={`/admin/course-moderation/${course.id}`}>Review</Link>
-                             </Button>
-                           </td>
-                         </tr>
-                       );
-                     })}
-                     {(!courses?.courses || courses.courses.length === 0) && (
-                       <tr>
-                         <td colSpan={5} className="p-12 text-center text-muted-foreground text-sm">
-                           No courses pending moderation
-                         </td>
-                       </tr>
-                     )}
-                   </tbody>
-                 </table>
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                      {(!pendingCoursesData?.courses || pendingCoursesData.courses.length === 0) && (
+                        <TableRow>
+                          <TableCell colSpan={5} className="p-12 text-center text-muted-foreground text-sm">
+                            No courses pending moderation
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
                )}
              </CardContent>
            </Card>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AdminPlatformStats } from "../mocks/adminAnalyticsMock";
+import { AdminPlatformStats } from "@/features/admin/types/analytics";
 import { 
   PieChart, 
   Pie, 
@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { useState } from "react";
 import { ChevronDown, Percent, CircleDollarSign } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 
 interface RevenueDistributionProps {
   stats: AdminPlatformStats;
@@ -30,7 +31,7 @@ export function RevenueDistribution({ stats }: RevenueDistributionProps) {
     { 
       name: "Platform Fees", 
       value: stats.totalPlatformFees, 
-      color: "hsl(var(--muted-foreground))",
+      color: "#9ca3af", // using a fixed hex or 'currentColor' wrapper
       gradient: "from-gray-400 to-gray-600",
       icon: "🏢"
     }
@@ -57,7 +58,7 @@ export function RevenueDistribution({ stats }: RevenueDistributionProps) {
             {payload[0].name}
           </p>
           <p className="text-sm font-bold text-foreground">
-            ETB {payload[0].value.toLocaleString()}
+            {formatCurrency(payload[0].value)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             {((payload[0].value / total) * 100).toFixed(1)}% of total
@@ -88,7 +89,7 @@ export function RevenueDistribution({ stats }: RevenueDistributionProps) {
         <div className="mb-4 pb-3 border-b border-border/5">
           <div className="flex items-baseline justify-between">
             <span className="text-[11px] text-muted-foreground">Total Revenue</span>
-            <span className="text-sm font-bold">ETB {(total / 1000).toFixed(1)}K</span>
+            <span className="text-sm font-bold">{formatCurrency(total)}</span>
           </div>
           <div className="flex items-center gap-2 mt-1.5">
             <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
@@ -168,7 +169,7 @@ export function RevenueDistribution({ stats }: RevenueDistributionProps) {
                   <div className="flex items-baseline justify-between">
                     <span className="text-sm font-bold">{percentage}%</span>
                     <span className="text-[9px] text-muted-foreground">
-                      ETB {(value / 1000).toFixed(1)}K
+                      {formatCurrency(value)}
                     </span>
                   </div>
                 </div>

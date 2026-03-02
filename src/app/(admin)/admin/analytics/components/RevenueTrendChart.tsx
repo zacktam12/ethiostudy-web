@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { TrendData } from "../mocks/adminAnalyticsMock";
+import { TrendData } from "@/features/admin/types/analytics";
 import { 
   AreaChart, 
   Area, 
@@ -11,18 +11,24 @@ import {
   Tooltip, 
   ResponsiveContainer 
 } from "recharts";
-import { TrendingUp, Calendar } from "lucide-react";
+import { TrendingUp, TrendingDown, Calendar } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 
 interface RevenueTrendChartProps {
   data: TrendData[];
   totalRevenue: number;
+  comparison?: { revenueGrowthRate: number };
 }
 
-export function RevenueTrendChart({ data, totalRevenue }: RevenueTrendChartProps) {
+export function RevenueTrendChart({ data, totalRevenue, comparison }: RevenueTrendChartProps) {
   const formattedData = data.map(item => ({
     ...item,
     formattedDate: new Date(item.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
   }));
+
+  const growthRate = comparison?.revenueGrowthRate || 0;
+  const isPositiveGrowth = growthRate >= 0;
+  const TrendIcon = isPositiveGrowth ? TrendingUp : TrendingDown;
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -30,7 +36,7 @@ export function RevenueTrendChart({ data, totalRevenue }: RevenueTrendChartProps
         <div className="bg-background border border-border rounded-lg shadow-lg p-3">
           <p className="text-sm font-medium mb-1">{label}</p>
           <p className="text-sm text-emerald-500 font-semibold">
-            ETB {payload[0].value.toLocaleString()}
+            {formatCurrency(payload[0].value)}
           </p>
         </div>
       );
@@ -39,7 +45,7 @@ export function RevenueTrendChart({ data, totalRevenue }: RevenueTrendChartProps
   };
 
   return (
-    <Card className="col-span-1 lg:col-span-2 shadow-sm border-border/50 bg-card overflow-hidden">
+    <Card className="text-foreground col-span-1 lg:col-span-2 shadow-sm border-border/50 bg-card overflow-hidden">
       <CardHeader className="pb-0 pt-4 px-6">
         <div className="flex items-center justify-between">
           <div>
@@ -47,9 +53,10 @@ export function RevenueTrendChart({ data, totalRevenue }: RevenueTrendChartProps
               Revenue Overview
             </p>
             <div className="flex items-baseline gap-2 mt-1">
-              <h3 className="text-2xl font-bold">ETB {(totalRevenue/1000).toFixed(1)}K</h3>
-              <span className="text-xs font-medium text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                +12.4%
+              <h3 className="text-2xl font-bold">{formatCurrency(totalRevenue)}</h3>
+              <span className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${!isPositiveGrowth ? 'text-rose-500 bg-rose-500/10' : 'text-emerald-500 bg-emerald-500/10'}`}>
+                <TrendIcon className="h-3 w-3" />
+                {growthRate > 0 ? '+' : ''}{growthRate}%
               </span>
             </div>
           </div>
@@ -65,7 +72,7 @@ export function RevenueTrendChart({ data, totalRevenue }: RevenueTrendChartProps
           </div>
         </div>
       </CardHeader>
-      <CardContent className="px-2 pb-4">
+      <CardContent className="px-2 pb-4 text-foreground">
         <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={formattedData} margin={{ top: 20, right: 20, left: 0, bottom: 5 }}>
@@ -83,18 +90,20 @@ export function RevenueTrendChart({ data, totalRevenue }: RevenueTrendChartProps
               />
               <XAxis 
                 dataKey="formattedDate" 
-                stroke="hsl(var(--muted-foreground))" 
+                stroke="currentColor" 
+                className="text-muted-foreground"
                 fontSize={11}
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
               />
               <YAxis 
-                stroke="hsl(var(--muted-foreground))" 
+                stroke="currentColor" 
+                className="text-muted-foreground"
                 fontSize={11}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => `ETB ${value}`}
+                tickFormatter={(value) => formatCurrency(value)}
                 width={60}
               />
               <Tooltip content={<CustomTooltip />} />
