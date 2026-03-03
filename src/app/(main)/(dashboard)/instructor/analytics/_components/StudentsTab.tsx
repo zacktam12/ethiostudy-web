@@ -4,9 +4,11 @@ import React from "react";
 import { Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { LineChart, Line, Tooltip, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { mockStudentGrowth } from "./mockAnalsisData";
+import { TeacherAnalyticsData } from "@/features/teacher/types";
 
-export function StudentsTab() {
+export function StudentsTab({ analyticsData }: { analyticsData: TeacherAnalyticsData }) {
+  const chartData = (analyticsData.enrollmentTrend || []).map(d => ({ month: d.date, students: d.count }));
+
   return (
     <div className="space-y-6">
       <Card className="pt-6 border-border/50 shadow-sm w-full">
@@ -22,7 +24,7 @@ export function StudentsTab() {
         <CardContent>
           <div className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={mockStudentGrowth}>
+              <LineChart data={chartData}>
                 <XAxis dataKey="month" axisLine={false} tickLine={false} />
                 <YAxis axisLine={false} tickLine={false} />
                 <Tooltip />

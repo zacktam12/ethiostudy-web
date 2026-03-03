@@ -5,7 +5,6 @@ import {
   TrendingUp, 
   ArrowUpRight, 
   MoreHorizontal, 
-  ArrowDownRight, 
   PieChart as PieChartIcon, 
   BookOpen, 
   Star 
@@ -20,15 +19,32 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AreaChart, Area, Tooltip, ResponsiveContainer, XAxis, YAxis, PieChart, Pie, Cell } from "recharts";
-import {
-  mockRevenueTrendLine,
-  mockCourseBreakdown,
-  mockMonthlyComparison,
-  mockTopCourses,
-} from "./mockAnalsisData";
 import { CustomTooltip } from "./CustomTooltip";
+import { formatCurrency } from "@/utils/format.utils";
+import { TeacherAnalyticsData } from "@/features/teacher/types";
 
-export function RevenueTab() {
+export function RevenueTab({ analyticsData }: { analyticsData: TeacherAnalyticsData }) {
+  const revenueTrend = analyticsData.revenueTrend || [];
+  const chartData = revenueTrend.map(d => ({ name: d.date, value: d.revenue }));
+  
+  // Prepare pie chart for course breakdown
+  const pieColors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899'];
+  const statsTotalRevenue = analyticsData.stats?.totalRevenue ?? analyticsData.totalRevenue ?? 0;
+  const totalRevenue = statsTotalRevenue || 1; // avoid division by 0
+  
+  const courseStats = analyticsData.courseStats || [];
+  const courseBreakdown = courseStats
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 5) // top 5
+    .map((c, i) => ({
+      name: c.title,
+      value: Number(((c.revenue / totalRevenue) * 100).toFixed(1)),
+      amount: c.revenue,
+      color: pieColors[i % pieColors.length]
+    }));
+
+  const comparison = analyticsData.comparison || { revenueGrowthRate: 0 };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -41,12 +57,12 @@ export function RevenueTab() {
                 </div>
                 <CardTitle className="text-lg font-semibold">Revenue Trends</CardTitle>
               </div>
-              <CardDescription>Monthly revenue performance over time</CardDescription>
+              <CardDescription>Revenue performance over time</CardDescription>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
-                +15.3% growth
+                {comparison.revenueGrowthRate > 0 ? "+" : ""}{comparison.revenueGrowthRate}% growth
               </Badge>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -64,7 +80,7 @@ export function RevenueTab() {
           <CardContent>
             <div className="h-[300px] w-full mt-2">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={mockRevenueTrendLine} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRevTrend" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
@@ -82,7 +98,6 @@ export function RevenueTab() {
                     axisLine={false} 
                     tickLine={false} 
                     tick={{ fontSize: 12, fill: '#888888' }}
-                    tickFormatter={(value) => `$${value}k`}
                   />
                   <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'rgba(128,128,128,0.2)' }} />
                   <Area 
@@ -96,19 +111,6 @@ export function RevenueTab() {
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-
-            <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-border/30">
-              {mockMonthlyComparison.map((item, i) => (
-                <div key={i} className="text-center">
-                  <p className="text-xs text-muted-foreground mb-1">{item.month}</p>
-                  <p className="text-lg font-bold text-foreground">{item.revenue}</p>
-                  <span className={`text-xs flex items-center justify-center gap-1 ${item.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
-                    {item.trend === 'up' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                    {item.percentage}
-                  </span>
-                </div>
-              ))}
-            </div>
           </CardContent>
         </Card>
 
@@ -120,14 +122,14 @@ export function RevenueTab() {
               </div>
               <CardTitle className="text-lg font-semibold">Course Breakdown</CardTitle>
             </div>
-            <CardDescription>Revenue distribution by course</CardDescription>
+            <CardDescription>Top revenue distribution by course</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[200px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={mockCourseBreakdown}
+                    data={courseBreakdown}
                     cx="50%"
                     cy="50%"
                     innerRadius={60}
@@ -136,7 +138,7 @@ export function RevenueTab() {
                     dataKey="value"
                     stroke="none"
                   >
-                    {mockCourseBreakdown.map((entry, index) => (
+                    {courseBreakdown.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
@@ -146,15 +148,15 @@ export function RevenueTab() {
             </div>
 
             <div className="space-y-3 mt-4">
-              {mockCourseBreakdown.map((item, i) => (
+              {courseBreakdown.map((item, i) => (
                 <div key={i} className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span className="text-muted-foreground">{item.name}</span>
+                    <span className="text-muted-foreground truncate w-24" title={item.name}>{item.name}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-semibold text-foreground">{item.value}%</span>
-                    <span className="text-xs text-muted-foreground">${item.amount}k</span>
+                    <span className="text-xs text-muted-foreground">{formatCurrency(item.amount)}</span>
                   </div>
                 </div>
               ))}
@@ -183,36 +185,28 @@ export function RevenueTab() {
                   <th className="px-4 py-3 text-left font-semibold">Revenue</th>
                   <th className="px-4 py-3 text-left font-semibold">Students</th>
                   <th className="px-4 py-3 text-left font-semibold">Rating</th>
-                  <th className="px-4 py-3 text-left font-semibold">Growth</th>
                 </tr>
               </thead>
               <tbody>
-                {mockTopCourses.map((course, i) => (
-                  <tr key={i} className="border-b border-border/30 hover:bg-muted/10 transition-colors">
+                {courseStats.sort((a,b) => b.revenue - a.revenue).map((course, i) => (
+                  <tr key={course.courseId} className="border-b border-border/30 hover:bg-muted/10 transition-colors">
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
                           <BookOpen className="h-5 w-5 text-primary" />
                         </div>
                         <div>
-                          <p className="font-semibold text-foreground">{course.name}</p>
-                          <p className="text-xs text-muted-foreground">{course.category}</p>
+                          <p className="font-semibold text-foreground">{course.title}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-4 font-bold text-foreground">{course.revenue}</td>
-                    <td className="px-4 py-4">{course.students}</td>
+                    <td className="px-4 py-4 font-bold text-foreground">{formatCurrency(course.revenue)}</td>
+                    <td className="px-4 py-4">{course.enrollments}</td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-1">
                         <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
-                        <span>{course.rating}</span>
+                        <span>{course.rating.toFixed(1)}</span>
                       </div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <Badge className="bg-green-50 text-green-700 border-green-200">
-                        <ArrowUpRight className="h-3 w-3 mr-1" />
-                        {course.growth}
-                      </Badge>
                     </td>
                   </tr>
                 ))}

@@ -32,3 +32,93 @@ export interface TeacherApplicationRequest {
   documentType: string;
   document: File;
 }
+
+export interface CourseStats {
+  totalEnrollments: number;
+  averageRating: number;
+  totalRevenue: number;
+  totalLessons: number;
+  completedLessons: number;
+  completionRate: number;
+  totalReviews: number;
+}
+
+export interface ComparisonData {
+  enrollmentGrowthRate: number;
+  revenueGrowthRate: number;
+  previousPeriodEnrollments: number;
+  previousPeriodRevenue: number;
+}
+
+export interface RatingsDistribution {
+  rating: number;
+  count: number;
+  percentage: number;
+}
+
+export interface ReviewData {
+  id: string;
+  studentName: string;
+  studentAvatar?: string;
+  rating: number;
+  comment: string;
+  date: string;
+}
+
+export interface CourseAnalyticsData {
+  course: {
+    id: string;
+    title: string;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+    price: number;
+  };
+  stats: CourseStats;
+  comparison: ComparisonData;
+  enrollmentTrend: { date: string; count: number }[];
+  revenueTrend: { date: string; revenue: number }[];
+  ratingsDistribution: RatingsDistribution[];
+  recentReviews: ReviewData[];
+  timeRange: string;
+}
+
+export interface TeacherCourseStat {
+  courseId: string;
+  title: string;
+  enrollments: number;
+  revenue: number;
+  rating: number;
+}
+
+export interface TeacherAnalyticsData {
+  stats?: {
+    totalRevenue: number;
+    totalEnrollments: number;
+    totalStudents: number;
+    averageRating: number;
+  };
+  totalRevenue?: number;
+  totalEnrollments?: number;
+  totalStudents?: number;
+  averageRating?: number;
+  comparison: ComparisonData;
+  courseStats: TeacherCourseStat[];
+  enrollmentTrend: { date: string; count: number }[];
+  revenueTrend: { date: string; revenue: number }[];
+}
+
+export type AnalyticsTimeRange = '7days' | '30days' | '90days' | 'year' | 'all';
+export type TeacherAnalyticsGroupBy = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export interface CourseAnalyticsParams {
+  timeRange?: AnalyticsTimeRange;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface TeacherAnalyticsParams {
+  startDate?: string;
+  endDate?: string;
+  groupBy?: TeacherAnalyticsGroupBy;
+}
