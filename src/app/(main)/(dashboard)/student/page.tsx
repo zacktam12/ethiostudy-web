@@ -69,7 +69,10 @@ export default function StudentDashboardPage() {
 
   const { data: categories = [], isLoading: isLoadingCategories } = useQuery<Category[]>({
     queryKey: ['categories'],
-    queryFn: CategoryService.getAll
+    queryFn: async () => {
+      const res = await CategoryService.getAll();
+      return res.data;
+    }
   });
 
 

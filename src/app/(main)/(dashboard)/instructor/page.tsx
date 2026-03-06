@@ -49,7 +49,7 @@ const recentFeedback = [
 ];
 
 export default function InstructorDashboard() {
-  const [chartPeriod, setChartPeriod] = useState<"Weekly" | "30 Days" | "Year" | "Custom">("Weekly");
+  const [chartPeriod, setChartPeriod] = useState<"Weekly" | "30 Days" | "Year" | "Custom">("30 Days");
   const [courseFilter, setCourseFilter] = useState<"All" | "Published" | "Drafts">("All");
 
   const [tempCustomDate, setTempCustomDate] = useState({
