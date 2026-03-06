@@ -67,10 +67,12 @@ export default function StudentDashboardPage() {
     enabled: !isLoadingEnrolled // Wait for enrolled courses to load
   });
 
-  const { data: categories = [], isLoading: isLoadingCategories } = useQuery<Category[]>({
+  const { data: categoriesResponse, isLoading: isLoadingCategories } = useQuery({
     queryKey: ['categories'],
     queryFn: CategoryService.getAll
   });
+
+  const categories = categoriesResponse?.data || [];
 
 
 
