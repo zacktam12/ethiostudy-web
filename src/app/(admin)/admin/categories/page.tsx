@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, ChevronLeft, ChevronRight, Search, Check, ChevronsUpDown } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { CategoryTable } from "@/features/categories/components/CategoryTable";
 import { CategoryForm } from "@/features/categories/components/CategoryForm";
-import { useCategories } from "@/features/categories/hooks/useCategories";
+import { usePaginatedCategories } from "@/features/categories/hooks/useCategories";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,53 +15,33 @@ import {
 } from "@/components/ui/dialog";
 import RoleGuard from "@/features/auth/components/RoleGuard";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export default function AdminCategoriesPage() {
-  const { data: categories, isLoading } = useCategories();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedParentId, setSelectedParentId] = useState<string>("all");
-  const [showHasCourses, setShowHasCourses] = useState(false);
-  const [open, setOpen] = useState(false);
   const pageSize = 10;
 
-  const filteredCategories = categories?.filter((category) => {
-    const matchesSearch = 
-      category.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      category.slug.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesParent = selectedParentId === "all" || category.parentId === selectedParentId;
-    const matchesCourses = !showHasCourses || (category.courseCount || 0) > 0;
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  
+  useState(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 500);
+    return () => clearTimeout(timer);
+  });
 
-    return matchesSearch && matchesParent && matchesCourses;
-  }) || [];
+  const { data: paginatedResponse, isLoading } = usePaginatedCategories({
+    page: currentPage,
+    limit: pageSize,
+    search: debouncedSearch || undefined
+  });
 
-  const totalPages = Math.ceil(filteredCategories.length / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
-  const paginatedCategories = filteredCategories.slice(startIndex, startIndex + pageSize);
+  const categories = paginatedResponse?.data || [];
+  const meta = paginatedResponse?.meta || { total: 0, page: 1, limit: pageSize, totalPages: 1 };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
-    setCurrentPage(1);
+    setCurrentPage(1); // Reset to page 1 on search
   };
-
-  const handleParentChange = (value: string) => {
-    setSelectedParentId(value);
-    setCurrentPage(1);
-  };
-
-  const handleHasCoursesChange = (checked: boolean) => {
-    setShowHasCourses(checked);
-    setCurrentPage(1);
-  };
-
-  const parentOptions = categories?.filter(c => !c.parentId) || [];
 
   return (
     <RoleGuard allowedRoles={["ADMIN"]}>
@@ -99,76 +79,6 @@ export default function AdminCategoriesPage() {
               className="pl-8"
             />
           </div>
-
-          <div className="flex items-center gap-4">
-            <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  aria-expanded={open}
-                  className="w-[200px] justify-between"
-                >
-                  {selectedParentId === "all"
-                    ? "Filter by Parent"
-                    : parentOptions.find((parent) => parent.id === selectedParentId)?.name || "Filter by Parent"}
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[200px] p-0">
-                <Command>
-                  <CommandInput placeholder="Search parent..." />
-                  <CommandList>
-                    <CommandEmpty>No parent found.</CommandEmpty>
-                    <CommandGroup>
-                      <CommandItem
-                        value="all"
-                        onSelect={() => {
-                          handleParentChange("all");
-                          setOpen(false);
-                        }}
-                      >
-                        <Check
-                          className={cn(
-                            "mr-2 h-4 w-4",
-                            selectedParentId === "all" ? "opacity-100" : "opacity-0"
-                          )}
-                        />
-                        All Parents
-                      </CommandItem>
-                      {parentOptions.map((parent) => (
-                        <CommandItem
-                          key={parent.id}
-                          value={parent.name}
-                          onSelect={() => {
-                            handleParentChange(parent.id);
-                            setOpen(false);
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              selectedParentId === parent.id ? "opacity-100" : "opacity-0"
-                            )}
-                          />
-                          {parent.name}
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-
-            <div className="flex items-center space-x-2">
-              <Switch 
-                id="has-courses" 
-                checked={showHasCourses}
-                onCheckedChange={handleHasCoursesChange}
-              />
-              <Label htmlFor="has-courses">Has Courses Only</Label>
-            </div>
-          </div>
         </div>
 
         {isLoading ? (
@@ -179,9 +89,12 @@ export default function AdminCategoriesPage() {
           </div>
         ) : (
           <>
-            <CategoryTable categories={paginatedCategories} />
+            <CategoryTable categories={categories} />
             
-            <div className="flex items-center justify-end space-x-2 py-4">
+            <div className="flex items-center justify-between py-4">
+              <div className="text-sm text-muted-foreground">
+                 Showing {categories.length} of {meta.total} categories
+              </div>
               <div className="space-x-2">
                 <Button
                   variant="outline"
@@ -192,22 +105,20 @@ export default function AdminCategoriesPage() {
                   <ChevronLeft className="h-4 w-4" />
                   Previous
                 </Button>
+                <div className="inline-flex items-center justify-center px-4 text-sm font-medium">
+                  Page {currentPage} of {meta.totalPages || 1}
+                </div>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage >= totalPages || totalPages === 0}
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, meta.totalPages))}
+                  disabled={currentPage >= meta.totalPages || meta.totalPages === 0}
                 >
                   Next
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
-            {filteredCategories.length > 0 && (
-               <div className="text-center text-sm text-muted-foreground">
-                 Page {currentPage} of {totalPages || 1}
-               </div>
-            )}
           </>
         )}
       </div>

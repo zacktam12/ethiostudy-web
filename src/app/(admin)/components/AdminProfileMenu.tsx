@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, User as UserIcon, BookOpen, ShoppingCart, Heart, LayoutDashboard, Settings, CreditCard, History, Globe, HelpCircle, FileText, Bell, MessageSquare } from 'lucide-react';
+import { LogOut, Settings, HelpCircle } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,10 +13,8 @@ import {
   DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import { User } from '@/features/auth/types';
 import { getAvatarUrl } from '@/lib/utils';
-import { useViewMode } from '@/features/auth/context/ViewModeContext';
 
 
 interface AdminProfileMenuProps {
@@ -38,7 +36,7 @@ export default function AdminProfileMenu({ user, logout }: AdminProfileMenuProps
                     <span className="text-xs text-muted-foreground font-medium">Admin</span>
                 </div>
                 <Avatar className="h-10 w-10 ring-2 ring-[#4ade80] ring-offset-2">
-                    <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
+                    <AvatarImage src={getAvatarUrl(user.avatarUrl) || undefined} alt={user.name} />
                     <AvatarFallback className='bg-primary text-primary-foreground'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
             </div>
