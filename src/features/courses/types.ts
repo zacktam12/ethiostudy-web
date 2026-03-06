@@ -75,6 +75,7 @@ export interface Course {
   requirements: string[];
   learningOutcomes: string[];
   thumbnailUrl: string;
+  thumbnail?: string;
   previewVideoUrl: string | null;
   status: string;
   publishedAt: string;

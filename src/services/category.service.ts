@@ -7,10 +7,39 @@ interface ApiResponse<T> {
   success?: boolean;
 }
 
+interface PaginatedResponse<T> {
+  data: T;
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
 export const CategoryService = {
-  async getAll(): Promise<Category[]> {
-    const { data } = await api.get<ApiResponse<{ categories: Category[] }>>("/categories");
-    return data.data.categories;
+  async getAll(params?: { page?: number; limit?: number; search?: string }): Promise<PaginatedResponse<Category[]>> {
+    const query = new URLSearchParams();
+    if (params) {
+      if (params.page !== undefined) query.append('page', String(params.page));
+      if (params.limit !== undefined) query.append('limit', String(params.limit));
+      if (params.search) query.append('search', params.search);
+    }
+    const { data } = await api.get<any>(`/categories?${query.toString()}`);
+    
+    // Extact categories array aggressively
+    let payload = [];
+    if (Array.isArray(data)) payload = data;
+    else if (Array.isArray(data?.data)) payload = data.data;
+    else if (Array.isArray(data?.data?.categories)) payload = data.data.categories;
+    else if (Array.isArray(data?.categories)) payload = data.categories;
+
+    // Extract pagination meta safely
+    const meta = data?.meta || data?.pagination || data?.data?.pagination || { 
+      total: payload.length, page: params?.page || 1, limit: params?.limit || 10, totalPages: 1 
+    };
+
+    return { data: payload, meta };
   },
 
   async getById(id: string): Promise<Category> {

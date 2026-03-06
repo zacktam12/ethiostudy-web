@@ -107,31 +107,33 @@ export function ProfileHero({ user }: ProfileHeroProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 rounded-xl bg-white/10 px-6 py-4 backdrop-blur-sm">
-           <div className="flex flex-col items-center border-r border-white/20 pr-6">
-             <div className="flex items-center gap-2">
-               <BadgeCheck className="h-5 w-5 text-[#FDB022]" />
-               <span className="text-2xl font-bold">1</span>
+        {user.role !== "ADMIN" && (
+          <div className="flex items-center gap-4 rounded-xl bg-white/10 px-6 py-4 backdrop-blur-sm mt-6 md:mt-0">
+             <div className="flex flex-col items-center border-r border-white/20 pr-6">
+               <div className="flex items-center gap-2">
+                 <BadgeCheck className="h-5 w-5 text-[#FDB022]" />
+                 <span className="text-2xl font-bold">1</span>
+               </div>
+               <span className="text-xs uppercase tracking-wide text-gray-300">Badges Earned</span>
              </div>
-             <span className="text-xs uppercase tracking-wide text-gray-300">Badges Earned</span>
-           </div>
-           
-           <div className="flex flex-col items-center pl-2">
-             <div className="flex items-center gap-2">
-               <BookOpen className="h-5 w-5 text-[#C89DFD]" />
-               <span className="text-2xl font-bold">1</span>
+             
+             <div className="flex flex-col items-center pl-2">
+               <div className="flex items-center gap-2">
+                 <BookOpen className="h-5 w-5 text-[#C89DFD]" />
+                 <span className="text-2xl font-bold">1</span>
+               </div>
+               <span className="text-xs uppercase tracking-wide text-gray-300">Courses Completed</span>
              </div>
-             <span className="text-xs uppercase tracking-wide text-gray-300">Courses Completed</span>
-           </div>
 
-           <div className="flex flex-col items-center border-l border-white/20 pl-6">
-             <div className="flex items-center gap-2">
-               <GraduationCap className="h-5 w-5 text-[#4ade80]" />
-               <span className="text-2xl font-bold">{user.enrollmentCount !== undefined ? user.enrollmentCount : 2}</span>
+             <div className="flex flex-col items-center border-l border-white/20 pl-6">
+               <div className="flex items-center gap-2">
+                 <GraduationCap className="h-5 w-5 text-[#4ade80]" />
+                 <span className="text-2xl font-bold">{user.enrollmentCount !== undefined ? user.enrollmentCount : 2}</span>
+               </div>
+               <span className="text-xs uppercase tracking-wide text-gray-300">Total Enrollments</span>
              </div>
-             <span className="text-xs uppercase tracking-wide text-gray-300">Total Enrollments</span>
-           </div>
-        </div>
+          </div>
+        )}
 
       </div>
     </div>

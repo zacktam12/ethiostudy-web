@@ -2,115 +2,169 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Users, Settings, User, Book } from "lucide-react";
+import { useState } from "react";
+import {
+  LayoutDashboard,
+  Users,
+  Settings,
+  User,
+  Book,
+  ShieldCheck,
+  Activity,
+  UserCheck,
+  DollarSign,
+  Bell,
+  LogOut
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { cn, getAvatarUrl } from "@/lib/utils";
+import { useAdminCourses } from "@/features/admin/hooks/useAdminCourses";
+import { useAdminVerifications } from "@/features/admin/hooks/useAdminVerifications";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+
+interface NavItem {
+  title: string;
+  href: string;
+  icon: React.ElementType;
+  badge?: number | string;
+  badgeColor?: string;
+}
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const { user } = useAuth();
+
+  const { data: pendingCoursesData } = useAdminCourses({ status: 'PENDING_REVIEW', limit: 1 });
+  const { data: verifications } = useAdminVerifications({ limit: 1 });
+
+  const pendingCoursesCount = pendingCoursesData?.pagination.total || 0;
+  const pendingVerificationsCount = verifications?.pagination?.total 
+    || verifications?.verifications?.filter(v => v.status.toLowerCase() === "pending" || v.status.toLowerCase() === "pending_review").length 
+    || 0;
+
+  const navItems: NavItem[] = [
+    { title: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+    { title: "User Management", href: "/admin/users", icon: Users},
+    { title: "Teacher Verification", href: "/admin/teacher-verification", icon: UserCheck, badge: pendingVerificationsCount > 0 ? pendingVerificationsCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
+    { title: "Course Moderation", href: "/admin/course-moderation", icon: ShieldCheck, badge: pendingCoursesCount > 0 ? pendingCoursesCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
+    { title: "Categories", href: "/admin/categories", icon: Book },
+    { title: "Analytics", href: "/admin/analytics", icon: Activity },
+    { title: "Payouts", href: "/admin/payouts", icon: DollarSign, badge: 12, badgeColor: "bg-primary text-primary-foreground" },
+  ];
+
+  const bottomNavItems: NavItem[] = [
+    { title: "Profile", href: "/admin/profile", icon: User },
+    { title: "Settings", href: "/admin/settings", icon: Settings },
+  ];
+
+  const isActive = (href: string) => pathname?.startsWith(href);
 
   return (
     <div className="w-16 h-full hidden md:block relative z-40">
-      <aside className="group fixed left-0 top-0 h-full w-16 hover:w-64 bg-sidebar text-sidebar-foreground shadow-md flex flex-col transition-all duration-300 ease-in-out overflow-hidden border-r border-sidebar-border z-50">
-        <div className="relative p-4 flex flex-col items-center justify-center h-20 border-b border-sidebar-border whitespace-nowrap overflow-hidden flex-shrink-0">
+      <aside
+        className={cn(
+          "group fixed left-0 top-0 h-full w-16 hover:w-64 bg-sidebar text-sidebar-foreground shadow-md flex flex-col transition-all duration-300 ease-in-out overflow-hidden border-r border-sidebar-border z-50"
+        )}
+        onMouseEnter={() => setIsExpanded(true)}
+        onMouseLeave={() => setIsExpanded(false)}
+      >
+        {/* Logo/Header */}
+        <div className="relative p-4 flex flex-col items-center justify-center h-20 border-b border-sidebar-border">
           <Link href="/admin/dashboard" className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 text-sidebar-foreground">
-             {/* eslint-disable-next-line @next/next/no-img-element */}
-             <img src="/logo.png" alt="EthioStudy" className="h-8 w-8 object-contain bg-white rounded-full p-0.5" />
-             <span className="font-bold text-lg">EthioStudy</span>
+            <img src="/logo.png" alt="EthioStudy" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 shadow-sm" />
+            <span className="font-bold text-lg">EthioStudy</span>
           </Link>
           <span className="text-xs uppercase tracking-wider text-muted-foreground mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
-             Admin
+            Admin
           </span>
 
-          {/* Collapsed view icon/brand */}
+          {/* Collapsed logo */}
           <Link href="/admin/dashboard" className="absolute left-0 top-0 w-full h-full flex flex-col items-center justify-center group-hover:hidden transition-opacity duration-300">
-             {/* eslint-disable-next-line @next/next/no-img-element */}
-             <img src="/logo.png" alt="ES" className="h-8 w-8 object-contain bg-white rounded-full p-0.5" />
-             <span className="text-[10px] font-bold text-muted-foreground mt-0.5">ADM</span>
+            <img src="/logo.png" alt="ES" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 shadow-sm" />
+            <span className="text-[10px] font-bold text-muted-foreground mt-0.5">ADM</span>
           </Link>
         </div>
+
+        {/* Navigation */}
         <nav className="flex-1 p-2 overflow-y-auto overflow-x-hidden">
           <ul className="space-y-2">
-            <li>
-              <Link
-                href="/admin/dashboard"
-                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname === "/admin/dashboard" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
-                }`}
-                title="Dashboard"
-              >
-                <div className="flex-shrink-0">
-                  <LayoutDashboard className="w-6 h-6" />
-                </div>
-                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
-                  Dashboard
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/admin/users"
-                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname?.startsWith("/admin/users") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
-                }`}
-                title="Users"
-              >
-                <div className="flex-shrink-0">
-                  <Users className="w-6 h-6" />
-                </div>
-                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
-                  Users
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/admin/settings"
-                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname?.startsWith("/admin/settings") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
-                }`}
-                title="Settings"
-              >
-                <div className="flex-shrink-0">
-                  <Settings className="w-6 h-6" />
-                </div>
-                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
-                  Settings
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/admin/profile"
-                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname?.startsWith("/admin/profile") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
-                }`}
-                title="Profile"
-              >
-                <div className="flex-shrink-0">
-                  <User className="w-6 h-6" />
-                </div>
-                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
-                  Profile
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/admin/categories"
-                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
-                  pathname?.startsWith("/admin/categories") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
-                }`}
-                title="Categories"
-              >
-                <div className="flex-shrink-0">
-                  <Book className="w-6 h-6" />
-                </div>
-                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
-                  Categories
-                </span>
-              </Link>
-            </li>
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={cn(
+                    "flex items-center p-2 rounded-lg transition-all duration-200 whitespace-nowrap overflow-hidden relative",
+                    isActive(item.href) ? "bg-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  )}
+                >
+                  <div className="flex-shrink-0 relative">
+                    <item.icon className="w-6 h-6" />
+                    {/* Small badge dot for collapsed view */}
+                    {item.badge && !isExpanded && (
+                      <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary" />
+                    )}
+                  </div>
+                  {isExpanded && (
+                    <div className="flex items-center justify-between w-full ml-4">
+                      <span>{item.title}</span>
+                      {item.badge && (
+                        <Badge className={cn("text-[10px] h-5 px-2 font-semibold", item.badgeColor)}>{item.badge}</Badge>
+                      )}
+                    </div>
+                  )}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
+
+        {/* Bottom section */}
+        <div className="border-t border-sidebar-border p-3 flex flex-col gap-3">
+          {/* Notification */}
+          {isExpanded && (
+            <Link href="/admin/notifications" className="flex items-center justify-between p-2 bg-sidebar-accent/10 hover:bg-sidebar-accent/20 rounded-lg">
+              <div className="flex items-center gap-3">
+                <Bell className="w-5 h-5" />
+                <span className="text-sm font-medium">Notifications</span>
+              </div>
+              <Badge className="bg-primary text-primary-foreground text-[10px] h-5 px-2 rounded-full">3</Badge>
+            </Link>
+          )}
+
+  
+          {isExpanded && (
+            <div className="flex flex-col gap-2">
+              {bottomNavItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                >
+                  <item.icon className="w-5 h-5" />
+                  <span className="text-sm font-medium">{item.title}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+          <div className={cn("flex items-center justify-between")}>
+            <div className="flex items-center gap-2 mt-6">
+              <Avatar className="h-8 w-8 border-2 border-sidebar-accent/20">
+                <AvatarImage src={getAvatarUrl(user?.avatarUrl)} />
+                <AvatarFallback>{user?.name?.charAt(0).toUpperCase() || "AD"}</AvatarFallback>
+              </Avatar>
+              {isExpanded && (
+                <div>
+                  <p className="text-sm font-semibold truncate max-w-[120px]">{user?.name || "Admin User"}</p>
+                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">{user?.email || "admin@ethiostudy.com"}</p>
+                </div>
+              )}
+            </div>
+            {isExpanded && <LogOut className="w-5 h-5 text-muted-foreground cursor-pointer" />}
+          </div>
+        </div>
       </aside>
     </div>
   );
