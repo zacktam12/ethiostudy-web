@@ -40,7 +40,7 @@ export function CourseCard({ course }: CourseCardProps) {
               <div className="w-px h-8 bg-border/60 mx-1" />
               <div className="flex flex-col items-end">
                 <span className="text-muted-foreground text-xs font-medium">Revenue</span>
-                <span className="font-bold text-foreground">${course.revenue?.toLocaleString() ?? 0}</span>
+                <span className="font-bold text-foreground">ETB {course.revenue?.toLocaleString() ?? 0}</span>
               </div>
             </div>
           )}

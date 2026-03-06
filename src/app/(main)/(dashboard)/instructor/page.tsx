@@ -1,11 +1,11 @@
 "use client";
 
-import { Activity, useState } from "react";
+import { useState } from "react";
 import RoleGuard from "@/features/auth/components/RoleGuard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Plus, MoreVertical, DollarSign, TrendingUp, ChevronRight, Download, FileText, Calendar, Users, Star, ChevronLeft, BookOpen, Trash2, Archive, Copy, BarChart, Edit, Eye, Clock, PlayCircle, Filter } from "lucide-react";
+import { Plus, MoreVertical, DollarSign, TrendingUp, ChevronRight, Download, FileText, Calendar, Users, Star, ChevronLeft, BookOpen, Trash2, Archive, Copy, BarChart, Edit, Eye, Clock, PlayCircle, Filter, Loader2, Activity } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -13,32 +13,14 @@ import Link from "next/link";
 import { CourseImage } from "@/components/ui/course-image";
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-// Mock Data
-const earningsDataDaily = [
-  { name: "Mon", total: 120 },
-  { name: "Tue", total: 300 },
-  { name: "Wed", total: 250 },
-  { name: "Thu", total: 400 },
-  { name: "Fri", total: 350 },
-  { name: "Sat", total: 500 },
-  { name: "Sun", total: 450 },
-];
+import { useTeacherAnalytics } from "@/features/teacher/hooks/useTeacherAnalytics";
+import { formatCurrency, formatNumber } from "@/utils/format.utils";
+import { getTimeRangeDates } from "@/utils/date.utils";
+import { AnalyticsTimeRange } from "@/features/teacher/types";
 
-const earningsData30Days = [
-  { name: "Week 1", total: 1000 },
-  { name: "Week 2", total: 1200 },
-  { name: "Week 3", total: 900 },
-  { name: "Week 4", total: 1500 },
-];
-
-const earningsDataYear = [
-  { name: "Q1", total: 1000 },
-  { name: "Q2", total: 1500 },
-  { name: "Q3", total: 1200 },
-  { name: "Q4", total: 2000 },
-];
-
+// Keep recent feedback mock since teacher endpoint doesn't emit it globally
 const recentFeedback = [
   {
     id: 1,
@@ -66,52 +48,90 @@ const recentFeedback = [
   },
 ];
 
-const recentCourses = [
-  {
-    id: "1",
-    title: "Introduction to Mathematics",
-    subtitle: "Grade 11 • Updated 2 days ago",
-    price: "ETB 450",
-    students: "234 Enrolled",
-    status: "Published",
-    image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&q=80",
-  },
-  {
-    id: "2",
-    title: "Physics Grade 12 - Mechanics",
-    subtitle: "Grade 12 • Updated 5 days ago",
-    price: "ETB 600",
-    students: "120 Enrolled",
-    status: "Published",
-    image: "https://images.unsplash.com/photo-1603126859563-305f6e80b8fc?w=800&q=80",
-  },
-  {
-    id: "3",
-    title: "Chemistry Basics",
-    subtitle: "University Prep • Created yesterday",
-    price: "Free",
-    students: "-",
-    status: "Draft",
-    image: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&q=80",
-  },
-];
-
 export default function InstructorDashboard() {
-  const [chartPeriod, setChartPeriod] = useState<"Daily" | "30 Days" | "Year">("Daily");
+  const [chartPeriod, setChartPeriod] = useState<"Weekly" | "30 Days" | "Year" | "Custom">("30 Days");
   const [courseFilter, setCourseFilter] = useState<"All" | "Published" | "Drafts">("All");
 
-  const filteredCourses = recentCourses.filter(course => {
+  const [tempCustomDate, setTempCustomDate] = useState({
+    start: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    end: new Date().toISOString().split('T')[0],
+  });
+  
+  const [customDate, setCustomDate] = useState({
+    start: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    end: new Date().toISOString().split('T')[0],
+  });
+
+  const handleApplyCustomDate = () => {
+    setCustomDate(tempCustomDate);
+  };
+
+  const timeRangeMap: Record<string, AnalyticsTimeRange> = {
+    "Weekly": "7days",
+    "30 Days": "30days",
+    "Year": "year"
+  };
+
+  let startDate: string | undefined;
+  let endDate: string | undefined;
+
+  if (chartPeriod === "Custom") {
+    startDate = customDate.start;
+    endDate = customDate.end;
+  } else {
+    const dates = getTimeRangeDates(timeRangeMap[chartPeriod] || "7days");
+    startDate = dates.startDate;
+    endDate = dates.endDate;
+  }
+  
+  const { data: analyticsData, isLoading } = useTeacherAnalytics({
+    startDate,
+    endDate,
+    groupBy: chartPeriod === "Year" ? "monthly" : "daily"
+  });
+
+  if (isLoading || !analyticsData) {
+    return (
+      <div className="w-full h-[70vh] flex flex-col items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-muted-foreground mt-4 font-medium">Loading your dashboard...</p>
+      </div>
+    );
+  }
+
+  const stats = analyticsData.stats || {
+    totalRevenue: analyticsData.totalRevenue || 0,
+    totalEnrollments: analyticsData.totalEnrollments || 0,
+    totalStudents: analyticsData.totalStudents || 0,
+    averageRating: analyticsData.averageRating || 0,
+  };
+
+  const filteredCourses = (analyticsData.courseStats || []).filter(course => {
+    // Backend doesn't explicitly return course status in `courseStats` for TeacherAnalytics API,
+    // We assume they're generally published if they have enrollments/revenue, or we mock it.
+    // For now we treat them all as "Published" if revenue > 0 else "Draft" for demo if not provided.
+    const mockStatus = course.revenue > 0 ? "Published" : "Draft";
     if (courseFilter === "All") return true;
-    if (courseFilter === "Published") return course.status === "Published";
-    if (courseFilter === "Drafts") return course.status === "Draft";
+    if (courseFilter === "Published") return mockStatus === "Published";
+    if (courseFilter === "Drafts") return mockStatus === "Draft";
     return true;
   });
 
-  const chartData = chartPeriod === "Daily" ? earningsDataDaily : chartPeriod === "30 Days" ? earningsData30Days : earningsDataYear;
+  const chartData = (analyticsData.revenueTrend || []).map((d) => ({
+    name: d.date,
+    total: d.revenue
+  }));
+
+  const comparison = analyticsData.comparison || {
+    enrollmentGrowthRate: 0,
+    revenueGrowthRate: 0,
+    previousPeriodEnrollments: 0,
+    previousPeriodRevenue: 0
+  };
 
   return (
     <RoleGuard allowedRoles={["TEACHER", "INSTRUCTOR"]}>
-      <div className="space-y-6 pb-12 w-full mx-auto px-2">
+      <div className="space-y-6 pb-12 w-full mx-auto px-2 animate-in fade-in">
         
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
@@ -119,11 +139,51 @@ export default function InstructorDashboard() {
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard Overview</h1>
             <p className="text-muted-foreground mt-1">Here is an overview of your performance and courses.</p>
           </div>
-          <Button asChild className="bg-primary  hover:bg-primary/80 text-primary-foreground shadow-sm transition-all duration-200">
-            <Link href="/instructor/courses/create">
-              <Plus className="mr-2 h-4 w-4" /> Create New Course
-            </Link>
-          </Button>
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+            {/* Period Dropdown Selector */}
+            <Select value={chartPeriod} onValueChange={(val: any) => setChartPeriod(val)}>
+              <SelectTrigger className="w-[140px] bg-muted/60 border-border/50 text-xs h-9">
+                <SelectValue placeholder="Select range" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Weekly" className="text-xs">Weekly</SelectItem>
+                <SelectItem value="30 Days" className="text-xs">Last 30 Days</SelectItem>
+                <SelectItem value="Year" className="text-xs">This Year</SelectItem>
+                <SelectItem value="Custom" className="text-xs">Custom Range</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {chartPeriod === "Custom" && (
+              <div className="flex items-center gap-2 bg-muted/30 p-1.5 rounded-lg border border-border/50 text-xs">
+                <input 
+                  type="date"
+                  value={tempCustomDate.start}
+                  onChange={(e) => setTempCustomDate(prev => ({ ...prev, start: e.target.value }))}
+                  className="bg-transparent border-none outline-none text-muted-foreground cursor-pointer"
+                />
+                <span className="text-muted-foreground">-</span>
+                <input 
+                  type="date"
+                  value={tempCustomDate.end}
+                  onChange={(e) => setTempCustomDate(prev => ({ ...prev, end: e.target.value }))}
+                  className="bg-transparent border-none outline-none text-muted-foreground cursor-pointer"
+                />
+                <Button 
+                  size="sm" 
+                  onClick={handleApplyCustomDate} 
+                  className="h-6 px-2 text-[10px] ml-1 bg-primary hover:bg-primary/90 text-primary-foreground"
+                >
+                  Apply
+                </Button>
+              </div>
+            )}
+
+            <Button asChild className="bg-primary hover:bg-primary/80 text-primary-foreground shadow-sm transition-all duration-200">
+              <Link href="/instructor/courses/create">
+                <Plus className="mr-2 h-4 w-4" /> Create New Course
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* Overview Stats Cards */}
@@ -133,10 +193,10 @@ export default function InstructorDashboard() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">ETB 45,200</div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
-                <TrendingUpIcon className="h-3 w-3 mr-1" />
-                +15% this month
+              <div className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalRevenue)}</div>
+              <p className={`text-xs ${comparison.revenueGrowthRate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-medium mt-1 flex items-center`}>
+                <TrendingUpIcon className={`h-3 w-3 mr-1 ${comparison.revenueGrowthRate < 0 && 'rotate-180'}`} />
+                {comparison.revenueGrowthRate > 0 ? '+' : ''}{comparison.revenueGrowthRate}% vs last period
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-green-500 rounded-lg flex items-center justify-center">
@@ -149,10 +209,10 @@ export default function InstructorDashboard() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Total Enrollments</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">1,250</div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
-                 <TrendingUpIcon className="h-3 w-3 mr-1" />
-                 +5% this week
+              <div className="text-2xl font-bold text-foreground">{formatNumber(stats.totalEnrollments)}</div>
+              <p className={`text-xs ${comparison.enrollmentGrowthRate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-medium mt-1 flex items-center`}>
+                 <TrendingUpIcon className={`h-3 w-3 mr-1 ${comparison.enrollmentGrowthRate < 0 && 'rotate-180'}`} />
+                 {comparison.enrollmentGrowthRate > 0 ? '+' : ''}{comparison.enrollmentGrowthRate}% vs last period
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-blue-500 rounded-lg flex items-center justify-center">
@@ -165,10 +225,9 @@ export default function InstructorDashboard() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Active Students</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">850</div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
-                  <TrendingUpIcon className="h-3 w-3 mr-1" />
-                  +12% vs last month
+              <div className="text-2xl font-bold text-foreground">{formatNumber(stats.totalStudents)}</div>
+              <p className="text-xs text-muted-foreground font-medium mt-1 flex items-center">
+                  Total unique students
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-purple-500 rounded-lg flex items-center justify-center">
@@ -181,11 +240,15 @@ export default function InstructorDashboard() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Avg. Rating</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">4.8 <span className="text-yellow-400 text-sm align-middle leading-none">★★★★★</span></div>
-              <p className="text-xs text-muted-foreground mt-1">24 new reviews</p>
+              <div className="text-2xl font-bold text-foreground">{stats.averageRating.toFixed(1)} <span className="text-amber-400 text-sm align-middle leading-none shrink-0">
+                {Array(5).fill(0).map((_, i) => (
+                  <Star key={i} className={`h-4 w-4 inline ${i < Math.floor(stats.averageRating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`} />
+                ))}
+              </span></div>
+              <p className="text-xs text-muted-foreground mt-1">across all courses</p>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-yellow-500 rounded-lg flex items-center justify-center">
-              <Star className="h-5 w-5" />
+            <div className="absolute right-6 top-6 p-3 text-amber-600 bg-amber-100 rounded-lg flex items-center justify-center">
+              <Star className="h-5 w-5 fill-amber-500" />
             </div>
           </Card>
         </div>
@@ -209,46 +272,6 @@ export default function InstructorDashboard() {
     </div>
     
     <div className="flex items-center gap-2">
-      {/* Period Selector */}
-      <div className="flex bg-muted/60 rounded-lg p-1 border border-border/50">
-        <button 
-          onClick={() => setChartPeriod("Daily")}
-          className={`
-            px-3 py-1.5 text-xs font-medium rounded-md transition-all
-            ${chartPeriod === "Daily" 
-              ? "bg-primary text-primary-foreground shadow-sm" 
-              : "text-muted-foreground hover:text-foreground hover:bg-background/50"
-            }
-          `}
-        >
-          Daily
-        </button>
-        <button 
-          onClick={() => setChartPeriod("30 Days")}
-          className={`
-            px-3 py-1.5 text-xs font-medium rounded-md transition-all
-            ${chartPeriod === "30 Days" 
-              ? "bg-primary text-primary-foreground shadow-sm" 
-              : "text-muted-foreground hover:text-foreground hover:bg-background/50"
-            }
-          `}
-        >
-          30 Days
-        </button>
-        <button 
-          onClick={() => setChartPeriod("Year")}
-          className={`
-            px-3 py-1.5 text-xs font-medium rounded-md transition-all
-            ${chartPeriod === "Year" 
-              ? "bg-primary text-primary-foreground shadow-sm" 
-              : "text-muted-foreground hover:text-foreground hover:bg-background/50"
-            }
-          `}
-        >
-          Year
-        </button>
-      </div>
-
       {/* More Options Dropdown */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -261,14 +284,6 @@ export default function InstructorDashboard() {
             <Download className="h-3.5 w-3.5 mr-2" />
             Download CSV
           </DropdownMenuItem>
-          <DropdownMenuItem className="text-xs">
-            <FileText className="h-3.5 w-3.5 mr-2" />
-            View Report
-          </DropdownMenuItem>
-          <DropdownMenuItem className="text-xs">
-            <Calendar className="h-3.5 w-3.5 mr-2" />
-            Custom Range
-          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -280,35 +295,17 @@ export default function InstructorDashboard() {
       <div className="flex items-center gap-3">
         <div className="flex flex-col">
           <span className="text-xs text-muted-foreground">Total Earnings</span>
-          <span className="text-xl font-bold text-foreground">$45,200</span>
+          <span className="text-xl font-bold text-foreground">{formatCurrency(stats.totalRevenue)}</span>
         </div>
-        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-xs">
-          <TrendingUp className="h-3 w-3 mr-1" />
-          +15.3%
+        <Badge variant="outline" className={`${comparison.revenueGrowthRate >= 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'} text-xs`}>
+          <TrendingUp className={`h-3 w-3 mr-1 ${comparison.revenueGrowthRate < 0 && 'rotate-180'}`} />
+          {comparison.revenueGrowthRate > 0 ? '+' : ''}{comparison.revenueGrowthRate}%
         </Badge>
-      </div>
-      <div className="w-px h-8 bg-border/50" />
-      <div className="flex items-center gap-3">
-        <div className="flex flex-col">
-          <span className="text-xs text-muted-foreground">Average</span>
-          <span className="text-lg font-semibold text-foreground">$1,506/day</span>
-        </div>
       </div>
     </div>
 
     {/* Chart Area */}
     <div className="h-[280px] w-full mt-2 relative">
-      {/* Grid Lines */}
-      <div className="absolute inset-0 pointer-events-none">
-        {[0, 1, 2, 3].map((i) => (
-          <div 
-            key={i} 
-            className="absolute w-full border-t border-dashed border-border/20"
-            style={{ bottom: `${i * 25}%` }}
-          />
-        ))}
-      </div>
-
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={chartData}
@@ -336,7 +333,7 @@ export default function InstructorDashboard() {
             className="text-muted-foreground text-xs"
             tickLine={false} 
             axisLine={false}
-            tickFormatter={(value: number) => `$${value.toLocaleString()}`}
+            tickFormatter={(value: number) => `ETB ${value.toLocaleString()}`}
             tick={{ fill: 'currentColor', fontSize: 11 }}
             dx={-10}
           />
@@ -369,21 +366,10 @@ export default function InstructorDashboard() {
               fill: "#10b981", 
               stroke: "hsl(var(--background))", 
               strokeWidth: 3,
-              className: "drop-shadow-md"
             }}
           />
         </AreaChart>
       </ResponsiveContainer>
-    </div>
-
-    {/* Footer Stats */}
-    <div className="border-t border-border/50 mt-4 px-6 py-3 bg-muted/10 rounded-b-lg">
-      <div className="text-right text-xs">
-        <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-primary">
-          View Details
-          <ChevronRight className="h-3 w-3" />
-        </Button>
-      </div>
     </div>
   </CardContent>
 </Card>
@@ -411,7 +397,7 @@ export default function InstructorDashboard() {
                         <p className="text-sm font-medium leading-none text-foreground truncate">
                           {feedback.student}
                         </p>
-                        <div className="flex text-yellow-400 text-[10px] ml-2 shrink-0">
+                        <div className="flex text-amber-400 text-[10px] ml-2 shrink-0">
                            {Array(5).fill(0).map((_, i) => (
                              <Star key={i} className={`h-3 w-3 ${i < feedback.rating ? 'fill-current' : 'text-muted'}`} />
                            ))}
@@ -450,9 +436,9 @@ export default function InstructorDashboard() {
       {/* Filter Tabs */}
       <div className="flex bg-muted/40 rounded-lg p-1 border border-border/50">
         {[
-          { label: "All", value: "All", count: recentCourses.length },
-          { label: "Published", value: "Published", count: recentCourses.filter(c => c.status === "Published").length },
-          { label: "Drafts", value: "Drafts", count: recentCourses.filter(c => c.status === "Draft").length },
+          { label: "All", value: "All" },
+          { label: "Published", value: "Published" },
+          { label: "Drafts", value: "Drafts" },
         ].map((filter) => (
           <button
             key={filter.value}
@@ -466,32 +452,14 @@ export default function InstructorDashboard() {
             `}
           >
             {filter.label}
-            <span className={`
-              text-[10px] px-1.5 py-0.5 rounded-full
-              ${courseFilter === filter.value 
-                ? "bg-white/20 text-white" 
-                : "bg-muted text-muted-foreground"
-              }
-            `}>
-              {filter.count}
-            </span>
           </button>
         ))}
       </div>
 
-      {/* Action Buttons */}
       <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
-          <Filter className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
-          <Download className="h-4 w-4" />
-        </Button>
         <Link href="/instructor/courses/create">
         <Button size="sm" className="h-8 gap-1 bg-primary hover:bg-primary/90 text-xs font-medium">
-        
           <Plus className="h-3.5 w-3.5" />
-
           New Course
         </Button>
         </Link>
@@ -513,7 +481,7 @@ export default function InstructorDashboard() {
             <TableHead className="text-xs font-semibold text-muted-foreground tracking-wider">
               <div className="flex items-center gap-2">
                 <DollarSign className="h-3.5 w-3.5" />
-                PRICE
+                REVENUE
               </div>
             </TableHead>
             <TableHead className="text-xs font-semibold text-muted-foreground tracking-wider">
@@ -536,207 +504,74 @@ export default function InstructorDashboard() {
         
         <TableBody>
           {filteredCourses.length > 0 ? (
-            filteredCourses.map((course) => (
+            filteredCourses.map((course) => {
+              const mockStatus = course.revenue > 0 ? "Published" : "Draft";
+              return (
               <TableRow 
-                key={course.id} 
+                key={course.courseId} 
                 className="border-border/30 hover:bg-muted/30 transition-colors group"
               >
                 <TableCell className="font-medium py-4 pl-6">
                   <div className="flex items-center gap-4">
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0 border border-border/50 shadow-sm bg-gradient-to-br from-muted to-muted/50 group-hover:shadow-md transition-all">
-                      <CourseImage 
-                        src={course.image} 
-                        alt={course.title} 
-                        fill 
-                        className="object-cover group-hover:scale-105 transition-transform duration-300" 
-                      />
-                      {/* Play Icon Overlay */}
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                        <PlayCircle className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                    </div>
-                    
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-semibold text-foreground truncate">
-                          {course.title}
-                        </h4>
-                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 bg-muted/50 border-border/50">
-                          {course.level}
-                        </Badge>
+                        <Link href={`/instructor/courses/${course.courseId}/analytics`} className="hover:underline">
+                          <h4 className="text-sm font-semibold text-foreground truncate">
+                            {course.title}
+                          </h4>
+                        </Link>
                       </div>
                       <p className="text-xs text-muted-foreground truncate mt-0.5 flex items-center gap-2">
-                        <span>{course.subtitle}</span>
-                        <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                        <Clock className="h-3 w-3" />
-                        <span>Updated {course.lastUpdated}</span>
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        <span>{course.rating.toFixed(1)}</span>
                       </p>
                     </div>
                   </div>
                 </TableCell>
                 
                 <TableCell className="py-4">
-                  <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-foreground">{course.price}</span>
-                    {course.originalPrice && (
-                      <span className="text-[10px] text-muted-foreground line-through">
-                        {course.originalPrice}
-                      </span>
-                    )}
-                  </div>
+                  <span className="text-sm font-semibold text-foreground">{formatCurrency(course.revenue)}</span>
                 </TableCell>
                 
                 <TableCell className="py-4">
                   <div className="flex flex-col">
-                    <span className="text-sm font-medium text-foreground">{course.students}</span>
+                    <span className="text-sm font-medium text-foreground">{formatNumber(course.enrollments)}</span>
                     <span className="text-[10px] text-muted-foreground">enrolled</span>
                   </div>
                 </TableCell>
                 
                 <TableCell className="py-4">
-                  <div className="flex items-center gap-2">
-                    <Badge 
-                      variant="secondary" 
-                      className={`
-                        font-medium text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5
-                        ${course.status === 'Published' 
-                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/50' 
-                          : 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400 border border-amber-200/50 dark:border-amber-800/50'
-                        }
-                      `}
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${course.status === 'Published' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-                      {course.status}
-                    </Badge>
-                    
-                    {course.status === 'Published' && (
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-5 bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400">
-                        Live
-                      </Badge>
-                    )}
-                  </div>
+                  <Badge variant="secondary" className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/50">
+                    {mockStatus}
+                  </Badge>
                 </TableCell>
                 
                 <TableCell className="text-right py-4 pr-6">
                   <div className="flex items-center justify-end gap-1">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-8 w-8 text-muted-foreground hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/50"
-                      title="Preview Course"
-                    >
-                      <Eye className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-emerald-500" asChild>
+                      <Link href={`/instructor/courses/${course.courseId}/edit`}>
+                        <Edit className="h-4 w-4" />
+                      </Link>
                     </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-8 w-8 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
-                      title="Edit Course"
-                    >
-                      <Edit className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-amber-500" asChild>
+                      <Link href={`/instructor/courses/${course.courseId}/analytics`}>
+                        <BarChart className="h-4 w-4" />
+                      </Link>
                     </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-8 w-8 text-muted-foreground hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/50"
-                      title="Analytics"
-                    >
-                      <BarChart className="h-4 w-4" />
-                    </Button>
-                    
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem className="text-xs gap-2">
-                          <Copy className="h-3.5 w-3.5" />
-                          Duplicate Course
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs gap-2">
-                          <Archive className="h-3.5 w-3.5" />
-                          Archive
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-xs gap-2 text-red-600">
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Delete Course
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
                   </div>
                 </TableCell>
               </TableRow>
-            ))
+            )})
           ) : (
             <TableRow>
-              <TableCell colSpan={5} className="text-center py-12">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-                    <BookOpen className="h-8 w-8 text-muted-foreground/50" />
-                  </div>
-                  <h4 className="text-sm font-medium text-foreground">No courses found</h4>
-                  <p className="text-xs text-muted-foreground max-w-xs">
-                    {courseFilter !== "All" 
-                      ? `You don't have any ${courseFilter.toLowerCase()} courses yet.` 
-                      : "Get started by creating your first course."}
-                  </p>
-                  <Button size="sm" className="mt-2 gap-2">
-                    <Plus className="h-4 w-4" />
-                    Create New Course
-                  </Button>
-                </div>
+              <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
+                No courses matched your filters.
               </TableCell>
             </TableRow>
           )}
         </TableBody>
       </Table>
     </div>
-
-    {/* Footer with Pagination/View All */}
-    {filteredCourses.length > 0 && (
-      <div className="flex items-center justify-between px-6 py-4 border-t border-border/50 bg-muted/10 rounded-b-lg">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>Showing</span>
-          <span className="font-medium text-foreground">1-{Math.min(filteredCourses.length, 5)}</span>
-          <span>of</span>
-          <span className="font-medium text-foreground">{filteredCourses.length}</span>
-          <span>courses</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="h-8 w-8 p-0" disabled>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm" className="h-8 w-8 p-0 bg-primary text-primary-foreground">
-            1
-          </Button>
-          <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-            2
-          </Button>
-          <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-            3
-          </Button>
-          <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-
-        <Button 
-          variant="ghost" 
-          className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 h-8 px-4 gap-1"
-        >
-          View All Courses
-          <ChevronRight className="h-3.5 w-3.5" />
-        </Button>
-      </div>
-    )}
   </CardContent>
 </Card>
 
@@ -747,19 +582,7 @@ export default function InstructorDashboard() {
 
 function TrendingUpIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="lucide lucide-trending-up"
-    >
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`lucide lucide-trending-up ${props.className}`}>
       <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
       <polyline points="16 7 22 7 22 13" />
     </svg>
