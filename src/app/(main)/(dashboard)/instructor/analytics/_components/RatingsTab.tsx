@@ -1,42 +1,49 @@
 "use client";
 
 import React from "react";
-import { Star, ThumbsUp, MessageCircle } from "lucide-react";
+import { Star, BookOpen } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-import { MOCK_ANALYSIS_METRICS as metrics,
-  mockRatingDistribution,
-  mockReviews } from "./mockAnalsisData";
+import { mockReviews } from "./mockAnalsisData";
+import { TeacherAnalyticsData } from "@/features/teacher/types";
 
-export function RatingsTab() {
+export function RatingsTab({ analyticsData }: { analyticsData: TeacherAnalyticsData }) {
+  const averageRating = analyticsData.stats?.averageRating ?? analyticsData.averageRating ?? 0;
+  const courseStats = analyticsData.courseStats || [];
+
   return (
     <div className="pt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <Card className="pt-6 border-border/50 shadow-sm">
+      <Card className="pt-6 border-border/50 shadow-sm flex flex-col">
         <CardHeader>
-          <CardTitle className="text-lg font-semibold">Rating Overview</CardTitle>
+          <CardTitle className="text-lg font-semibold">Teacher Global Rating</CardTitle>
+          <CardDescription>Aggregate performance</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex flex-col items-center justify-center p-6 bg-amber-500/5 rounded-xl border border-amber-500/10">
-            <div className="text-5xl font-bold text-foreground mb-2">{metrics.averageRating.toFixed(1)}</div>
+        <CardContent className="space-y-6 flex-1 flex flex-col">
+          <div className="flex flex-col items-center justify-center p-6 bg-amber-500/5 rounded-xl border border-amber-500/10 mb-6">
+            <div className="text-5xl font-bold text-foreground mb-2">{averageRating.toFixed(1)}</div>
             <div className="flex items-center gap-1 mb-3">
               {Array(5).fill(0).map((_, i) => (
-                <Star key={i} className={`h-6 w-6 ${i < Math.floor(metrics.averageRating) ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground/30'}`} />
+                <Star key={i} className={`h-6 w-6 ${i < Math.floor(averageRating) ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground/30'}`} />
               ))}
             </div>
-            <div className="text-sm text-muted-foreground font-medium">Based on {metrics.totalReviews} reviews</div>
           </div>
 
-          <div className="space-y-3">
-            {mockRatingDistribution.map(row => (
-              <div key={row.star} className="flex items-center gap-3 text-sm">
-                <span className="flex items-center w-8 text-muted-foreground font-medium">
-                  {row.star} <Star className="h-3 w-3 ml-0.5" />
-                </span>
-                <Progress value={row.percent} className="h-2" />
-                <span className="w-8 text-right font-medium text-foreground">{row.percent}%</span>
+          <div className="space-y-4">
+            <h4 className="text-sm font-semibold text-foreground">Course-wise Ratings</h4>
+            {courseStats
+              .sort((a,b) => b.rating - a.rating)
+              .map(course => (
+              <div key={course.courseId} className="flex items-center justify-between text-sm py-2 border-b border-border/50 last:border-0">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-foreground font-medium truncate w-32" title={course.title}>{course.title}</span>
+                </div>
+                <div className="flex items-center gap-1 font-semibold">
+                  <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                  {course.rating.toFixed(1)}
+                </div>
               </div>
             ))}
           </div>
@@ -46,7 +53,7 @@ export function RatingsTab() {
       <Card className="pt-6 lg:col-span-2 border-border/50 shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Recent Reviews</CardTitle>
-          <CardDescription>Latest feedback from your students</CardDescription>
+          <CardDescription>Latest feedback from your students (Mock Data until API ready)</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">

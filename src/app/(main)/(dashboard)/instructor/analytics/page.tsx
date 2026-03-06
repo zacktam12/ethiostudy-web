@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { 
   DollarSign, 
   Users, 
@@ -37,22 +37,21 @@ import { RevenueTab } from "./_components/RevenueTab";
 import { StudentsTab } from "./_components/StudentsTab";
 import { RatingsTab } from "./_components/RatingsTab";
 import { PayoutsTab } from "./_components/PayoutsTab";
+import { useTeacherAnalytics } from "@/features/teacher/hooks/useTeacherAnalytics";
+import { formatCurrency } from "@/utils/format.utils";
+import { getTimeRangeDates } from "@/utils/date.utils";
+import { AnalyticsTimeRange } from "@/features/teacher/types";
 
 export default function PerformanceAnalysisPage() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [timeRange, setTimeRange] = useState("30days");
+  const [timeRange, setTimeRange] = useState<AnalyticsTimeRange>("30days");
   
-  // Toggle these constants to preview different UI states
-  const hasError = false; 
-  const hasData = true;
-
-  // Fake loading effect
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 600);
-    return () => clearTimeout(timer);
-  }, []);
+  const { startDate, endDate } = getTimeRangeDates(timeRange);
+  
+  const { data: analyticsData, isLoading, isError, refetch } = useTeacherAnalytics({
+    startDate,
+    endDate,
+    groupBy: timeRange === "7days" || timeRange === "30days" ? "daily" : "monthly"
+  });
 
   if (isLoading) {
     return (
@@ -67,7 +66,7 @@ export default function PerformanceAnalysisPage() {
     );
   }
 
-  if (hasError) {
+  if (isError) {
     return (
       <div className="w-full max-w-4xl mx-auto px-4 py-16">
         <Card className="border-destructive/20 bg-destructive/5">
@@ -77,9 +76,9 @@ export default function PerformanceAnalysisPage() {
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-foreground mb-2">Failed to load performance data</h2>
             <p className="text-muted-foreground max-w-md mx-auto mb-8">
-              You are not authorized to view this page, or an unexpected error occurred.
+              We couldn't load your analytics. Please try again.
             </p>
-            <Button onClick={() => window.location.reload()} className="gap-2">
+            <Button onClick={() => refetch()} className="gap-2">
               <RefreshCw className="h-4 w-4" />
               Try Again
             </Button>
@@ -89,7 +88,7 @@ export default function PerformanceAnalysisPage() {
     );
   }
 
-  if (!hasData) {
+  if (!analyticsData) {
     return (
       <div className="w-full max-w-4xl mx-auto px-4 flex flex-col items-center justify-center min-h-[70vh]">
         <div className="relative">
@@ -102,17 +101,23 @@ export default function PerformanceAnalysisPage() {
         <p className="text-muted-foreground max-w-md text-center mb-8">
           Once your students start enrolling and interacting with your courses, your performance metrics will appear here.
         </p>
-        <div className="flex gap-4">
-          <Button className="gap-2 bg-primary hover:bg-primary/90">
-            <BookOpen className="h-4 w-4" /> Create Course
-          </Button>
-          <Button variant="outline" className="gap-2">
-            <PlayCircle className="h-4 w-4" /> Watch Tutorial
-          </Button>
-        </div>
       </div>
     );
   }
+
+  const stats = analyticsData.stats || {
+    totalRevenue: analyticsData.totalRevenue || 0,
+    totalEnrollments: analyticsData.totalEnrollments || 0,
+    totalStudents: analyticsData.totalStudents || 0,
+    averageRating: analyticsData.averageRating || 0,
+  };
+
+  const comparison = analyticsData.comparison || {
+    enrollmentGrowthRate: 0,
+    revenueGrowthRate: 0,
+    previousPeriodEnrollments: 0,
+    previousPeriodRevenue: 0
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-2 pb-8 space-y-8 animate-in fade-in duration-300">
@@ -132,7 +137,7 @@ export default function PerformanceAnalysisPage() {
 
         <div className="flex items-center gap-3">
           {/* Date Range Selector */}
-          <Select value={timeRange} onValueChange={setTimeRange}>
+          <Select value={timeRange} onValueChange={(val: AnalyticsTimeRange) => setTimeRange(val)}>
             <SelectTrigger className="w-[160px] h-10 bg-background border-border/50">
               <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
               <SelectValue placeholder="Select range" />
@@ -171,7 +176,7 @@ export default function PerformanceAnalysisPage() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button className="h-10 gap-2 bg-primary hover:bg-primary/90">
+          <Button onClick={() => refetch()} className="h-10 gap-2 bg-primary hover:bg-primary/90">
             <RefreshCw className="h-4 w-4" />
             Refresh
           </Button>
@@ -182,39 +187,39 @@ export default function PerformanceAnalysisPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatWidget 
           label="Total Revenue" 
-          value="$124,592" 
+          value={formatCurrency(stats.totalRevenue)} 
           icon={<DollarSign className="h-5 w-5 text-emerald-500" />}
-          trend="up" 
-          trendValue="+23.5%" 
+          trend={comparison.revenueGrowthRate >= 0 ? "up" : "down"} 
+          trendValue={`${comparison.revenueGrowthRate > 0 ? '+' : ''}${comparison.revenueGrowthRate}%`} 
           bg="bg-emerald-500/10"
-          description="vs last month"
+          description="vs last period"
         />
         <StatWidget 
           label="Active Students" 
-          value="2,847" 
+          value={stats.totalStudents.toString()} 
           icon={<Users className="h-5 w-5 text-blue-500" />}
-          trend="up" 
-          trendValue="+12.3%" 
+          trend={comparison.enrollmentGrowthRate >= 0 ? "up" : "down"} 
+          trendValue={`${comparison.enrollmentGrowthRate > 0 ? '+' : ''}${comparison.enrollmentGrowthRate}%`} 
           bg="bg-blue-500/10"
-          description="1,250 new this month"
+          description={`enrolled in period`}
         />
         <StatWidget 
           label="Avg. Rating" 
-          value="4.8" 
+          value={stats.averageRating.toFixed(1)} 
           icon={<Star className="h-5 w-5 text-amber-500 fill-amber-500" />}
           trend="stable" 
-          trendValue="0.2" 
+          trendValue="0" 
           bg="bg-amber-500/10"
-          description="from 1,250 reviews"
+          description="overall rating"
         />
         <StatWidget 
-          label="Completion Rate" 
-          value="78%" 
+          label="Total Enrollments" 
+          value={stats.totalEnrollments.toString()} 
           icon={<CheckCircle className="h-5 w-5 text-indigo-500" />}
-          trend="up" 
-          trendValue="+5.2%" 
+          trend="stable" 
+          trendValue="0" 
           bg="bg-indigo-500/10"
-          description="above average"
+          description="across courses"
         />
       </div>
 
@@ -236,15 +241,15 @@ export default function PerformanceAnalysisPage() {
         </TabsList>
 
         <TabsContent value="revenue" className="mt-0 pt-2">
-          <RevenueTab />
+          <RevenueTab analyticsData={analyticsData} />
         </TabsContent>
 
         <TabsContent value="students" className="mt-0 pt-2">
-          <StudentsTab />
+          <StudentsTab analyticsData={analyticsData} />
         </TabsContent>
 
         <TabsContent value="ratings" className="mt-0 pt-2">
-          <RatingsTab />
+          <RatingsTab analyticsData={analyticsData} />
         </TabsContent>
 
         <TabsContent value="payouts" className="mt-0 pt-2">
