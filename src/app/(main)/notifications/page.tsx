@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 import { getNotificationIcon, formatNotificationDate } from "@/utils/notification.utils";
@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Notification } from "@/features/notifications/types/notification.types";
 
 export default function NotificationsPage() {
-  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
   const { role } = useAuth();
   
   const isInstructorRole = role === 'INSTRUCTOR' || role === 'TEACHER';
@@ -106,6 +106,19 @@ export default function NotificationsPage() {
                        Mark as read
                      </Button>
                   )}
+                  <div className="flex-1" />
+                  <Button 
+                    variant="ghost" 
+                    size="icon"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      deleteNotification(notification.id);
+                    }}
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    title="Delete notification"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
             </div>
