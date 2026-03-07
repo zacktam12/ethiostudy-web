@@ -19,38 +19,26 @@ import { useTeacherAnalytics } from "@/features/teacher/hooks/useTeacherAnalytic
 import { formatCurrency, formatNumber } from "@/utils/format.utils";
 import { getTimeRangeDates } from "@/utils/date.utils";
 import { AnalyticsTimeRange } from "@/features/teacher/types";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
+import { formatNotificationDate } from "@/utils/notification.utils";
 
-// Keep recent feedback mock since teacher endpoint doesn't emit it globally
-const recentFeedback = [
-  {
-    id: 1,
-    student: "Selamawit T.",
-    course: "Introduction to Mathematics",
-    rating: 5,
-    comment: "The section on calculus was very clear. Thank you!",
-    time: "2h ago",
-  },
-  {
-    id: 2,
-    student: "Dawit A.",
-    course: "Physics Grade 12",
-    rating: 4,
-    comment: "Good content but needs more practice exercises for the final exam.",
-    time: "5h ago",
-  },
-  {
-    id: 3,
-    student: "Hana M.",
-    course: "Chemistry Basics",
-    rating: 5,
-    comment: "Can you upload the slides?",
-    time: "1d ago",
-  },
-];
-
+// Fetching real notifications directly from the hook inside the component.
 export default function InstructorDashboard() {
   const [chartPeriod, setChartPeriod] = useState<"Weekly" | "30 Days" | "Year" | "Custom">("30 Days");
   const [courseFilter, setCourseFilter] = useState<"All" | "Published" | "Drafts">("All");
+  
+  const { notifications } = useNotifications();
+  const recentFeedback = notifications
+    .filter(n => n.type === 'COURSE' && n.data?.rating)
+    .slice(0, 3)
+    .map((n, idx) => ({
+      id: n.id,
+      student: n.data?.studentName || "Student",
+      course: n.data?.courseTitle || "Course Update",
+      rating: n.data?.rating || 5, 
+      comment: n.message,
+      time: formatNotificationDate(n.createdAt),
+    }));
 
   const [tempCustomDate, setTempCustomDate] = useState({
     start: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
