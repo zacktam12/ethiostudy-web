@@ -1,250 +1,174 @@
 "use client";
 
-import { useNotifications } from "@/features/notifications/hooks/useNotifications";
+import { Bell, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { 
-  CheckCheck, 
-  Trash2, 
-  Bell, 
-  Info,
-  CheckCircle2,
-  AlertCircle,
-  XCircle,
-  BookOpen,
-  MoreVertical
-} from "lucide-react";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
+import { getNotificationIcon, formatNotificationDate } from "@/utils/notification.utils";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-import { AuthGuard } from "@/features/auth/components/AuthGuard";
+import { getNotificationActionUrl } from "@/utils/notification.utils";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Notification } from "@/features/notifications/types/notification.types";
 
 export default function NotificationsPage() {
-  return (
-    <AuthGuard>
-      <NotificationsContent />
-    </AuthGuard>
-  );
-}
+  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
+  const { role } = useAuth();
+  
+  const isInstructorRole = role === 'INSTRUCTOR' || role === 'TEACHER';
 
-function NotificationsContent() {
-  const { 
-    notifications, 
-    unreadCount, 
-    isLoading, 
-    markAsRead, 
-    markAllAsRead, 
-    clearAll 
-  } = useNotifications();
+  // Simplified split logic: Payments, Verification, or Course updates with ratings are for Instructors
+  const isInstructorNotification = (n: Notification) => 
+    n.type === 'PAYMENT' || n.type === 'VERIFICATION' || (n.type === 'COURSE' && n.data?.rating);
 
-  if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 w-48 bg-muted rounded mb-6" />
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 bg-muted rounded-xl" />
-          ))}
+  const studentNotifications = notifications.filter(n => !isInstructorNotification(n));
+  const instructorNotifications = notifications.filter(n => isInstructorNotification(n));
+
+  const studentUnreadCount = studentNotifications.filter(n => !n.isRead).length;
+  const instructorUnreadCount = instructorNotifications.filter(n => !n.isRead).length;
+
+  const renderNotificationList = (list: Notification[], emptyMsg: string) => {
+    if (isLoading) {
+      return (
+        <div className="p-12 text-center flex flex-col items-center justify-center">
+          <Loader2 className="w-10 h-10 animate-spin text-muted-foreground" />
+          <p className="mt-4 text-muted-foreground">Loading your notifications...</p>
         </div>
+      );
+    }
+
+    if (list.length === 0) {
+      return (
+        <div className="p-12 text-center flex flex-col items-center justify-center">
+          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+            <Bell className="w-8 h-8 text-muted-foreground/50" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground mb-1">Catch up quickly!</h3>
+          <p className="text-muted-foreground max-w-sm mx-auto">
+            {emptyMsg}
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="divide-y divide-border">
+        {list.map((notification) => {
+          return (
+            <div 
+              key={notification.id} 
+              className={`p-5 sm:p-6 hover:bg-muted/50 transition-colors flex gap-4 ${!notification.isRead ? 'bg-primary/5' : ''}`}
+            >
+              {/* Status Indicator & Icon */}
+              <div className="flex-shrink-0 mt-1 relative">
+                 {!notification.isRead && (
+                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-blue-600 rounded-full border-2 border-card" />
+                 )}
+                 <div className={`w-10 h-10 rounded-full flex items-center justify-center
+                    ${notification.type === 'COURSE' ? 'bg-green-100 dark:bg-green-900/30' : 
+                      notification.type === 'PAYMENT' ? 'bg-amber-100 dark:bg-amber-900/30' :
+                      notification.type === 'SYSTEM' ? 'bg-blue-100 dark:bg-blue-900/30' :
+                      'bg-muted'}
+                 `}>
+                    {getNotificationIcon(notification.type)}
+                 </div>
+              </div>
+
+              {/* Content */}
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 mb-1">
+                  <h3 className={`text-base font-semibold truncate ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
+                    {notification.title}
+                  </h3>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
+                    {formatNotificationDate(notification.createdAt)}
+                  </span>
+                </div>
+                <p className={`text-sm leading-relaxed ${!notification.isRead ? 'text-foreground/90' : 'text-muted-foreground'}`}>
+                  {notification.message}
+                </p>
+                
+                {/* Action Button */}
+                <div className="mt-3 flex items-center gap-4">
+                  {getNotificationActionUrl(notification.type, notification.data) && (
+                    <Button variant="link" asChild className="h-auto p-0 text-primary font-semibold text-sm">
+                      <Link href={getNotificationActionUrl(notification.type, notification.data)}>
+                        View Details
+                      </Link>
+                    </Button>
+                  )}
+                  
+                  {!notification.isRead && (
+                     <Button 
+                       variant="link" 
+                       onClick={() => markAsRead(notification.id)}
+                       className="h-auto p-0 text-muted-foreground hover:text-foreground font-medium text-sm"
+                     >
+                       Mark as read
+                     </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     );
-  }
-
-  const getIcon = (type: string) => {
-    switch (type) {
-      case 'success': return <CheckCircle2 className="h-5 w-5 text-green-600" />;
-      case 'warning': return <AlertCircle className="h-5 w-5 text-amber-600" />;
-      case 'error': return <XCircle className="h-5 w-5 text-red-600" />;
-      case 'course_update': return <BookOpen className="h-5 w-5 text-blue-600" />;
-      default: return <Info className="h-5 w-5 text-primary" />;
-    }
   };
-
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    
-    // Less than 1 hour
-    if (diff < 3600000) {
-      const mins = Math.floor(diff / 60000);
-      return `${mins}m ago`;
-    }
-    // Less than 24 hours
-    if (diff < 86400000) {
-      const hours = Math.floor(diff / 3600000);
-      return `${hours}h ago`;
-    }
-    // Less than 7 days
-    if (diff < 604800000) {
-      const days = Math.floor(diff / 86400000);
-      return `${days}d ago`;
-    }
-    return date.toLocaleDateString();
-  };
-
-  const unreadNotifications = notifications.filter(n => !n.isRead);
-  const readNotifications = notifications.filter(n => n.isRead);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-2xl min-h-[80vh]">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
-          <p className="text-sm text-muted-foreground">
-            Stay updated with your learning journey
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 min-h-screen">
+      
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">Notifications</h1>
+          <p className="text-muted-foreground mt-1">
+            You have {unreadCount} unread message{unreadCount !== 1 ? 's' : ''}.
           </p>
         </div>
         
-        <div className="flex items-center gap-2">
-           {notifications.length > 0 && (
-             <DropdownMenu>
-               <DropdownMenuTrigger asChild>
-                 <Button variant="ghost" size="icon" className="h-8 w-8">
-                   <MoreVertical className="h-4 w-4" />
-                 </Button>
-               </DropdownMenuTrigger>
-               <DropdownMenuContent align="end">
-                 <DropdownMenuItem onClick={markAllAsRead} disabled={unreadCount === 0}>
-                   <CheckCheck className="mr-2 h-4 w-4" />
-                   Mark all as read
-                 </DropdownMenuItem>
-                 <DropdownMenuItem onClick={clearAll} className="text-red-600 focus:text-red-600">
-                   <Trash2 className="mr-2 h-4 w-4" />
-                   Clear all
-                 </DropdownMenuItem>
-               </DropdownMenuContent>
-             </DropdownMenu>
-           )}
-        </div>
-      </div>
-
-      {notifications.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center border rounded-xl border-dashed bg-muted/20">
-          <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
-            <Bell className="h-8 w-8 text-muted-foreground" />
-          </div>
-          <h3 className="text-lg font-semibold">No notifications</h3>
-          <p className="text-muted-foreground text-sm max-w-xs mt-2">
-            You're all visible! We'll notify you when there's something new.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-8">
-          {/* Unread Section */}
-          {unreadNotifications.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 px-1">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  New
-                </h2>
-                <Badge variant="secondary" className="h-5 px-1.5 min-w-[1.25rem]">
-                  {unreadNotifications.length}
-                </Badge>
-              </div>
-              <div className="grid gap-3">
-                {unreadNotifications.map((notification) => (
-                  <NotificationItem 
-                    key={notification.id} 
-                    notification={notification} 
-                    getIcon={getIcon}
-                    formatTime={formatTime}
-                    markAsRead={markAsRead}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Read Section */}
-          {readNotifications.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider px-1">
-                Earlier
-              </h2>
-              <div className="grid gap-3">
-                {readNotifications.map((notification) => (
-                  <NotificationItem 
-                    key={notification.id} 
-                    notification={notification} 
-                    getIcon={getIcon}
-                    formatTime={formatTime}
-                    markAsRead={markAsRead}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function NotificationItem({ notification, getIcon, formatTime, markAsRead }: any) {
-  return (
-    <Card 
-      className={cn(
-        "group relative overflow-hidden transition-all hover:shadow-sm border-l-4",
-        !notification.isRead 
-          ? "border-l-primary bg-primary/5 dark:bg-primary/10" 
-          : "border-l-transparent opacity-80 hover:opacity-100"
-      )}
-      onClick={() => !notification.isRead && markAsRead(notification.id)}
-    >
-      <div className="p-4 flex gap-4">
-        {/* Icon */}
-        <div className="shrink-0 mt-0.5">
-          <div className={cn(
-            "h-10 w-10 rounded-full flex items-center justify-center transition-colors",
-            !notification.isRead ? "bg-background shadow-sm" : "bg-muted"
-          )}>
-            {getIcon(notification.type)}
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 min-w-0 space-y-1">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className={cn(
-              "text-sm font-medium leading-none truncate pr-4",
-              !notification.isRead ? "text-foreground" : "text-muted-foreground"
-            )}>
-              {notification.title}
-            </h3>
-            <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
-              {formatTime(notification.createdAt)}
-            </span>
-          </div>
-          
-          <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
-            {notification.message}
-          </p>
-
-          {notification.link && (
-            <div className="pt-2">
-              <Button asChild variant="link" size="sm" className="h-auto p-0 text-primary font-medium">
-                <Link href={notification.link}>
-                  {notification.actionLabel || "View Details"} &rarr;
-                </Link>
-              </Button>
-            </div>
-          )}
-        </div>
-
-        {/* Unread Indicator Object (Visual only) */}
-        {!notification.isRead && (
-           <span className="absolute top-4 right-4 h-2 w-2 rounded-full bg-primary" />
+        {unreadCount > 0 && (
+          <Button variant="outline" className="text-sm font-medium" onClick={() => markAllAsRead()}>
+            Mark all as read
+          </Button>
         )}
       </div>
-    </Card>
+
+      <Tabs defaultValue={isInstructorRole ? "instructor" : "student"} className="w-full">
+          {isInstructorRole && (
+            <TabsList className="mb-6 bg-muted/40 p-1 rounded-xl border border-border/50">
+              <TabsTrigger 
+                value="instructor" 
+                className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm px-6"
+              >
+                Instructor {instructorUnreadCount > 0 && `(${instructorUnreadCount})`}
+              </TabsTrigger>
+              <TabsTrigger 
+                value="student"
+                className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm px-6"
+              >
+                Student {studentUnreadCount > 0 && `(${studentUnreadCount})`}
+              </TabsTrigger>
+            </TabsList>
+          )}
+
+          {/* Notifications List */}
+          <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+            {isInstructorRole ? (
+              <>
+                <TabsContent value="instructor" className="m-0 border-0 outline-none">
+                  {renderNotificationList(instructorNotifications, "No instructor notifications right now.")}
+                </TabsContent>
+                <TabsContent value="student" className="m-0 border-0 outline-none">
+                  {renderNotificationList(studentNotifications, "No student notifications right now.")}
+                </TabsContent>
+              </>
+            ) : (
+              renderNotificationList(studentNotifications, "You are all caught up. No new notifications in your inbox right now.")
+            )}
+          </div>
+      </Tabs>
+      
+    </div>
   );
 }
