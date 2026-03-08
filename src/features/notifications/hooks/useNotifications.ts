@@ -2,20 +2,24 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi } from "@/services/notifications.service";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { NotificationResponse } from "@/features/notifications/types/notification.types";
 
 const NOTIFICATIONS_QUERY_KEY = ["notifications"];
 
 export function useNotifications(unreadOnly?: boolean) {
+  const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
   const query = useQuery<NotificationResponse>({
     queryKey: [...NOTIFICATIONS_QUERY_KEY, { unreadOnly }],
     queryFn: () => notificationsApi.getNotifications(unreadOnly),
+    enabled: isAuthenticated,
     staleTime: 30000, // 30 seconds
     gcTime: 300000,    // 5 minutes
     refetchInterval: 30000, // Auto-refresh every 30 seconds
   });
+
 
   const markAsReadMutation = useMutation({
     mutationFn: (id: string) => notificationsApi.markAsRead(id),
