@@ -50,6 +50,11 @@ export default function RegisterForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // 1. Define your form.
+  const handleGoogleLogin = () => {
+    const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
+    window.location.href = `${BACKEND_URL}/auth/google`;
+  };
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -86,6 +91,8 @@ export default function RegisterForm() {
 
         {/* Google Sign in */}
         <Button
+          type="button"
+          onClick={handleGoogleLogin}
           variant="outline"
           className="w-full h-12 text-base font-normal bg-background border-border hover:bg-muted text-foreground mb-6"
         >
