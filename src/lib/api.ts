@@ -60,9 +60,10 @@ api.interceptors.response.use(
             { headers: { Authorization: `Bearer ${refreshToken}` } }
           );
 
-          if (response.data?.tokens) {
-            const { accessToken, refreshToken: newRefreshToken } = response.data.tokens;
+          const accessToken = response.data.access_token || response.data.tokens?.accessToken || response.data.accessToken;
+          const newRefreshToken = response.data.refresh_token || response.data.tokens?.refreshToken || response.data.refreshToken;
 
+          if (accessToken && newRefreshToken) {
             const storage = localStorage.getItem("refreshToken") ? localStorage : sessionStorage;
             storage.setItem("accessToken", accessToken);
             storage.setItem("refreshToken", newRefreshToken);
@@ -72,6 +73,9 @@ api.interceptors.response.use(
             (originalRequest.headers as Record<string, string>).Authorization = `Bearer ${accessToken}`;
 
             return api(originalRequest);
+          } else {
+             console.error("Token refresh failed: response format unexpected", response.data);
+             logoutUser();
           }
         } catch (refreshError) {
           console.error("Token refresh failed:", refreshError);
