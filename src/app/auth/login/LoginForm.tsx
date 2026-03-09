@@ -37,7 +37,6 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const { mutate: login, isPending: isLoading } = useLogin();
 
-  // 1. Define your form.
   type LoginFormValues = z.infer<typeof formSchema>;
   
   const handleGoogleLogin = () => {
@@ -54,8 +53,6 @@ export default function LoginForm() {
     },
   });
 
-  // 2. Define a submit handler.
-  // 2. Define a submit handler.
   function onSubmit(values: LoginFormValues) {
     login({
       data: {

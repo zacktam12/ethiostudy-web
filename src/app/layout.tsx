@@ -4,6 +4,7 @@ import "./globals.css";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { ChatbotWidget } from "@/features/chatbot/components/ChatbotWidget";
 
 import { ViewModeProvider } from "@/features/auth/context/ViewModeContext";
 
@@ -48,6 +49,7 @@ export default function RootLayout({
             >
               {children}
               <Toaster />
+              <ChatbotWidget />
             </ThemeProvider>
           </ViewModeProvider>
         </QueryProvider>
