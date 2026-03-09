@@ -10,7 +10,6 @@ export function useUpdateLesson() {
       LessonService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sections"] });
-      // toast.success("Lesson updated"); // Maybe too noisy for auto-save, stick to error only or unobtrusive
     },
     onError: (error) => {
       toast.error("Failed to update lesson");

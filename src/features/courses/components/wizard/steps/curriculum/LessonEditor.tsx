@@ -43,10 +43,8 @@ interface LessonEditorProps {
 export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
   const { control, register, watch, setValue, getValues } = useFormContext();
   
-  // We need the lesson ID to update
   const lessonId = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.id`);
   
-  // Track initial values for comparison
   const defaultValuesRef = useRef<Record<string, any>>({});
   
   const handleFocus = (fieldPath: string) => {
@@ -58,8 +56,6 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
   const handleUpdate = async (field: string) => {
       const currentValue = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.${field}`);
       
-      // Prevent unnecessary API calls if value hasn't changed
-      // Note: for deep objects like resources, simple equality might fail, but for strings/numbers it works.
       if (currentValue === defaultValuesRef.current[field]) return;
 
       if (lessonId) {
@@ -81,11 +77,8 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
   
-  // State for resource deletion modal
   const [resourceToDeleteIndex, setResourceToDeleteIndex] = useState<number | null>(null);
   const [isDeletingResource, setIsDeletingResource] = useState(false);
-  
-  // State for link saving
   const [savingLinkIndex, setSavingLinkIndex] = useState<number | null>(null);
   
   const articleContent = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.article`) || "";
@@ -279,7 +272,6 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
 
         <TabsContent value="article" className="space-y-6">
             <div className="space-y-4">
-                {/* File Extraction Area */}
                 <div className="border border-dashed border-border rounded-lg p-4 bg-muted/10">
                 <div className="flex items-center justify-between mb-3">
                     <div className="space-y-1">
