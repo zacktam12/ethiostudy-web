@@ -1,3 +1,5 @@
+import { ReactNode } from "react";
+
 export interface Review {
   id: string;
   userName: string;
@@ -32,7 +34,7 @@ export interface Teacher {
   educationLabel: string;
   bio: string;
   stats: {
-    totalReviews: ReactNode;
+    totalReviews?: ReactNode | number | string;
     totalStudents: number | string;
     activeCourses: number | string;
     averageRating: number | string;
