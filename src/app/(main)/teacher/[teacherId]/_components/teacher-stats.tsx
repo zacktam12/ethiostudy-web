@@ -1,10 +1,10 @@
 "use client";
 
-import { Teacher } from "../_data/mockTeacher";
-import { Users, Star, Award, PlayCircle } from "lucide-react";
+import { PublicTeacherProfile } from "@/features/teacher/types";
+import { Users, Star, PlayCircle } from "lucide-react";
 
 interface TeacherStatsProps {
-  teacher: Teacher;
+  teacher: PublicTeacherProfile;
 }
 
 export function TeacherStats({ teacher }: TeacherStatsProps) {
@@ -43,18 +43,6 @@ export function TeacherStats({ teacher }: TeacherStatsProps) {
           <PlayCircle className="w-4 h-4 text-primary" />
           <span className="text-xl font-bold text-foreground">
             {teacher.stats.activeCourses}
-          </span>
-        </div>
-      </div>
-      
-      <div className="flex flex-col">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-          Experience
-        </span>
-        <div className="flex items-center gap-2">
-          <Award className="w-4 h-4 text-primary" />
-          <span className="text-xl font-bold text-foreground">
-            {teacher.stats.experience}
           </span>
         </div>
       </div>

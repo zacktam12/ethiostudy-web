@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Teacher, Course } from "../_data/mockTeacher";
-import { Star, Users, Clock } from "lucide-react";
-import Image from "next/image";
+import { PublicTeacherProfile, PublicTeacherCourse } from "@/features/teacher/types";
+import { Star, Users } from "lucide-react";
+import { CourseImage } from "@/components/ui/course-image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 interface TeacherCoursesProps {
-  teacher: Teacher;
+  teacher: PublicTeacherProfile;
 }
 
 export function TeacherCourses({ teacher }: TeacherCoursesProps) {
@@ -20,39 +20,19 @@ export function TeacherCourses({ teacher }: TeacherCoursesProps) {
     setDisplayCount((prev) => Math.min(prev + 3, allCourses.length));
   };
 
-  const renderCourseCard = (course: Course) => {
-    if (course.isComingSoon) {
-      return (
-        <div key={course.id} className="group relative bg-card rounded-xl border border-border overflow-hidden shadow-sm">
-          <div className="aspect-video bg-muted/40 flex items-center justify-center">
-            <div className="text-center">
-              <div className="w-12 h-12 rounded-full bg-muted mx-auto mb-3 flex items-center justify-center border border-border">
-                <Clock className="w-6 h-6 text-muted-foreground" />
-              </div>
-              <p className="text-sm font-semibold text-muted-foreground">Coming Soon</p>
-              <p className="text-xs text-muted-foreground/70 mt-1 max-w-[200px] text-center">{course.comingSoonText}</p>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
+  const renderCourseCard = (course: PublicTeacherCourse) => {
     return (
       <Link href={`/courses/${course.id}`} key={course.id} className="group h-full">
         <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm hover:shadow-md transition-all h-full flex flex-col">
           <div className="relative aspect-video overflow-hidden bg-muted">
-            {course.thumbnail ? (
-              <Image
-                src={course.thumbnail}
-                alt={course.title}
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            ) : (
-              <div className="w-full h-full bg-muted" />
-            )}
+            <CourseImage
+              src={course.thumbnail}
+              alt={course.title}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
+            />
             <Badge className="absolute top-3 right-3 bg-background/95 backdrop-blur-sm text-foreground hover:bg-background border-none font-semibold px-2 py-0.5">
-              ${course.price}
+              ETB {course.price}
             </Badge>
           </div>
           

@@ -122,3 +122,38 @@ export interface TeacherAnalyticsParams {
   endDate?: string;
   groupBy?: TeacherAnalyticsGroupBy;
 }
+export interface PublicTeacherCourse {
+  id: string;
+  title: string;
+  thumbnail: string;
+  category: string;
+  rating: number;
+  reviewsCount: number;
+  studentsCount: number;
+  price: number;
+  originalPrice?: number;
+  isPopular: boolean;
+  isTopRated: boolean;
+}
+
+export interface PublicTeacherProfile {
+  id: string;
+  name: string;
+  title: string;
+  avatar: string;
+  bio: string;
+  stats: {
+    totalReviews: number;
+    totalStudents: number;
+    activeCourses: number;
+    averageRating: string | number;
+  };
+  expertise: string[];
+  socialLinks: Record<string, string>;
+  courses: PublicTeacherCourse[];
+}
+
+export interface PublicTeacherProfileResponse {
+  success: boolean;
+  data: PublicTeacherProfile;
+}

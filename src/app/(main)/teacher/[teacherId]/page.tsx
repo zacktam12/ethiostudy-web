@@ -1,10 +1,11 @@
 "use client";
 
 import { use } from "react";
-import { mockTeacher } from "./_data/mockTeacher";
+import { useTeacherProfile } from "@/features/teacher/hooks/useTeacherProfile";
 import { TeacherSidebar } from "./_components/teacher-sidebar";
 import { TeacherStats } from "./_components/teacher-stats";
 import { TeacherCourses } from "./_components/teacher-courses";
+import { Loader2 } from "lucide-react";
 
 interface TeacherProfilePageProps {
   params: Promise<{ teacherId: string }>;
@@ -12,15 +13,29 @@ interface TeacherProfilePageProps {
 
 export default function TeacherProfilePage({ params }: TeacherProfilePageProps) {
   const resolvedParams = use(params);
-  const teacher = mockTeacher;
+  const teacherId = resolvedParams.teacherId;
+  const { data: response, isLoading, error } = useTeacherProfile(teacherId);
 
-  if (!teacher) {
+  if (isLoading) {
     return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <p className="text-muted-foreground">Teacher not found</p>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        <p className="text-muted-foreground animate-pulse">Loading instructor profile...</p>
       </div>
     );
   }
+
+  if (error || !response?.success) {
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <p className="text-destructive font-medium">
+          {error instanceof Error ? error.message : "Teacher profile not found"}
+        </p>
+      </div>
+    );
+  }
+
+  const teacher = response.data;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
