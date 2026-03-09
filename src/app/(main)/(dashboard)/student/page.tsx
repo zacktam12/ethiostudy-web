@@ -40,7 +40,11 @@ export default function StudentDashboardPage() {
     });
     
     // Find the category with maximum occurrence
-    return Object.keys(categoryCounts).reduce((a, b) => categoryCounts[a] > categoryCounts[b] ? a : b, undefined as string | undefined);
+    return Object.keys(categoryCounts).reduce((a, b) => {
+        if (!a) return b;
+        if (!b) return a;
+        return categoryCounts[a] > categoryCounts[b] ? a : b;
+    }, undefined as string | undefined);
   }, [enrolledCourses]);
 
   const { data: trendingCourses = [], isLoading: isLoadingTrending } = useQuery<Course[]>({
@@ -75,7 +79,7 @@ export default function StudentDashboardPage() {
     }
   });
 
-  const categories = categoriesResponse?.data || [];
+  const categories: Category[] = (categoriesResponse as unknown as Category[]) || [];
 
 
 

@@ -20,7 +20,7 @@ export function getAvatarUrl(url?: string | null) {
 }
 
 export function getFileUrl(url?: string | null) {
-  if (!url) return "";
+  if (!url) return "/placeholder-course.jpg";
   if (url.startsWith("http") || url.startsWith("https")) return url;
 
   // If it's a local static image (not in uploads), return as is

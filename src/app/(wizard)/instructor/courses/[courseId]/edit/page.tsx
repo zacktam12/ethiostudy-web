@@ -93,8 +93,8 @@ export default function EditCoursePage() {
             duration: l.duration || 0,
             isFree: l.isFree || l.isPreview || false,
             type: l.type || "VIDEO",
-            content: getMediaUrl(l.content || l.videoUrl || ""), // Handle both potential field names
-            article: l.article || l.articleContent || "", // Handle both
+            content: getMediaUrl(l.content || l.videoUrl || ""), 
+            article: l.article || l.articleContent || "", 
             resources: l.resources?.map((r: any) => ({
                 id: r.id,
                 title: r.title,
