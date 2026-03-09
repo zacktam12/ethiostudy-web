@@ -62,6 +62,9 @@ export const useReorderSections = () => {
       }
       toast.error("Failed to reorder sections");
     },
+    onSuccess: () => {
+      toast.success("Sections reordered successfully");
+    },
     onSettled: () => {
       // Always refetch after error or success:
       queryClient.invalidateQueries({ queryKey: ["sections", courseId] });

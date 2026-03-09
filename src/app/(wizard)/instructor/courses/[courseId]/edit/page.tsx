@@ -95,7 +95,12 @@ export default function EditCoursePage() {
             type: l.type || "VIDEO",
             content: getMediaUrl(l.content || l.videoUrl || ""), // Handle both potential field names
             article: l.article || l.articleContent || "", // Handle both
-            resources: l.resources || [],
+            resources: l.resources?.map((r: any) => ({
+                id: r.id,
+                title: r.title,
+                url: r.url || r.fileUrl || "",
+                type: (r.type || r.fileType || "FILE").toUpperCase()
+            })) || [],
             order: l.order
         })) || [],
         quiz: s.quiz ? ({

@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import Image from "next/image";
+import { fileService } from "@/services/fileService";
 
 interface FileUploadProps {
   onUpload: (url: string, file: File) => void;
@@ -83,16 +84,13 @@ export function FileUpload({
           });
         }, 100);
 
-        // TODO: Replace with actual API call
-        // const response = await uploadService.upload(file);
-        // const url = response.url;
-        await new Promise((resolve) => setTimeout(resolve, 1500)); // Simulate delay
-        const mockUrl = URL.createObjectURL(file); // Mock URL for now
+        const response = await fileService.upload(file);
+        const uploadedUrl = response.url;
 
         clearInterval(interval);
         setProgress(100);
-        setPreview(mockUrl);
-        onUpload(mockUrl, file);
+        setPreview(uploadedUrl);
+        onUpload(uploadedUrl, file);
       } catch (err) {
         console.error("Upload failed", err);
         setError("Upload failed. Please try again.");

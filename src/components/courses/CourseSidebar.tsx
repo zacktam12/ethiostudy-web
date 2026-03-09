@@ -2,127 +2,167 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlayCircle, Download, FileText, Smartphone, Award, Infinity } from "lucide-react";
+import { PlayCircle, Download, FileText, Smartphone, Award, Infinity, Link as LinkIcon, HelpCircle } from "lucide-react";
 import { CourseImage } from "@/components/ui/course-image";
 import { Course } from "@/features/courses/types";
 import { useState, useEffect } from "react";
-
 import ReactPlayer from 'react-player';
 import { getFileUrl } from "@/lib/utils";
 
 export function CourseSidebar({ course, shouldPause }: { course: Course; shouldPause?: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
-
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
-     setMounted(true);
+    setMounted(true);
   }, []);
 
   useEffect(() => {
     if (shouldPause) {
-        setIsPlaying(false);
+      setIsPlaying(false);
     }
   }, [shouldPause]);
 
+  let downloadableCount = 0;
+  let linkCount = 0;
+
+  course.sections?.forEach((section: any) => {
+    section.lessons?.forEach((lesson: any) => {
+      if (lesson.resources && Array.isArray(lesson.resources)) {
+        lesson.resources.forEach((res: any) => {
+          const rType = (res.type || res.fileType || '').toUpperCase();
+          const rUrl = res.url || res.fileUrl || '';
+          const isFile = rType === 'FILE' || rType === 'PDF' || rType === 'DOCUMENT' || rUrl.startsWith('/');
+          if (isFile) {
+            downloadableCount++;
+          } else {
+            linkCount++;
+          }
+        });
+      }
+    });
+  });
+
   return (
-    <Card className="sticky top-24 overflow-hidden border-0 shadow-xl z-20">
+    <div className="flex flex-col gap-6">
       {/* Video Preview */}
-      <div className="relative aspect-video w-full bg-black">
-  {mounted && showPlayer && (
-    <ReactPlayer
-      src={getFileUrl(course.previewVideoUrl) || ""}
-      width="100%"
-      height="100%"
-      controls
-      config={{
-        file: {
-            attributes: {
-                controlsList: 'nodownload',
-                controlslist: 'nodownload',
-                onContextMenu: (e: React.SyntheticEvent) => e.preventDefault()
-            }
-        }
-      } as any}
-      playing={isPlaying}
-      onPlay={() => setIsPlaying(true)}
-      onPause={() => setIsPlaying(false)}
-    />
-  )}
+      <div className="relative aspect-video w-full bg-black rounded-lg overflow-hidden shrink-0">
+        {mounted && showPlayer && (
+          <ReactPlayer
+            src={getFileUrl(course.previewVideoUrl) || ""}
+            width="100%"
+            height="100%"
+            controls
+            config={{
+              file: {
+                attributes: {
+                  controlsList: 'nodownload',
+                  controlslist: 'nodownload',
+                  onContextMenu: (e: React.SyntheticEvent) => e.preventDefault()
+                }
+              }
+            } as any}
+            playing={isPlaying}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+          />
+        )}
 
-  {!showPlayer && (
-    <div
-      className="absolute inset-0 cursor-pointer"
-      onClick={() => {
-        if (course.previewVideoUrl) {
-            setShowPlayer(true);
-            setIsPlaying(true);
-        }
-      }}
-    >
-      <CourseImage
-        src={course.thumbnailUrl}
-        className="w-full h-full object-cover"
-        alt=""
-        fill
-        sizes="(max-width: 768px) 100vw, 50vw"
-        priority
-      />
-      {course.previewVideoUrl && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="bg-transparent text-white px-5 py-2 rounded-full font-semibold">
-              ▶ Preview this course
-            </span>
+        {!showPlayer && (
+          <div
+            className="absolute inset-0 cursor-pointer"
+            onClick={() => {
+              if (course.previewVideoUrl) {
+                setShowPlayer(true);
+                setIsPlaying(true);
+              }
+            }}
+          >
+            <CourseImage
+              src={course.thumbnailUrl}
+              className="w-full h-full object-cover"
+              alt=""
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              priority
+            />
+            {course.previewVideoUrl && (
+              <div className="absolute inset-0 bg-black/50 flex items-center justify-center hover:bg-black/60 transition-colors">
+                <span className="bg-white/20 backdrop-blur-sm text-white px-5 py-2 rounded-full font-semibold border border-white/30">
+                  ▶ Preview this course
+                </span>
+              </div>
+            )}
           </div>
-      )}
+        )}
+      </div>
+
+      {/* Sticky Card Container - FIXED */}
+      <div className="sticky top-24">
+        <Card className="overflow-hidden border shadow-lg">
+          <CardContent className="p-6 space-y-6">
+            <div className="space-y-1">
+              <h3 className="text-3xl font-bold">
+                {course.currency} {course.price > 0 ? course.price.toLocaleString() : 'Free'}
+              </h3>
+              {course.discountPrice && course.discountPrice > course.price && (
+                <p className="text-muted-foreground line-through text-sm">
+                  {course.currency} {course.discountPrice.toLocaleString()}
+                </p>
+              )}
+            </div>
+
+            <Button className="w-full h-12 text-md font-bold" size="lg">
+              Enroll Now
+            </Button>
+
+            <div className="space-y-4 pt-4">
+              <p className="font-bold text-sm">This course includes:</p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-center gap-3">
+                  <PlayCircle className="h-4 w-4 shrink-0" />
+                  <span>{course.totalDuration || 'Hours of'} on-demand video</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <FileText className="h-4 w-4 shrink-0" />
+                  <span>{course.totalLessons || 0} lessons</span>
+                </li>
+                {(course.totalQuizzes || 0) > 0 && (
+                  <li className="flex items-center gap-3">
+                    <HelpCircle className="h-4 w-4 shrink-0" />
+                    <span>{course.totalQuizzes} {course.totalQuizzes === 1 ? 'quiz' : 'quizzes'}</span>
+                  </li>
+                )}
+                {downloadableCount > 0 && (
+                  <li className="flex items-center gap-3">
+                    <Download className="h-4 w-4 shrink-0" />
+                    <span>{downloadableCount} downloadable {downloadableCount === 1 ? 'resource' : 'resources'}</span>
+                  </li>
+                )}
+                {linkCount > 0 && (
+                  <li className="flex items-center gap-3">
+                    <LinkIcon className="h-4 w-4 shrink-0" />
+                    <span>{linkCount} external {linkCount === 1 ? 'link' : 'links'}</span>
+                  </li>
+                )}
+                <li className="flex items-center gap-3">
+                  <Smartphone className="h-4 w-4 shrink-0" />
+                  <span>Access on mobile</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Infinity className="h-4 w-4 shrink-0" />
+                  <span>Full lifetime access</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Award className="h-4 w-4 shrink-0" />
+                  <span>Certificate of completion</span>
+                </li>
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
-  )}
-</div>
-
-
-      <CardContent className="p-6 space-y-6">
-        <div className="space-y-1">
-            <h3 className="text-3xl font-bold">{course.currency} {course.price > 0 ? course.price : 'Free'}</h3>
-             {course.discountPrice && course.discountPrice > course.price && (
-                 <p className="text-muted-foreground line-through text-sm">{course.currency} {course.discountPrice}</p>
-             )}
-        </div>
-
-        <Button className="w-full h-12 text-md font-bold" size="lg">
-          Enroll Now
-        </Button>
-
-        <div className="space-y-4 pt-4">
-           <p className="font-bold text-sm">This course includes:</p>
-           <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-3">
-                  <PlayCircle className="h-4 w-4" />
-                  <span>{course.totalDuration} on-demand video</span>
-              </li>
-              <li className="flex items-center gap-3">
-                  <FileText className="h-4 w-4" />
-                  <span>{course.totalLessons} lessons</span>
-              </li>
-              <li className="flex items-center gap-3">
-                   <Download className="h-4 w-4" />
-                   <span>Downloadable resources</span>
-              </li>
-               <li className="flex items-center gap-3">
-                   <Smartphone className="h-4 w-4" />
-                   <span>Access on mobile</span>
-              </li>
-              <li className="flex items-center gap-3">
-                   <Infinity className="h-4 w-4" />
-                   <span>Full lifetime access</span>
-              </li>
-              <li className="flex items-center gap-3">
-                   <Award className="h-4 w-4" />
-                   <span>Certificate of completion</span>
-              </li>
-           </ul>
-        </div>
-      </CardContent>
-    </Card>
   );
 }
