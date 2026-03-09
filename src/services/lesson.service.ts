@@ -57,10 +57,10 @@ export const LessonService = {
         formData.append("article", data.article);
     }
 
-    // Resources
-    if (data.resources) {
-        formData.append("resources", JSON.stringify(data.resources));
-    }
+    // Resources (Now handled via separate endpoints)
+    // if (data.resources) {
+    //     formData.append("resources", JSON.stringify(data.resources));
+    // }
 
     const response = await api.put(`/lessons/${id}`, formData, {
         headers: { "Content-Type": "multipart/form-data" }
@@ -74,5 +74,36 @@ export const LessonService = {
 
   reorder: async (lessons: ReorderLessonDto[]) => {
     await api.patch(`/lessons/reorder`, { lessons });
+  },
+
+  // --- Resource Management ---
+
+  getResources: async (lessonId: string) => {
+    const response = await api.get(`/lessons/${lessonId}/resources`);
+    return response.data;
+  },
+
+  addResourceFile: async (lessonId: string, file: File, title: string) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("title", title);
+
+    const response = await api.post(`/lessons/${lessonId}/resources`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data;
+  },
+
+  addResourceLink: async (lessonId: string, title: string, url: string) => {
+    const response = await api.post(`/lessons/${lessonId}/resources/link`, {
+      title,
+      url,
+    });
+    return response.data;
+  },
+
+  deleteResource: async (resourceId: string) => {
+    const response = await api.delete(`/resources/${resourceId}`);
+    return response.data;
   }
 };

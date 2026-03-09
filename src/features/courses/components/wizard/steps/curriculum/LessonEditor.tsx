@@ -8,8 +8,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Clock, Eye, FileText, Video, HelpCircle, Link as LinkIcon, Plus, Trash2, Edit, Upload } from "lucide-react";
+import { Clock, Eye, FileText, Video, HelpCircle, Link as LinkIcon, Plus, Trash2, Edit, Upload, Save } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useFieldArray } from "react-hook-form";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,6 +28,7 @@ import { Loader2 } from "lucide-react";
 import { ArticleEditorModal } from "./ArticleEditorModal";
 import { FileUpload } from "@/components/ui/file-upload";
 import { fileService } from "@/services/fileService";
+import { LessonService } from "@/services/lesson.service";
 import { useUpdateLesson } from "@/features/courses/hooks/lessons/useUpdateLesson";
 
 
@@ -68,6 +80,13 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
 
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
+  
+  // State for resource deletion modal
+  const [resourceToDeleteIndex, setResourceToDeleteIndex] = useState<number | null>(null);
+  const [isDeletingResource, setIsDeletingResource] = useState(false);
+  
+  // State for link saving
+  const [savingLinkIndex, setSavingLinkIndex] = useState<number | null>(null);
   
   const articleContent = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.article`) || "";
 
@@ -170,6 +189,12 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                 className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
             >
                 <LinkIcon className="w-3.5 h-3.5" /> Resources
+            </TabsTrigger>
+            <TabsTrigger 
+                value="preview" 
+                className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all ml-auto"
+            >
+                <Eye className="w-3.5 h-3.5" /> Preview
             </TabsTrigger>
         </TabsList>
         
@@ -405,16 +430,32 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                             {watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.type`) === "FILE" || watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.type`) === "PDF" ? (
                                                 <div className="mt-2">
                                                     <FileUpload
-                                                        onUpload={(url, file) => {
+                                                        onUpload={async (url, file) => {
                                                             field.onChange(url);
                                                             // Auto-set title if empty
                                                             const titlePath = `sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.title`;
                                                             const currentTitle = watch(titlePath);
+                                                            const actualTitle = currentTitle || (file ? file.name.split('.').slice(0, -1).join('.') || file.name : "Resource");
+                                                            
                                                             if (!currentTitle && file) {
-                                                                setValue(titlePath, file.name.split('.').slice(0, -1).join('.') || file.name);
+                                                                setValue(titlePath, actualTitle);
                                                             }
-                                                            handleUpdate("resources");
-                                                            toast.success("Resource uploaded");
+                                                            
+                                                            if (lessonId && file) {
+                                                                try {
+                                                                    const res = await LessonService.addResourceFile(lessonId, file, actualTitle);
+                                                                    // We might want to save the new resource ID if the backend returns it
+                                                                    if (res?.data?.id) {
+                                                                        setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.id`, res.data.id);
+                                                                    }
+                                                                    toast.success("Resource uploaded successfully");
+                                                                } catch (error) {
+                                                                    toast.error("Failed to save resource to database");
+                                                                }
+                                                            } else {
+                                                                handleUpdate("resources");
+                                                                toast.success("Resource attached");
+                                                            }
                                                         }}
                                                         value={field.value}
                                                         type="file"
@@ -425,21 +466,56 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                                     />
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center mt-2">
-                                                    <LinkIcon className="w-3 h-3 mr-2 text-muted-foreground" />
-                                                    <Input 
-                                                        placeholder="https://..." 
-                                                        className="h-8 text-sm" 
-                                                        value={field.value ?? ""}
-                                                        onChange={field.onChange}
-                                                        onBlur={(e) => {
-                                                            field.onBlur();
-                                                            handleUpdate("resources");
-                                                        }}
-                                                        disabled={field.disabled}
-                                                        name={field.name}
-                                                        ref={field.ref}
-                                                    />
+                                                <div className="flex items-center mt-2 gap-2">
+                                                    <div className="flex-1 flex items-center relative">
+                                                        <LinkIcon className="w-3 h-3 ml-3 absolute text-muted-foreground" />
+                                                        <Input 
+                                                            placeholder="https://..." 
+                                                            className="h-8 text-sm pl-8" 
+                                                            value={field.value ?? ""}
+                                                            onChange={field.onChange}
+                                                            disabled={field.disabled || savingLinkIndex === index}
+                                                            name={field.name}
+                                                            ref={field.ref}
+                                                        />
+                                                    </div>
+                                                    
+                                                    {!watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.id`) && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="default"
+                                                            size="sm"
+                                                            className="h-8"
+                                                            disabled={savingLinkIndex === index || !field.value || !watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.title`)}
+                                                            onClick={async () => {
+                                                                const currentUrl = field.value;
+                                                                const currentTitle = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.title`);
+                                                                
+                                                                if (lessonId && currentUrl && currentTitle) {
+                                                                    setSavingLinkIndex(index);
+                                                                    try {
+                                                                        const res = await LessonService.addResourceLink(lessonId, currentTitle, currentUrl);
+                                                                        if (res?.data?.id) {
+                                                                            setValue(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.id`, res.data.id);
+                                                                            handleUpdate("resources");
+                                                                        }
+                                                                        toast.success("Resource link saved");
+                                                                    } catch (error) {
+                                                                        toast.error("Failed to save resource link");
+                                                                    } finally {
+                                                                        setSavingLinkIndex(null);
+                                                                    }
+                                                                }
+                                                            }}
+                                                        >
+                                                            {savingLinkIndex === index ? (
+                                                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                                            ) : (
+                                                                <Save className="w-4 h-4 mr-2" />
+                                                            )}
+                                                            Save
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             )}
                                         </FormControl>
@@ -449,39 +525,71 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                             />
                         </div>
                         <div className="flex flex-col gap-1">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                onClick={async () => {
-                                    removeResource(index);
-                                    // Manual update after removal
-                                    const currentResources = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || [];
-                                    // removeResource updates form state but getValues might be stale in same tick? 
-                                    // useFieldArray remove is sync? 
-                                    // Actually, let's construct the array manually to be safe.
-                                    // But we don't have the array easily available other than via getValues.
-                                    // Let's grab it, filter it, then update.
-                                    // field.id is stable?
-                                    // Better:
-                                    // currentResources is the OLD array before removeResource if strictly sync.
-                                    // Wait, assuming getValues returns current state...
-                                    // Let's filter manually.
-                                    // We can just rely on getValues inside a setTimeout or use the data we have.
-                                    // Let's assume resourceFields from hook is the state source but it updates on render.
-                                    
-                                    // Best effort: Get current values, filter out index, send.
-                                    const allRes = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || [];
-                                    const newRes = allRes.filter((_: any, i: number) => i !== index);
-                                    
-                                    if (lessonId) {
-                                        await updateLesson({ id: lessonId, data: { resources: newRes } });
-                                    }
-                                }}
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </Button>
+                            <AlertDialog open={resourceToDeleteIndex === index} onOpenChange={(open) => !open && setResourceToDeleteIndex(null)}>
+                                <AlertDialogTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                        onClick={() => setResourceToDeleteIndex(index)}
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Delete Resource</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Are you sure you want to delete this resource? This action cannot be undone.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel disabled={isDeletingResource}>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction
+                                            className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                                            disabled={isDeletingResource}
+                                            onClick={async (e) => {
+                                                e.preventDefault();
+                                                setIsDeletingResource(true);
+                                                
+                                                const resourceId = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources.${index}.id`);
+                                                
+                                                if (resourceId) {
+                                                    try {
+                                                        await LessonService.deleteResource(resourceId);
+                                                        toast.success("Resource deleted");
+                                                    } catch (error) {
+                                                        toast.error("Failed to delete resource");
+                                                        setIsDeletingResource(false);
+                                                        setResourceToDeleteIndex(null);
+                                                        return; // Avoid UI removal if DB delete fails
+                                                    }
+                                                }
+                                                
+                                                removeResource(index);
+                                                
+                                                if (lessonId && !resourceId) {
+                                                    // Update fallback for unpersisted items
+                                                    const allRes = getValues(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || [];
+                                                    const newRes = allRes.filter((_: any, i: number) => i !== index);
+                                                    await updateLesson({ id: lessonId, data: { resources: newRes } });
+                                                }
+                                                
+                                                setIsDeletingResource(false);
+                                                setResourceToDeleteIndex(null);
+                                            }}
+                                        >
+                                            {isDeletingResource ? (
+                                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                            ) : (
+                                                <Trash2 className="w-4 h-4 mr-2" />
+                                            )}
+                                            {isDeletingResource ? "Deleting..." : "Delete"}
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
                         </div>
                     </div>
                 ))}
@@ -523,6 +631,75 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
             </div>
         </TabsContent>
 
+        <TabsContent value="preview" className="space-y-6">
+            <div className="bg-card rounded-xl border border-border p-6 mt-4">
+                <h3 className="text-lg font-semibold mb-4 border-b pb-2">Lesson Preview</h3>
+                
+                <div className="space-y-6">
+                    {/* Video Appears Here Conceptually */}
+                    {watch(`sections.${sectionIndex}.lessons.${lessonIndex}.content`) && (
+                        <div className="bg-muted/30 aspect-video rounded-md flex items-center justify-center border border-border/50">
+                            <div className="text-center text-muted-foreground">
+                                <Video className="w-8 h-8 opacity-20 mx-auto mb-2" />
+                                <p className="text-sm">Video content ready</p>
+                            </div>
+                        </div>
+                    )}
+                    
+                    {/* Article Formatted Conceptually */}
+                    {articleContent && (
+                        <div className="prose prose-sm dark:prose-invert max-w-none">
+                            <hr />
+                            <div dangerouslySetInnerHTML={{ __html: articleContent }} />
+                            <hr />
+                        </div>
+                    )}
+
+                    {/* Resources explicitly shown */}
+                    <div>
+                        <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
+                            <LinkIcon className="w-4 h-4 text-primary" />
+                            Attached Resources
+                        </h4>
+                        
+                        {!watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`) || watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`).length === 0 ? (
+                            <p className="text-sm text-muted-foreground italic">No resources attached to this lesson yet.</p>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {watch(`sections.${sectionIndex}.lessons.${lessonIndex}.resources`).map((res: any, idx: number) => {
+                                    const rUrl = res.url || res.fileUrl || '';
+                                    if (!res.title || !rUrl) return null;
+                                    const rType = (res.type || res.fileType || '').toUpperCase();
+                                    const isFile = rType === 'FILE' || rType === 'PDF' || rType === 'DOCUMENT' || rUrl.startsWith('/');
+                                    
+                                    return (
+                                        <a 
+                                            key={idx}
+                                            href={rUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-start gap-3 p-3 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors group"
+                                        >
+                                            <div className="bg-muted p-2 rounded-md group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                                {isFile ? <FileText className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">
+                                                    {res.title}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground truncate">
+                                                    {isFile ? "Download File" : "External Link"}
+                                                </p>
+                                            </div>
+                                        </a>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </TabsContent>
 
       </Tabs>
     </div>

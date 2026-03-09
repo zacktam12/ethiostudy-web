@@ -9,6 +9,7 @@ export function useReorderLessons() {
     mutationFn: (lessons: ReorderLessonDto[]) => LessonService.reorder(lessons),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sections"] });
+      toast.success("Lessons reordered successfully");
     },
     onError: (error) => {
       toast.error("Failed to reorder lessons");

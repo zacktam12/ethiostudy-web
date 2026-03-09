@@ -1,11 +1,41 @@
+import { api } from "@/lib/api";
+
 export const fileService = {
   upload: async (
     file: File
   ): Promise<{ url: string; name: string; type: string; size: number }> => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const formData = new FormData();
+    formData.append("file", file);
 
-    const url =
-      typeof window !== "undefined" ? URL.createObjectURL(file) : "";
+    let fileTypeCategory = "documents";
+    if (file.type.startsWith("image/")) {
+      fileTypeCategory = "images";
+    } else if (file.type.startsWith("video/")) {
+      fileTypeCategory = "videos";
+    } else if (file.type === "application/pdf" || file.name.endsWith(".pdf") || file.name.endsWith(".docx")) {
+      fileTypeCategory = "documents";
+    }
+
+    const response = await api.post(`/files/upload/${fileTypeCategory}`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    let url = "";
+    if (typeof response.data === "string") {
+      url = response.data;
+    } else if (response.data?.url) {
+      url = response.data.url;
+    } else if (response.data?.data?.url) {
+      url = response.data.data.url;
+    } else if (response.data?.filename) {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
+      url = `${baseUrl}/files/${fileTypeCategory}/${response.data.filename}`;
+    } else if (response.data?.data?.filename) {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
+      url = `${baseUrl}/files/${fileTypeCategory}/${response.data.data.filename}`;
+    } else {
+      url = response.data?.fileUrl || response.data?.data?.fileUrl || "";
+    }
 
     return {
       url,

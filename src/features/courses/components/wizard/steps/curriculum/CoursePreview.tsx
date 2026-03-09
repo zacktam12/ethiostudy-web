@@ -3,7 +3,7 @@
 
 import { useFormContext } from "react-hook-form";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Video, HelpCircle, Clock, Eye, PlayCircle, Lock, Link as LinkIcon } from "lucide-react";
+import { Video, HelpCircle, Clock, Eye, PlayCircle, Lock, Link as LinkIcon, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function CoursePreview() {
@@ -49,12 +49,23 @@ export function CoursePreview() {
                                             )}
                                             {lesson.resources && lesson.resources.length > 0 && (
                                                 <div className="flex flex-wrap gap-2 mt-1.5">
-                                                    {lesson.resources.map((res: any, rIdx: number) => (
-                                                        <div key={rIdx} className="flex items-center gap-1 text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground border border-border/50">
-                                                            <LinkIcon className="w-3 h-3" />
-                                                            <span className="truncate max-w-[100px]">{res.title}</span>
-                                                        </div>
-                                                    ))}
+                                                    {lesson.resources.map((res: any, rIdx: number) => {
+                                                        const rType = (res.type || res.fileType || '').toUpperCase();
+                                                        const rUrl = res.url || res.fileUrl || '';
+                                                        const isFile = rType === 'FILE' || rType === 'PDF' || rType === 'DOCUMENT' || rUrl.startsWith('/');
+                                                        return (
+                                                            <a 
+                                                                key={rIdx} 
+                                                                href={rUrl} 
+                                                                target="_blank" 
+                                                                rel="noopener noreferrer"
+                                                                className="flex items-center gap-1 text-[10px] bg-muted px-2 py-1 rounded-md text-muted-foreground border border-border/50 hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                                                            >
+                                                                {isFile ? <FileText className="w-3 h-3" /> : <LinkIcon className="w-3 h-3" />}
+                                                                <span className="truncate max-w-[120px]">{res.title}</span>
+                                                            </a>
+                                                        );
+                                                    })}
                                                 </div>
                                             )}
                                         </div>
