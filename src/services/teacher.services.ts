@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { PublicTeacherProfileResponse, TeacherApplicationRequest, TeacherApplicationResponse } from "@/features/teacher/types";
+import { PublicTeacherProfileResponse, TeacherApplicationRequest, TeacherApplicationResponse, UpdateTeacherProfileRequest } from "@/features/teacher/types";
 import { AxiosError } from "axios";
 
 export const TeacherService = {
@@ -31,6 +31,11 @@ export const TeacherService = {
 
   getTeacherProfile: async (id: string): Promise<PublicTeacherProfileResponse> => {
     const response = await api.get<PublicTeacherProfileResponse>(`/teachers/${id}/profile`);
+    return response.data;
+  },
+
+  updateTeacherProfile: async (data: UpdateTeacherProfileRequest): Promise<any> => {
+    const response = await api.patch("/teachers/profile", data);
     return response.data;
   },
 };

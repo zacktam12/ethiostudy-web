@@ -157,3 +157,11 @@ export interface PublicTeacherProfileResponse {
   success: boolean;
   data: PublicTeacherProfile;
 }
+
+export interface UpdateTeacherProfileRequest {
+  headline?: string;
+  bio?: string;
+  expertise?: string[];
+  socialLinks?: Record<string, string>;
+}
+
