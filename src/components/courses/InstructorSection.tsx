@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Award, Users } from "lucide-react";
 import { Teacher } from "@/features/courses/types";
 import { getAvatarUrl } from "@/lib/utils";
+import Link from "next/link";
 
 export function InstructorSection({ instructor }: { instructor: Teacher }) {
   if (!instructor) return null;
@@ -11,7 +12,7 @@ export function InstructorSection({ instructor }: { instructor: Teacher }) {
       <h2 className="text-2xl font-bold">Instructor</h2>
       
       <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-primary underline underline-offset-4 decoration-1">{instructor.name}</h3>
+        <Link href={`/teacher/${instructor.id}`} className="text-xl font-semibold text-primary underline underline-offset-4 decoration-1">{instructor.name}</Link>
         <p className="text-muted-foreground">{instructor.headline}</p>
         
         <div className="flex items-center gap-6">
