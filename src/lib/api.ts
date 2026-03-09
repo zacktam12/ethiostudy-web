@@ -7,9 +7,6 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-/* ------------------------------
-   Request Interceptor
-------------------------------- */
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (typeof window === "undefined") return config;
@@ -17,10 +14,7 @@ api.interceptors.request.use(
     const token =
       localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
 
-    // Ensure headers exist
     config.headers = config.headers ?? {};
-
-    // Correct way to assign Authorization
     if (token) {
       (config.headers as Record<string, string>).Authorization = `Bearer ${token}`;
     }
@@ -30,9 +24,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-/* ------------------------------
-   Response Interceptor
-------------------------------- */
 api.interceptors.response.use(
   (response) => response,
   async (
@@ -68,7 +59,6 @@ api.interceptors.response.use(
             storage.setItem("accessToken", accessToken);
             storage.setItem("refreshToken", newRefreshToken);
 
-            // Ensure headers exist before assigning
             originalRequest.headers = originalRequest.headers ?? {};
             (originalRequest.headers as Record<string, string>).Authorization = `Bearer ${accessToken}`;
 
@@ -94,9 +84,6 @@ api.interceptors.response.use(
   }
 );
 
-/* ------------------------------
-   Helper: Logout user
-------------------------------- */
 function logoutUser() {
   if (typeof window !== "undefined") {
     localStorage.clear();

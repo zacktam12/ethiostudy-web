@@ -49,7 +49,6 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // 1. Define your form.
   const handleGoogleLogin = () => {
     const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
     window.location.href = `${BACKEND_URL}/auth/google`;
@@ -69,7 +68,6 @@ export default function RegisterForm() {
 
   const { mutate: register, isPending } = useRegister();
 
-  // 2. Define a submit handler.
   function onSubmit(values: z.infer<typeof formSchema>) {
     register(values);
   }
@@ -89,7 +87,6 @@ export default function RegisterForm() {
           </p>
         </div>
 
-        {/* Google Sign in */}
         <Button
           type="button"
           onClick={handleGoogleLogin}

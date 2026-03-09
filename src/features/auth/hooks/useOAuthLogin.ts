@@ -18,14 +18,11 @@ export function useOAuthLogin() {
 
   return useMutation({
     mutationFn: async ({ accessToken, refreshToken }: OAuthLoginTokens) => {
-      // 1. Securely store tokens first so AuthService has access to them
       localStorage.setItem("accessToken", accessToken);
       localStorage.setItem("refreshToken", refreshToken);
 
-      // 2. Fetch current user details
       const user = await AuthService.getCurrentUser();
       
-      // 3. Ensure name is standardized as per other auth flows
       return {
         ...user,
         name: user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim(),
@@ -33,14 +30,12 @@ export function useOAuthLogin() {
     },
 
     onSuccess: (userWithDerivedName: User) => {
-      // Cache user in localStorage and queryClient
       localStorage.setItem("user", JSON.stringify(userWithDerivedName));
       queryClient.setQueryData(USER_QUERY_KEY, userWithDerivedName);
       queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
 
       toast.success("Login successful! Redirecting...");
 
-      // Role-based redirect
       const role = (userWithDerivedName.role || "").toString().toUpperCase();
       switch (role) {
         case "ADMIN":

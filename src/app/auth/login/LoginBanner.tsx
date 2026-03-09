@@ -15,7 +15,6 @@ export default function LoginBanner() {
                 Join thousands of students and educators connecting, learning, and growing together on the nation's premier e-learning platform.
             </p>
             
-            {/* Image Placeholder Card */}
             <div className="relative mb-8 rounded-2xl overflow-hidden shadow-2xl">
                  <div className="h-64 w-full relative">
                      <Image
@@ -25,7 +24,6 @@ export default function LoginBanner() {
                         className="object-cover"
                      />
                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                        {/* Overlay content if needed */}
                      </div>
                 </div>
             </div>
