@@ -11,14 +11,19 @@ import { ApplicationStatus } from "@/components/teach/ApplicationStatus";
 import { BadgesTab } from "@/components/profile/BadgesTab";
 import { Globe, GraduationCap, Medal, Shield, UserIcon } from "lucide-react";
 import { AuthGuard } from "@/features/auth/components/AuthGuard";
+import { useEffect, useState } from "react";
 
 export default function TeacherProfilePage() {
+  const [isMounted, setIsMounted] = useState(false);
   const { data: user, isLoading } = useCurrentUser();
   
   const teacherProfile = user?.teacherProfile;
 
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
-  if (isLoading) {
+  if (!isMounted || isLoading) {
     return <ProfileSkeleton />;
   }
 

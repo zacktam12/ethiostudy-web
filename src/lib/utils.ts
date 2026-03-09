@@ -10,7 +10,7 @@ export function getAvatarUrl(url?: string | null) {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("https")) return url;
   
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002';
   const baseUrl = apiUrl.replace('/api/v1', '');
   
   // Ensure url starts with /
@@ -28,7 +28,7 @@ export function getFileUrl(url?: string | null) {
       return url;
   }
   
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002';
   const baseUrl = apiUrl.replace('/api/v1', '');
   
   // Ensure url starts with /

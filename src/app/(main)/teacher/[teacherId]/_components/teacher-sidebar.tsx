@@ -32,11 +32,19 @@ export function TeacherSidebar({ teacher }: TeacherSidebarProps) {
         <Button
           className="w-full mt-6 font-medium"
           asChild
+          disabled={!teacher.socialLinks?.email}
         >
-          <a href={`mailto:contact@${teacher.name.replace(/\s+/g, "").toLowerCase()}.com`}>
-            <Mail className="w-4 h-4 mr-2" />
-            Connect via Email
-          </a>
+          {teacher.socialLinks?.email ? (
+            <a href={`mailto:${teacher.socialLinks.email}`}>
+              <Mail className="w-4 h-4 mr-2" />
+              Connect via Email
+            </a>
+          ) : (
+            <span className="opacity-50 cursor-not-allowed flex items-center justify-center">
+              <Mail className="w-4 h-4 mr-2" />
+              Connect via Email
+            </span>
+          )}
         </Button>
 
       </div>
