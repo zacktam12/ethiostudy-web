@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Pencil } from "lucide-react";
+import { Loader2, Pencil, User as UserIcon } from "lucide-react";
 
 import { User } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import {
   FormItem,
   FormLabel,
 } from "@/components/ui/form";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { profileSchema, ProfileFormValues } from "@/lib/validators/profile";
 import { UpdateProfileData } from "@/features/profile/types";
 import { useUpdateProfile } from "@/features/profile/hooks/useUpdateProfile";
@@ -66,25 +66,35 @@ export function GeneralTab({ user }: GeneralTabProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         
-         <Card className="border shadow-sm">
-          <CardContent className="space-y-8 p-6">
-
+         <Card className="border-border/50">
+          <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
             <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-semibold text-foreground">
-                  Profile Information
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Update your personal and contact details
-                </p>
+              <div className="flex items-center gap-3">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                  <UserIcon className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg font-semibold">Profile Information</CardTitle>
+                  <CardDescription>
+                    Update your personal and contact details.
+                  </CardDescription>
+                </div>
               </div>
               {!isEditing && (
-                <Button type="button" variant="outline" size="sm" onClick={() => setIsEditing(true)}>
-                  <Pencil className="mr-2 h-4 w-4" />
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setIsEditing(true)}
+                  className="gap-2"
+                >
+                  <Pencil className="h-4 w-4" />
                   Edit Profile
                 </Button>
               )}
             </div>
+          </CardHeader>
+          <CardContent className="space-y-8 p-6">
 
             <fieldset disabled={!isEditing} className="group space-y-8">
                 <div className="space-y-4">
@@ -100,7 +110,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
                         <FormItem>
                           <FormLabel>Email</FormLabel>
                           <FormControl>
-                            <Input {...field} disabled={true} className="bg-muted" /> 
+                            <Input {...field} disabled={true} className="bg-sidebar" /> 
                           </FormControl>
                         </FormItem>
                       )}

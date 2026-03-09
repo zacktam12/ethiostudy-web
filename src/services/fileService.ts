@@ -28,10 +28,10 @@ export const fileService = {
     } else if (response.data?.data?.url) {
       url = response.data.data.url;
     } else if (response.data?.filename) {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
       url = `${baseUrl}/files/${fileTypeCategory}/${response.data.filename}`;
     } else if (response.data?.data?.filename) {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
       url = `${baseUrl}/files/${fileTypeCategory}/${response.data.data.filename}`;
     } else {
       url = response.data?.fileUrl || response.data?.data?.fileUrl || "";

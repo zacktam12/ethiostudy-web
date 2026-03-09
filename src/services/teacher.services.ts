@@ -35,7 +35,7 @@ export const TeacherService = {
   },
 
   updateTeacherProfile: async (data: UpdateTeacherProfileRequest): Promise<any> => {
-    const response = await api.patch("/teachers/profile", data);
+    const response = await api.patch("/teachers/me/profile", data);
     return response.data;
   },
 };
