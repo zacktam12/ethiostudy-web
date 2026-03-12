@@ -22,8 +22,6 @@ export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionRea
     const isApproved = status === "approved";
     const firstName = user?.name?.split(" ")[0] || "Teacher";
 
-
-    // For the approved state, we want to match the uploaded design exactly
     if (isApproved) {
         return (
             <Dialog open={isOpen} onOpenChange={onClose}>
@@ -36,25 +34,12 @@ export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionRea
                         <span className="sr-only">Close</span>
                     </button>
 
-                    {/* Content */}
-                    <div className="flex flex-col items-center justify-center p-8 pt-12 pb-6 text-center">
-                        
-                        {/* Avatar/Image Section */}
+                    <div className="flex flex-col items-center justify-center p-8 pt-12 pb-6 text-center">                 
                         <div className="relative mb-6">
-                             {/* Decorative sparkle elements */}
-                             <div className="absolute -left-10 -top-4 text-yellow-300 animate-pulse delay-75">
-                                <Sparkles className="w-8 h-8 opacity-80" />
-                             </div>
-                             <div className="absolute -right-8 top-0 text-primary/30 dark:text-primary/30">
-                                <Sparkles className="w-6 h-6 opacity-60" />
-                             </div>
-
-                             {/* Circle Border */}
                              <div className="relative">
-                                {/* <div className="absolute inset-0 rounded-full border-4 border-primary/40 dark:border-primary/40 animate-spin-slow" style={{ animationDuration: '10s' }} /> */}
                                 <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-zinc-900 shadow-xl relative z-10 bg-amber-100 flex items-center justify-center">
                                     <Avatar className="h-28 w-28 border-4 border-[#1F6B6D] bg-white">
-                                        <AvatarImage src={user?.avatarUrl ? getAvatarUrl(user.avatarUrl) : undefined} alt={user?.name || "User"} />
+                                        <AvatarImage src={getAvatarUrl(user?.avatarUrl)} alt={user?.name || "User"} />
                                         <AvatarFallback className="text-3xl font-bold text-[#0E4F51]">
                                             {(user?.name || user?.firstName || "U").charAt(0).toUpperCase()}
                                         </AvatarFallback>
@@ -79,28 +64,15 @@ export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionRea
                         </DialogDescription>
 
                         <div className="w-full space-y-3 px-4">
-                            <Link href="/instructor" className="block w-full">
+                            <Link href="/instructor" className="block w-full" onClick={onClose}>
                                 <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 h-11 rounded-xl font-semibold text-base transition-transform active:scale-95">
                                     <LayoutDashboard className="w-4 h-4 mr-2" />
                                     Go to Teacher Dashboard
                                 </Button>
                             </Link>
-
-                            <Link href="/instructor/create-course" className="block w-full">
-                                <Button variant="ghost" className="w-full text-primary dark:text-primary/90 hover:text-primary hover:bg-primary/10 dark:hover:bg-primary/20 h-auto py-2 font-medium">
-                                    Learn how to create your first course
-                                    <ArrowRight className="w-4 h-4 ml-1" />
-                                </Button>
-                            </Link>
                         </div>
                     </div>
 
-                    {/* Colorful Bottom Border */}
-                    <div className="h-1.5 w-full flex mt-2">
-                        <div className="h-full w-1/3 bg-primary" />
-                        <div className="h-full w-1/3 bg-secondary" />
-                        <div className="h-full w-1/3 bg-accent" />
-                    </div>
                 </DialogContent>
             </Dialog>
         );

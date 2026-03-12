@@ -16,9 +16,10 @@ export default function NotificationsPage() {
   
   const isInstructorRole = role === 'INSTRUCTOR' || role === 'TEACHER';
 
-  // Simplified split logic: Payments, Verification, or Course updates with ratings are for Instructors
+  // Simplified split logic: Payments, or Course updates with ratings are for Instructors
+  // VERIFICATION belongs to Students (since rejected teachers don't have instructor access)
   const isInstructorNotification = (n: Notification) => 
-    n.type === 'PAYMENT' || n.type === 'VERIFICATION' || (n.type === 'COURSE' && n.data?.rating);
+    n.type === 'PAYMENT' || (n.type === 'COURSE' && n.data?.rating);
 
   const studentNotifications = notifications.filter(n => !isInstructorNotification(n));
   const instructorNotifications = notifications.filter(n => isInstructorNotification(n));
@@ -130,8 +131,6 @@ export default function NotificationsPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 min-h-screen">
-      
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         <div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">Notifications</h1>
@@ -165,7 +164,6 @@ export default function NotificationsPage() {
             </TabsList>
           )}
 
-          {/* Notifications List */}
           <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
             {isInstructorRole ? (
               <>

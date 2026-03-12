@@ -24,23 +24,25 @@ export function ViewModeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const storedMode = localStorage.getItem('viewMode') as ViewMode;
-      if (storedMode && ['student', 'teacher', 'admin'].includes(storedMode)) {
+      let newMode: ViewMode = 'student';
+
+      if (pathname?.startsWith('/admin')) {
+        newMode = 'admin';
+      } else if (pathname?.startsWith('/instructor')) {
+        newMode = 'teacher';
+      } else if (pathname?.startsWith('/student')) {
+        newMode = 'student';
+      } else if (storedMode && ['student', 'teacher', 'admin'].includes(storedMode)) {
         if (storedMode === 'admin' && user?.role !== 'ADMIN') {
-           setViewModeState('student');
+          newMode = 'student';
         } else if (storedMode === 'teacher' && !['TEACHER', 'INSTRUCTOR', 'ADMIN'].includes(user?.role || '')) {
-           setViewModeState('student');
+          newMode = 'student';
         } else {
-           setViewModeState(storedMode);
-        }
-      } else {
-        if (pathname?.startsWith('/admin')) {
-            setViewModeState('admin');
-        } else if (pathname?.startsWith('/instructor')) {
-            setViewModeState('teacher');
-        } else {
-            setViewModeState('student');
+          newMode = storedMode;
         }
       }
+
+      setViewModeState(newMode);
     }
   }, [user, pathname]);
 
