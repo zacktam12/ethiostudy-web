@@ -169,7 +169,7 @@ function InstructorMenu({ user, logout, setViewMode }: { user: User; logout: () 
                     <span className="text-xs text-muted-foreground font-medium">{user.role ? (user.role.charAt(0) + user.role.slice(1).toLowerCase()) : "Instructor"}</span>
                 </div>
                 <Avatar className="h-10 w-10 ring-2 ring-[#4ade80] ring-offset-2">
-                    <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
+                    <AvatarImage src={getAvatarUrl(user.avatarUrl)} alt={user.name} />
                     <AvatarFallback className='bg-primary text-primary-foreground'>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
             </div>

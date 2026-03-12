@@ -33,49 +33,48 @@ export const ChatbotLauncher = ({ isOpen, onClick, unreadCount = 0 }: ChatbotLau
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4">
-      {/* Tooltip Message - Professional card design */}
+      {/* Tooltip Message - Minimalist, high-end design */}
       {showTooltip && (
-        <div className="flex items-center gap-3 animate-in slide-in-from-right-5 fade-in duration-300">
+        <div className="flex items-center gap-3 animate-in slide-in-from-right-5 fade-in duration-500">
           <button 
             onClick={handleDismissTooltip}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 dark:bg-gray-800/90 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 transition-all shadow-md flex-shrink-0 backdrop-blur-sm border border-gray-200 dark:border-gray-700"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-background/80 text-muted-foreground hover:text-foreground transition-all shadow-sm border border-border backdrop-blur-md"
             aria-label="Dismiss message"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
           </button>
           
           <div 
-            className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-4 max-w-[280px] cursor-pointer hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95"
+            className="bg-card/90 border border-border rounded-2xl shadow-2xl p-4 max-w-[280px] cursor-pointer hover:shadow-primary/5 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] backdrop-blur-md"
             onClick={onClick}
           >
-            <p className="text-sm text-gray-700 dark:text-gray-200 font-medium leading-relaxed">
-              👋 Hi, I'm the new and improved EthioStudy Assistant. Ask me something
+            <p className="text-[13px] text-foreground font-medium leading-relaxed tracking-tight">
+              Hi there! I'm the EthioStudy Assistant. How can I help you today?
             </p>
           </div>
         </div>
       )}
 
-      {/* Launcher Button - Modern floating action button */}
-      <Button
+      {/* Launcher Button - Minimalist floating action button */}
+      <button
         onClick={onClick}
-        size="icon"
-        className="h-14 w-14 rounded-full shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white border-0 relative group"
+        className="h-14 w-14 rounded-full shadow-2xl transition-all duration-500 hover:scale-110 active:scale-95 bg-background border border-border flex items-center justify-center relative group overflow-hidden"
         aria-label="Toggle Chatbot"
       >
-        <div className="absolute inset-0 rounded-full bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
+        <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         {isOpen ? (
-          <X className="h-6 w-6 relative z-10" />
+          <X className="h-6 w-6 text-foreground relative z-10 transition-transform duration-500 rotate-0 group-hover:rotate-90" />
         ) : (
           <div className="relative z-10">
-            <MessageSquare className="h-6 w-6" />
+            <MessageSquare className="h-6 w-6 text-primary" />
             {unreadCount > 0 && (
-              <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-gray-900 animate-pulse">
+              <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground ring-4 ring-background animate-pulse shadow-sm">
                 {unreadCount}
               </span>
             )}
           </div>
         )}
-      </Button>
+      </button>
     </div>
   );
-};
+};
