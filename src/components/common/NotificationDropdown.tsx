@@ -20,7 +20,6 @@ export function NotificationDropdown() {
 
   const isInstructorNotification = (n: Notification) =>
     n.type === "PAYMENT" ||
-    n.type === "VERIFICATION" ||
     (n.type === "COURSE" && n.data?.rating);
 
   const studentNotifications = notifications.filter((n) => !isInstructorNotification(n));
@@ -63,7 +62,6 @@ export function NotificationDropdown() {
           >
             <div className="flex gap-3 pr-6">
               
-              {/* Unread Dot */}
               {!notification.isRead && (
                 <div className="mt-2 h-2 w-2 rounded-full bg-blue-600 shrink-0" />
               )}
@@ -84,7 +82,6 @@ export function NotificationDropdown() {
               </div>
             </div>
 
-            {/* Delete button shown on hover */}
             <Button
               variant="ghost"
               size="icon"
@@ -109,7 +106,6 @@ export function NotificationDropdown() {
       onMouseEnter={() => setIsOpen(true)}
       onMouseLeave={() => setIsOpen(false)}
     >
-      {/* Bell Button */}
       <Button variant="ghost" size="icon" asChild className="relative">
         <Link href={isAdminRole ? "/admin/notifications" : "/notifications"}>
           <Bell className="h-5 w-5" />
@@ -122,12 +118,9 @@ export function NotificationDropdown() {
         </Link>
       </Button>
 
-      {/* Dropdown */}
       {isOpen && (
         <div className="absolute right-0 top-full mt-2 w-80 z-50">
           <div className="rounded-xl border bg-popover shadow-xl overflow-hidden">
-
-            {/* Header */}
             <div className="px-4 py-3 border-b flex items-center justify-between">
               <h3 className="text-sm font-semibold">Notifications</h3>
               {unreadCount > 0 && (
@@ -146,7 +139,6 @@ export function NotificationDropdown() {
               )}
             </div>
 
-            {/* Content */}
             {isAdminRole ? (
               <div className="max-h-[320px] overflow-y-auto">
                 {renderNotificationList(notifications, "No notifications")}
@@ -194,7 +186,6 @@ export function NotificationDropdown() {
               </Tabs>
             )}
 
-            {/* Footer */}
             <div className="border-t p-2">
               <Button
                 variant="ghost"
