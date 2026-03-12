@@ -24,7 +24,7 @@ export const ChatInput = ({ onSend, disabled }: ChatInputProps) => {
   };
 
   return (
-    <div className="flex items-center gap-2 pb-1">
+    <div className="flex items-center gap-3">
       <div className="flex-1 relative flex items-center">
         <input
           ref={inputRef}
@@ -34,12 +34,12 @@ export const ChatInput = ({ onSend, disabled }: ChatInputProps) => {
           onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
           placeholder="Type your message..."
           disabled={disabled}
-          className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl py-3.5 pl-4 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-gray-400 dark:placeholder:text-gray-500"
+          className="w-full bg-muted/40 border border-border/40 rounded-2xl py-4 pl-5 pr-14 text-[14px] focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary/20 focus:bg-background transition-all disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-muted-foreground/50 tracking-tight"
         />
         <button 
           onClick={handleSend}
           disabled={disabled || !input.trim()}
-          className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700 transition-all hover:scale-105 active:scale-95 shadow-sm"
+          className="absolute right-2.5 flex h-9 w-9 items-center justify-center rounded-[14px] bg-primary text-primary-foreground disabled:opacity-0 disabled:scale-90 hover:bg-primary/90 transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-primary/20"
           aria-label="Send message"
         >
           <Send className="h-4 w-4" />

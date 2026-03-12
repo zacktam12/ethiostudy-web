@@ -22,44 +22,40 @@ export const ChatMessage = ({ message }: { message: Message }) => {
       transition={{ duration: 0.3 }}
       className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}
     >
-      <div className={`flex gap-3 max-w-[85%] ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
-        {/* Avatar - Modern design */}
-        <div className="flex-shrink-0 mt-auto mb-6">
-          {isUser ? (
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-gray-700 to-gray-900 dark:from-gray-600 dark:to-gray-800 text-white text-xs font-semibold shadow-md ring-2 ring-white dark:ring-gray-800">
-              {user?.firstName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
+      <div className={`flex gap-3 max-w-[95%] items-end ${isUser ? 'flex-row-reverse self-end' : 'flex-row self-start'}`}>
+        {/* Avatar - Only for bot */}
+        {!isUser && (
+          <div className="flex-shrink-0 mb-6">
+            <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary/5 border border-primary/10 shadow-sm transition-colors">
+              <Bot className="h-4.5 w-4.5 text-primary" />
             </div>
-          ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md">
-              <Bot className="h-4 w-4 text-white" />
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Bubble - Clean, modern design */}
-        <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
+        {/* Bubble - Refined, minimalist design */}
+        <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} ${isUser ? '' : 'max-w-[calc(100%-3rem)]'}`}>
           <div
-            className={`px-5 py-3.5 text-sm shadow-sm transition-all ${
+            className={`px-5 py-3.5 text-[14px] shadow-sm transition-all duration-300 ${
               isUser
-                ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-2xl rounded-br-none'
-                : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 rounded-2xl rounded-tl-none'
+                ? 'bg-primary/10 text-foreground rounded-[20px] rounded-br-[4px] border border-primary/20'
+                : 'bg-card text-card-foreground border border-border/60 rounded-[20px] rounded-tl-[4px]'
             }`}
           >
             {isUser ? (
-              <div className="whitespace-pre-wrap leading-relaxed">{message.content}</div>
+              <div className="whitespace-pre-wrap leading-relaxed tracking-tight">{message.content}</div>
             ) : (
-              <div className="prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-p:mb-2 prose-p:last:mb-0 prose-ul:my-1 prose-li:my-0.5 prose-strong:text-blue-600 dark:prose-strong:text-blue-400 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline">
+              <div className="prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-p:mb-2 prose-p:last:mb-0 prose-ul:my-2 prose-li:my-1 prose-strong:text-foreground prose-strong:font-bold prose-a:text-primary prose-a:underline prose-a:underline-offset-4 prose-a:decoration-primary/30 hover:prose-a:decoration-primary transition-all">
                 <ReactMarkdown 
                   remarkPlugins={[remarkGfm]}
                   components={{
                     p: ({ node, ...props }) => <p className="mb-2 last:mb-0 leading-relaxed" {...props} />,
-                    ul: ({ node, ...props }) => <ul className="list-disc ml-4 mb-2 space-y-1" {...props} />,
-                    ol: ({ node, ...props }) => <ol className="list-decimal ml-4 mb-2 space-y-1" {...props} />,
-                    li: ({ node, ...props }) => <li className="mb-0.5" {...props} />,
-                    strong: ({ node, ...props }) => <strong className="font-semibold" {...props} />,
+                    ul: ({ node, ...props }) => <ul className="list-disc ml-5 mb-2 space-y-1.5" {...props} />,
+                    ol: ({ node, ...props }) => <ol className="list-decimal ml-5 mb-2 space-y-1.5" {...props} />,
+                    li: ({ node, ...props }) => <li className="mb-0.5 pl-1" {...props} />,
+                    strong: ({ node, ...props }) => <strong className="font-bold text-foreground" {...props} />,
                     a: ({ node, ...props }) => (
                       <a 
-                        className="text-blue-600 dark:text-blue-400 underline decoration-1 underline-offset-2 hover:text-blue-700 dark:hover:text-blue-300 transition-colors" 
+                        className="text-primary underline decoration-primary/20 underline-offset-4 hover:decoration-primary hover:text-primary/90 transition-all font-medium" 
                         target="_blank" 
                         rel="noopener noreferrer" 
                         {...props} 
@@ -73,13 +69,13 @@ export const ChatMessage = ({ message }: { message: Message }) => {
             )}
           </div>
           
-          {/* Timestamp with status */}
-          <div className="flex items-center gap-1.5 mt-1.5 px-1">
-            <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">
+          {/* Timestamp - Discrete */}
+          <div className="flex items-center gap-2 mt-2 px-1">
+            <span className="text-[10px] text-muted-foreground/50 font-medium tracking-wider uppercase">
               {formattedTime}
             </span>
             {isUser && (
-              <span className="text-[10px] text-gray-400 dark:text-gray-500 flex items-center">
+              <span className="text-[10px] text-emerald-500/60 flex items-center">
                 <Check className="h-3 w-3" />
               </span>
             )}
