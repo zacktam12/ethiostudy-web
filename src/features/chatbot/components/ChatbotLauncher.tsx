@@ -12,8 +12,6 @@ export const ChatbotLauncher = ({ isOpen, onClick, unreadCount = 0 }: ChatbotLau
   const [showTooltip, setShowTooltip] = useState(false);
 
   useEffect(() => {
-    // Determine if we should show the tooltip
-    // For example, show it a few seconds after mounting if not opened
     const timer = setTimeout(() => {
       if (!isOpen) {
         setShowTooltip(true);
@@ -35,42 +33,43 @@ export const ChatbotLauncher = ({ isOpen, onClick, unreadCount = 0 }: ChatbotLau
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4">
-      {/* Tooltip Message */}
+      {/* Tooltip Message - Professional card design */}
       {showTooltip && (
-        <div className="flex items-center gap-2 tw-animate-in tw-slide-in-from-right-10 tw-fade-in duration-500">
+        <div className="flex items-center gap-3 animate-in slide-in-from-right-5 fade-in duration-300">
           <button 
             onClick={handleDismissTooltip}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-500 text-white hover:bg-slate-600 transition-colors shadow-md flex-shrink-0"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 dark:bg-gray-800/90 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 transition-all shadow-md flex-shrink-0 backdrop-blur-sm border border-gray-200 dark:border-gray-700"
             aria-label="Dismiss message"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
           
           <div 
-            className="bg-muted border border-border rounded-lg shadow-xl p-4 max-w-[260px] cursor-pointer hover:shadow-2xl transition-shadow"
+            className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-4 max-w-[280px] cursor-pointer hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95"
             onClick={onClick}
           >
-            <p className="text-sm text-foreground font-medium leading-relaxed">
-              Hi, I'm the new and improved EthioStudy Assistant. Ask me something
+            <p className="text-sm text-gray-700 dark:text-gray-200 font-medium leading-relaxed">
+              👋 Hi, I'm the new and improved EthioStudy Assistant. Ask me something
             </p>
           </div>
         </div>
       )}
 
-      {/* Launcher Button */}
+      {/* Launcher Button - Modern floating action button */}
       <Button
         onClick={onClick}
         size="icon"
-        className="h-14 w-14 rounded-full shadow-xl transition-all hover:scale-105 bg-primary hover:bg-primary/90 text-primary-foreground border-0"
+        className="h-14 w-14 rounded-full shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white border-0 relative group"
         aria-label="Toggle Chatbot"
       >
+        <div className="absolute inset-0 rounded-full bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
         {isOpen ? (
-          <X className="h-6 w-6" />
+          <X className="h-6 w-6 relative z-10" />
         ) : (
-          <div className="relative">
+          <div className="relative z-10">
             <MessageSquare className="h-6 w-6" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white border-2 border-white dark:border-gray-900 pointer-events-none">
+              <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-gray-900 animate-pulse">
                 {unreadCount}
               </span>
             )}
