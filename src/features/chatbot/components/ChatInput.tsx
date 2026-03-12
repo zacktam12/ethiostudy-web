@@ -11,7 +11,6 @@ export const ChatInput = ({ onSend, disabled }: ChatInputProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // If we've just re-enabled the input (AI stopped typing), auto-focus it
     if (!disabled && inputRef.current) {
       inputRef.current.focus();
     }
@@ -25,25 +24,25 @@ export const ChatInput = ({ onSend, disabled }: ChatInputProps) => {
   };
 
   return (
-    <div className="flex items-center gap-2 pb-2">
+    <div className="flex items-center gap-2 pb-1">
       <div className="flex-1 relative flex items-center">
         <input
           ref={inputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+          onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
           placeholder="Type your message..."
           disabled={disabled}
-          className="w-full bg-muted/40 border border-border rounded-sm py-3 pl-4 pr-12 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:bg-background transition-all disabled:opacity-50"
+          className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl py-3.5 pl-4 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-gray-400 dark:placeholder:text-gray-500"
         />
         <button 
           onClick={handleSend}
           disabled={disabled || !input.trim()}
-          className="absolute right-1 flex flex-shrink-0 h-8 w-8 items-center justify-center rounded-full bg-transparent text-primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/10 transition-transform hover:scale-105 active:scale-95"
+          className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700 transition-all hover:scale-105 active:scale-95 shadow-sm"
           aria-label="Send message"
         >
-          <Send className="h-3.5 w-3.5 ml-0.5" />
+          <Send className="h-4 w-4" />
         </button>
       </div>
     </div>

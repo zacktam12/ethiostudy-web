@@ -1,4 +1,13 @@
-export type Role = 'user' | 'assistant';
+export type Role = 'user' | 'assistant' | 'model';
+
+export interface MessagePart {
+  text: string;
+}
+
+export interface ConversationTurn {
+  role: 'user' | 'model';
+  parts: MessagePart[];
+}
 
 export interface Message {
   id: string;

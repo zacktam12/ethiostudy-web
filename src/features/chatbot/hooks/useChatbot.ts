@@ -1,11 +1,13 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { Message, Role } from '../types';
+import { Message, ConversationTurn } from '../types';
 import { v4 as uuidv4 } from 'uuid';
+import ChatbotService from '@/services/chatbot.service';
+import axios from 'axios';
 
 const INITIAL_MESSAGE: Message = {
   id: 'init-1',
-  role: 'assistant',
-  content: 'Hello \uD83D\uDC4B I\'m your EthioStudy guide. How can I help you navigate the platform today?',
+  role: 'model',
+  content: 'Hello 👋 I\'m your EthioStudy guide. How can I help you navigate the platform today?',
   timestamp: new Date(),
 };
 
@@ -19,6 +21,10 @@ export const useChatbot = () => {
     setIsOpen((prev) => !prev);
   }, []);
 
+  const clearChat = useCallback(() => {
+    setMessages([INITIAL_MESSAGE]);
+  }, []);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -29,7 +35,7 @@ export const useChatbot = () => {
     }
   }, [messages, isOpen, isTyping]);
 
-  const sendMessage = useCallback((content: string) => {
+  const sendMessage = useCallback(async (content: string) => {
     if (!content.trim()) return;
 
     // Add user message
@@ -43,39 +49,53 @@ export const useChatbot = () => {
     setMessages((prev) => [...prev, userMessage]);
     setIsTyping(true);
 
-    // Mock API call to get assistant response
-    setTimeout(() => {
-      let aiResponseContent = "I'm sorry, I couldn't process that right now.";
+    try {
+      // Prepare history (excluding initial message if it's just a greeting)
+      const history: ConversationTurn[] = messages
+        .filter(m => m.id !== 'init-1')
+        .map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.content }]
+        }));
+
+      const response = await ChatbotService.sendMessage(content, history);
+
+      if (response.success) {
+        const aiMessage: Message = {
+          id: uuidv4(),
+          role: 'model',
+          content: response.message,
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, aiMessage]);
+      }
+    } catch (error) {
+      console.error("Chatbot API error:", error);
       
-      // Some simple mock logic based on User input
-      const msgLower = content.toLowerCase();
-      if (msgLower.includes('course') || msgLower.includes('enroll')) {
-        aiResponseContent = "To enroll in a course, simply navigate to the **Catalog** tab on the left menu, select the course you're interested in, and click the 'Enroll Now' button.";
-      } else if (msgLower.includes('password') || msgLower.includes('reset')) {
-        aiResponseContent = "You can reset your password by going to your Profile settings (top right dropdown) and selecting the 'Security' tab.";
-      } else if (msgLower.includes('hello') || msgLower.includes('hi')) {
-        aiResponseContent = "Hello! How can I assist you in navigating EthioStudy today?";
-      } else if (msgLower.includes('teach') || msgLower.includes('instructor')) {
-        aiResponseContent = "Interested in teaching? Head over to the 'Apply as Instructor' link in your profile dropdown to submit your application!";
-      } else {
-        aiResponseContent = "That's a great question! For detailed platform guides, please check out our FAQ section or contact our support team.";
+      let errorMessageContent = "I'm sorry, I'm having trouble connecting to the server right now. Please try again later.";
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 429 || error.response?.status === 500) {
+          errorMessageContent = "EthioStudy AI is currently undergoing maintenance or experiencing high traffic. Please try again later.";
+        }
       }
 
-      const aiMessage: Message = {
+      const errorMessage: Message = {
         id: uuidv4(),
-        role: 'assistant',
-        content: aiResponseContent,
+        role: 'model',
+        content: errorMessageContent,
         timestamp: new Date(),
       };
-
-      setMessages((prev) => [...prev, aiMessage]);
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
       setIsTyping(false);
-    }, 1500); // 1.5 second delay to simulate typing
-  }, []);
+    }
+  }, [messages]);
 
   return {
     isOpen,
     toggleChat,
+    clearChat,
     messages,
     isTyping,
     sendMessage,
