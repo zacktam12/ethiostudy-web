@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLogin } from "@/features/auth/hooks/useLogin";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Eye, EyeOff, User } from "lucide-react";
+import { useResendVerification } from "@/features/auth/hooks/useResendVerification";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,8 +35,19 @@ const formSchema = z.object({
 
 export default function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
-  const { mutate: login, isPending: isLoading } = useLogin();
+  const { mutate: login, isPending: isLoading, error: loginError } = useLogin();
+  const { mutate: resend, isPending: isResending } = useResendVerification();
+
+  const isUnverifiedError = loginError?.message?.includes("not verified") || false;
+
+  const handleResend = () => {
+    const email = form.getValues().emailOrUsername;
+    if (email) {
+      resend({ email });
+    }
+  };
 
   type LoginFormValues = z.infer<typeof formSchema>;
   
@@ -152,7 +164,18 @@ export default function LoginForm() {
                 </Link>
             </div>
 
-
+            {isUnverifiedError && (
+              <div className="text-center text-sm w-full animate-in fade-in zoom-in duration-300">
+                <button 
+                  type="button" 
+                  onClick={handleResend}
+                  disabled={isResending}
+                  className="text-primary hover:text-primary/80 font-medium hover:underline flex items-center justify-center w-full gap-2 p-2 bg-primary/10 rounded-md disabled:opacity-50"
+                >
+                  {isResending ? "Sending..." : "Email not verified. Click to resend link."}
+                </button>
+              </div>
+            )}
 
             <Button type="submit" size="lg" className="w-full h-12 text-base font-bold" disabled={isLoading}>
               {isLoading ? "Logging in..." : "Log In"}
