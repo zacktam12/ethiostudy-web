@@ -15,9 +15,6 @@ export default function NotificationsPage() {
   const { role } = useAuth();
   
   const isInstructorRole = role === 'INSTRUCTOR' || role === 'TEACHER';
-
-  // Simplified split logic: Payments, or Course updates with ratings are for Instructors
-  // VERIFICATION belongs to Students (since rejected teachers don't have instructor access)
   const isInstructorNotification = (n: Notification) => 
     n.type === 'PAYMENT' || (n.type === 'COURSE' && n.data?.rating);
 
@@ -59,7 +56,6 @@ export default function NotificationsPage() {
               key={notification.id} 
               className={`p-5 sm:p-6 hover:bg-muted/50 transition-colors flex gap-4 ${!notification.isRead ? 'bg-primary/5' : ''}`}
             >
-              {/* Status Indicator & Icon */}
               <div className="flex-shrink-0 mt-1 relative">
                  {!notification.isRead && (
                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-blue-600 rounded-full border-2 border-card" />
@@ -74,7 +70,6 @@ export default function NotificationsPage() {
                  </div>
               </div>
 
-              {/* Content */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 mb-1">
                   <h3 className={`text-base font-semibold truncate ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
@@ -88,11 +83,10 @@ export default function NotificationsPage() {
                   {notification.message}
                 </p>
                 
-                {/* Action Button */}
                 <div className="mt-3 flex items-center gap-4">
-                  {getNotificationActionUrl(notification.type, notification.data) && (
+                  {getNotificationActionUrl(notification.type, notification.data, false) && (
                     <Button variant="link" asChild className="h-auto p-0 text-primary font-semibold text-sm">
-                      <Link href={getNotificationActionUrl(notification.type, notification.data)}>
+                      <Link href={getNotificationActionUrl(notification.type, notification.data, false)}>
                         View Details
                       </Link>
                     </Button>

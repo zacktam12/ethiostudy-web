@@ -56,7 +56,7 @@ export default function PayoutDetailPage({ params }: { params: Promise<{ id: str
 
   const openActionDialog = (type: 'APPROVE' | 'PAY' | 'REJECT') => {
     setActionType(type);
-    setAdminNotes(payout?.adminNotes || ""); // Pre-fill with existing notes if available
+    setAdminNotes(payout?.adminNotes || "");
     setTransactionRef(payout?.transactionRef || "");
   };
 
@@ -95,8 +95,6 @@ export default function PayoutDetailPage({ params }: { params: Promise<{ id: str
       </RoleGuard>
     );
   }
-
-  // payout is defined above for pre-filling state
 
   if (!payout) {
     return (
@@ -170,7 +168,6 @@ export default function PayoutDetailPage({ params }: { params: Promise<{ id: str
           </div>
         </div>
 
-        {/* Status & Action Banner */}
         {payout.status !== "PENDING" || payout.adminNotes ? (
           <Card className={cn(
             "pt-6 border shadow-sm overflow-hidden",

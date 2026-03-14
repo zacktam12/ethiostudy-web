@@ -54,7 +54,7 @@ export function NotificationDropdown() {
         {list.slice(0, 5).map((notification) => (
           <Link
             key={notification.id}
-            href={getNotificationActionUrl(notification.type, notification.data)}
+            href={getNotificationActionUrl(notification.type, notification.data, isAdminRole)}
             onClick={() => handleNotificationClick(notification.id, notification.isRead)}
             className={`group block px-4 py-3 border-b last:border-0 hover:bg-muted/40 transition relative ${
               !notification.isRead ? "bg-muted/20" : ""

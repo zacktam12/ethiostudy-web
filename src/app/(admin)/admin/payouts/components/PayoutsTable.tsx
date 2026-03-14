@@ -194,7 +194,6 @@ export function PayoutsTable({ data }: PayoutsTableProps) {
 
   return (
     <div className="space-y-4">
-      {/* Search and Filters */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 px-6 pb-2">
         <div className="relative w-full lg:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -225,7 +224,6 @@ export function PayoutsTable({ data }: PayoutsTableProps) {
         </div>
       </div>
 
-      {/* Table Content */}
       <div className="bg-card border-y">
         <div className="overflow-x-auto">
           <Table>

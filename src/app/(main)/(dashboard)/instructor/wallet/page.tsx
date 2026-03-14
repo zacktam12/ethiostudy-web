@@ -20,20 +20,16 @@ export default function WalletPage() {
     localStorage.setItem("hidePayoutsInfoBanner", "true");
   };
 
-  if (!showBanner === undefined) return null; // Avoid hydration mismatch on initial render maybe? 
+  if (!showBanner === undefined) return null;
 
   return (
     <div className="w-full max-w-7xl mx-auto px-2 pb-8 space-y-8 animate-in fade-in duration-300">
-      
-      {/* 1️⃣ Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Wallet & Payouts</h1>
           <p className="text-muted-foreground mt-1 text-sm">Securely manage your earnings and withdraw funds to your bank account.</p>
         </div>
       </div>
-
-        {/* Info banner with enhanced design */}
         {showBanner && (
           <Card className="border-0 bg-gradient-to-r from-blue-500/10 via-primary/5 to-transparent shadow-sm overflow-hidden relative">
             <Button 
@@ -66,10 +62,7 @@ export default function WalletPage() {
             </CardContent>
           </Card>
         )}
-
-        {/* Main Dashboard Component */}
         <WalletDashboard />
-        
       </div>
   );
 }

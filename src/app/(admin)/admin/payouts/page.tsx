@@ -8,27 +8,21 @@ import {
   Wallet, 
   Clock, 
   ArrowUpRight,
-  Download,
-  Filter,
   CheckCircle,
   Loader2
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PayoutsTable } from "./components/PayoutsTable";
 import { useAllPayoutRequests } from "@/features/payouts/hooks/useAdminPayouts";
 
 export default function PayoutsPage() {
   const { data: requests, isLoading, error } = useAllPayoutRequests();
 
-  // Calculate dynamic stats
   const totalDisbursed = requests?.filter(r => r.status === "PAID").reduce((sum, r) => sum + r.amount, 0) || 0;
   const pendingRequests = requests?.filter(r => r.status === "PENDING" || r.status === "APPROVED") || [];
   const pendingAmount = pendingRequests.reduce((sum, r) => sum + r.amount, 0) || 0;
   
-  // Unique instructors count based on payouts
   const uniqueInstructors = new Set(requests?.map(r => r.teacherId)).size || 0;
   
-  // Success rate (Paid out of total completed/rejected/paid)
   const resolvedRequests = requests?.filter(r => r.status === "PAID" || r.status === "REJECTED") || [];
   const successRate = resolvedRequests.length > 0 
     ? Math.round((resolvedRequests.filter(r => r.status === "PAID").length / resolvedRequests.length) * 100) 
@@ -37,16 +31,13 @@ export default function PayoutsPage() {
   return (
     <RoleGuard allowedRoles={['ADMIN']}>
       <div className="space-y-8 pb-12">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Payouts</h1>
             <p className="text-muted-foreground mt-1">Manage instructor payouts, review requests, and monitor disbursement history.</p>
           </div>
-          
         </div>
 
-        {/* Stats Grid */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
@@ -124,10 +115,8 @@ export default function PayoutsPage() {
           </Card>
         </div>
 
-        {/* Charts & Content Grid */}
         <div className="space-y-8">
            <div className="lg:col-span-2 space-y-8">
-             {/* Payouts Table */}
              <Card className="border-border shadow-sm">
                 <CardHeader className="flex flex-row items-center justify-between bg-card py-5 px-6 border-b border-border/50">
                   <div>
