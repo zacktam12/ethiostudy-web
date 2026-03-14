@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Landmark, ArrowUpRight, ArrowDownToLine, Building2, Info } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,9 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRequestPayout } from "@/features/payouts/hooks/usePayouts";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 
 interface RequestPayoutFormProps {
   maxAmount: number;
@@ -26,26 +29,44 @@ interface RequestPayoutFormProps {
 }
 
 function RequestPayoutForm({ maxAmount, onSuccess }: RequestPayoutFormProps) {
-  const [amount, setAmount] = useState<string>("");
   const { mutate, isPending } = useRequestPayout();
-  const numericAmount = Number(amount) || 0;
-  
-  const isValidAmount = numericAmount >= 100 && numericAmount <= maxAmount;
-  const percentageOfMax = Math.min((numericAmount / maxAmount) * 100, 100);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isValidAmount) {
-      mutate({ amount: numericAmount }, {
-        onSuccess: () => onSuccess()
-      });
+  const schema = z.object({
+    amount: z.number({ message: "Amount must be a number" })
+      .min(100, "Minimum withdrawal is ETB 100")
+      .max(maxAmount, `Amount cannot exceed your balance of ETB ${maxAmount.toLocaleString()}`)
+  });
+
+  type FormValues = {
+    amount: number;
+  };
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors }
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema) as any,
+    defaultValues: {
+      amount: 0,
     }
+  });
+
+  const amount = watch("amount") || 0;
+  const percentageOfMax = maxAmount > 0 ? Math.min((amount / maxAmount) * 100, 100) : 0;
+
+  const onSubmit = (data: FormValues) => {
+    mutate({ amount: data.amount }, {
+      onSuccess: () => onSuccess()
+    });
   };
 
   const quickAmounts = [500, 1000, 2500, 5000];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-2">
         <div className="flex justify-between items-center">
           <Label htmlFor="amount" className="text-sm font-medium">
@@ -60,30 +81,30 @@ function RequestPayoutForm({ maxAmount, onSuccess }: RequestPayoutFormProps) {
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">ETB</span>
           <Input
             id="amount"
+            {...register("amount", { valueAsNumber: true })}
             type="number"
-            required
-            min="100"
-            max={maxAmount}
             step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
             placeholder="0.00"
             className="h-12 pl-12 text-lg font-medium"
           />
         </div>
 
-        {amount && (
+        {errors.amount && (
+          <p className="text-xs text-red-500 font-medium">{errors.amount.message}</p>
+        )}
+
+        {amount > 0 && (
           <div className="space-y-1 mt-2">
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Progress</span>
-              <span className={numericAmount > maxAmount ? "text-red-500" : "text-emerald-600"}>
+              <span className={amount > maxAmount ? "text-red-500" : "text-emerald-600"}>
                 {percentageOfMax.toFixed(0)}% of available
               </span>
             </div>
             <Progress 
               value={percentageOfMax} 
               className="h-1.5" 
-              indicatorClassName={numericAmount > maxAmount ? "bg-red-500" : "bg-emerald-500"}
+              indicatorClassName={amount > maxAmount ? "bg-red-500" : "bg-emerald-500"}
             />
           </div>
         )}
@@ -95,7 +116,7 @@ function RequestPayoutForm({ maxAmount, onSuccess }: RequestPayoutFormProps) {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setAmount(amt.toString())}
+              onClick={() => setValue("amount", amt, { shouldValidate: true })}
               disabled={amt > maxAmount}
               className={`text-xs ${amt > maxAmount ? 'opacity-50' : ''}`}
             >
@@ -106,7 +127,7 @@ function RequestPayoutForm({ maxAmount, onSuccess }: RequestPayoutFormProps) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setAmount(maxAmount.toString())}
+            onClick={() => setValue("amount", maxAmount, { shouldValidate: true })}
             disabled={maxAmount <= 0}
             className="text-xs"
           >
@@ -135,7 +156,7 @@ function RequestPayoutForm({ maxAmount, onSuccess }: RequestPayoutFormProps) {
       <div className="flex gap-3">
         <Button
           type="submit"
-          disabled={isPending || !isValidAmount}
+          disabled={isPending}
           className="flex-1 h-11 bg-emerald-600 hover:bg-emerald-700 text-white"
         >
           {isPending ? (

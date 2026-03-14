@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import { Landmark, Building2, Shield } from "lucide-react";
+import { Building2, Shield } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +15,10 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSaveBankDetails } from "@/features/payouts/hooks/usePayouts";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 
 const ETHIOPIAN_BANKS = [
   "Commercial Bank of Ethiopia (CBE)",
@@ -36,35 +39,82 @@ interface BankDetailsFormProps {
   onSaved: () => void;
 }
 
+const bankDetailsSchema = z.object({
+  bankName: z.string().min(1, "Please select a bank"),
+  accountName: z.string().min(3, "Account name must be at least 3 characters"),
+  accountNumber: z.string().min(1, "Account number is required"),
+  confirmAccountNumber: z.string().min(1, "Please confirm your account number"),
+}).refine((data) => data.accountNumber === data.confirmAccountNumber, {
+  message: "Account numbers don't match",
+  path: ["confirmAccountNumber"],
+}).refine((data) => {
+  // Common Banks: 13 digits
+  const isWallet = ["Telebirr", "CBE Birr", "M-Pesa"].includes(data.bankName);
+  if (!isWallet) {
+    return /^\d{13}$/.test(data.accountNumber);
+  }
+  
+  // Telebirr & CBE Birr: 10 digits starting with 09
+  if (["Telebirr", "CBE Birr"].includes(data.bankName)) {
+    return /^09\d{8}$/.test(data.accountNumber);
+  }
+  
+  // M-Pesa: 10 digits starting with 07
+  if (data.bankName === "M-Pesa") {
+    return /^07\d{8}$/.test(data.accountNumber);
+  }
+  
+  return true;
+}, {
+  message: "Invalid account number format for the selected bank/wallet",
+  path: ["accountNumber"],
+});
+
+type BankDetailsFormValues = z.infer<typeof bankDetailsSchema>;
+
 function BankDetailsForm({ wallet, onSaved }: BankDetailsFormProps) {
-  const [bankName, setBankName] = useState(wallet?.savedBankName || "");
-  const [accountName, setAccountName] = useState(wallet?.savedAccountName || "");
-  const [accountNumber, setAccountNumber] = useState(wallet?.savedAccountNumber || "");
-  const [confirmAccountNumber, setConfirmAccountNumber] = useState("");
   const { mutate, isPending } = useSaveBankDetails();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!bankName) {
-      alert("Please select a bank");
-      return;
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors }
+  } = useForm<BankDetailsFormValues>({
+    resolver: zodResolver(bankDetailsSchema),
+    defaultValues: {
+      bankName: wallet?.savedBankName || "",
+      accountName: wallet?.savedAccountName || "",
+      accountNumber: wallet?.savedAccountNumber || "",
+      confirmAccountNumber: wallet?.savedAccountNumber || "",
     }
-    if (accountNumber !== confirmAccountNumber) {
-      alert("Account numbers don't match");
-      return;
-    }
-    mutate({ bankName, accountName, accountNumber }, {
+  });
+
+  const selectedBank = watch("bankName");
+
+  const onSubmit = (data: BankDetailsFormValues) => {
+    mutate({ 
+      bankName: data.bankName, 
+      accountName: data.accountName, 
+      accountNumber: data.accountNumber 
+    }, {
       onSuccess: () => onSaved()
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="bankName" className="text-sm font-medium">
           Bank Name <span className="text-red-500">*</span>
         </Label>
-        <Select value={bankName} onValueChange={setBankName} required>
+        <Select 
+          value={selectedBank} 
+          onValueChange={(val) => {
+            setValue("bankName", val, { shouldValidate: true });
+          }}
+        >
           <SelectTrigger id="bankName" className="h-11">
             <SelectValue placeholder="Select your bank" />
           </SelectTrigger>
@@ -76,6 +126,9 @@ function BankDetailsForm({ wallet, onSaved }: BankDetailsFormProps) {
             ))}
           </SelectContent>
         </Select>
+        {errors.bankName && (
+          <p className="text-xs text-red-500 font-medium">{errors.bankName.message}</p>
+        )}
       </div>
       
       <div className="space-y-2">
@@ -84,30 +137,40 @@ function BankDetailsForm({ wallet, onSaved }: BankDetailsFormProps) {
         </Label>
         <Input
           id="accountName"
-          required
-          value={accountName}
-          onChange={(e) => setAccountName(e.target.value)}
+          {...register("accountName")}
           placeholder="As it appears on your bank account"
           className="h-11"
         />
-        <p className="text-xs text-muted-foreground mt-1">
-          Enter your full name exactly as it appears on your bank account
-        </p>
+        {errors.accountName ? (
+          <p className="text-xs text-red-500 font-medium">{errors.accountName.message}</p>
+        ) : (
+          <p className="text-xs text-muted-foreground mt-1">
+            Enter your full name exactly as it appears on your bank account
+          </p>
+        )}
       </div>
       
       <div className="space-y-2">
         <Label htmlFor="accountNumber" className="text-sm font-medium">
-          Account Number <span className="text-red-500">*</span>
+          Account Number / Phone <span className="text-red-500">*</span>
         </Label>
         <Input
           id="accountNumber"
-          required
-          value={accountNumber}
-          onChange={(e) => setAccountNumber(e.target.value)}
-          placeholder="1000123456789"
+          {...register("accountNumber")}
+          placeholder={["Telebirr", "CBE Birr", "M-Pesa"].includes(selectedBank) ? "09xxxxxxxx" : "1000123456789"}
           className="h-11 font-mono"
           maxLength={16}
         />
+        {errors.accountNumber && (
+          <p className="text-xs text-red-500 font-medium">{errors.accountNumber.message}</p>
+        )}
+        {selectedBank && !errors.accountNumber && (
+          <p className="text-[10px] text-muted-foreground">
+            {["Telebirr", "CBE Birr"].includes(selectedBank) && "Required: 10 digits starting with 09"}
+            {selectedBank === "M-Pesa" && "Required: 10 digits starting with 07"}
+            {!["Telebirr", "CBE Birr", "M-Pesa"].includes(selectedBank) && "Required: Exactly 13 digits"}
+          </p>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -116,13 +179,14 @@ function BankDetailsForm({ wallet, onSaved }: BankDetailsFormProps) {
         </Label>
         <Input
           id="confirmAccountNumber"
-          required
-          value={confirmAccountNumber}
-          onChange={(e) => setConfirmAccountNumber(e.target.value)}
+          {...register("confirmAccountNumber")}
           placeholder="Re-enter account number"
           className="h-11 font-mono"
           maxLength={16}
         />
+        {errors.confirmAccountNumber && (
+          <p className="text-xs text-red-500 font-medium">{errors.confirmAccountNumber.message}</p>
+        )}
       </div>
 
       <Alert variant="default" className="bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 mt-4">
