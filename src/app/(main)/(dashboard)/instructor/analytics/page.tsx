@@ -36,7 +36,6 @@ import { StatWidget } from "../courses/_components/StatWidget";
 import { RevenueTab } from "./_components/RevenueTab";
 import { StudentsTab } from "./_components/StudentsTab";
 import { RatingsTab } from "./_components/RatingsTab";
-import { PayoutsTab } from "./_components/PayoutsTab";
 import { useTeacherAnalytics } from "@/features/teacher/hooks/useTeacherAnalytics";
 import { formatCurrency } from "@/utils/format.utils";
 import { getTimeRangeDates } from "@/utils/date.utils";
@@ -235,9 +234,6 @@ export default function PerformanceAnalysisPage() {
           <TabsTrigger value="ratings" className="whitespace-nowrap rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5 px-4">
             <Star className="h-4 w-4" /> Ratings & Reviews
           </TabsTrigger>
-          <TabsTrigger value="payouts" className="whitespace-nowrap rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5 px-4">
-            <Wallet className="h-4 w-4" /> Payouts
-          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="revenue" className="mt-0 pt-2">
@@ -250,10 +246,6 @@ export default function PerformanceAnalysisPage() {
 
         <TabsContent value="ratings" className="mt-0 pt-2">
           <RatingsTab analyticsData={analyticsData} />
-        </TabsContent>
-
-        <TabsContent value="payouts" className="mt-0 pt-2">
-          <PayoutsTab />
         </TabsContent>
       </Tabs>
     </div>

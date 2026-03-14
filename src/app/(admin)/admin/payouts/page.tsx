@@ -10,14 +10,29 @@ import {
   ArrowUpRight,
   Download,
   Filter,
-  CheckCircle
+  CheckCircle,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { payoutsMockData } from "./mocks/payoutsMock";
 import { PayoutsTable } from "./components/PayoutsTable";
+import { useAllPayoutRequests } from "@/features/payouts/hooks/useAdminPayouts";
 
 export default function PayoutsPage() {
-  const data = payoutsMockData;
+  const { data: requests, isLoading, error } = useAllPayoutRequests();
+
+  // Calculate dynamic stats
+  const totalDisbursed = requests?.filter(r => r.status === "PAID").reduce((sum, r) => sum + r.amount, 0) || 0;
+  const pendingRequests = requests?.filter(r => r.status === "PENDING" || r.status === "APPROVED") || [];
+  const pendingAmount = pendingRequests.reduce((sum, r) => sum + r.amount, 0) || 0;
+  
+  // Unique instructors count based on payouts
+  const uniqueInstructors = new Set(requests?.map(r => r.teacherId)).size || 0;
+  
+  // Success rate (Paid out of total completed/rejected/paid)
+  const resolvedRequests = requests?.filter(r => r.status === "PAID" || r.status === "REJECTED") || [];
+  const successRate = resolvedRequests.length > 0 
+    ? Math.round((resolvedRequests.filter(r => r.status === "PAID").length / resolvedRequests.length) * 100) 
+    : 100;
 
   return (
     <RoleGuard allowedRoles={['ADMIN']}>
@@ -28,14 +43,7 @@ export default function PayoutsPage() {
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Payouts</h1>
             <p className="text-muted-foreground mt-1">Manage instructor payouts, review requests, and monitor disbursement history.</p>
           </div>
-          <div className="flex gap-2 w-full sm:w-auto">
-             <Button variant="outline" className="w-full sm:w-auto">
-                <Filter className="h-4 w-4 mr-2" /> Filter
-             </Button>
-             <Button className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90">
-                <Download className="h-4 w-4 mr-2" /> Export
-             </Button>
-          </div>
+          
         </div>
 
         {/* Stats Grid */}
@@ -46,11 +54,11 @@ export default function PayoutsPage() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                ETB {data.stats.totalDisbursed.toLocaleString()}
+                ETB {totalDisbursed.toLocaleString()}
               </div>
               <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
                 <TrendingUp className="h-3 w-3 mr-1" />
-                +12.5% from last month
+                Lifetime volume
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-green-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -65,11 +73,11 @@ export default function PayoutsPage() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                ETB {data.stats.pendingPayouts.toLocaleString()}
+                ETB {pendingAmount.toLocaleString()}
               </div>
               <p className="text-xs text-amber-600 dark:text-amber-400 font-medium mt-1 flex items-center">
                 <Clock className="h-3 w-3 mr-1" />
-                12 requests waiting
+                {pendingRequests.length} requests waiting
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-amber-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -84,11 +92,11 @@ export default function PayoutsPage() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                 {data.stats.activeInstructors}
+                 {uniqueInstructors}
               </div>
               <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1 flex items-center">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
-                Earning revenue
+                Requesting payouts
               </p>
             </CardContent>
             <div className="absolute right-6 top-6 p-3 text-white bg-blue-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -103,7 +111,7 @@ export default function PayoutsPage() {
             </CardHeader>
             <CardContent className="z-10 relative">
               <div className="text-2xl font-bold text-foreground">
-                 {data.stats.payoutSuccessRate}%
+                 {successRate}%
               </div>
               <p className="text-xs text-muted-foreground font-medium mt-1 flex items-center">
                 Processing efficiency
@@ -127,14 +135,21 @@ export default function PayoutsPage() {
                     <CardDescription>Review and process pending payouts to instructors.</CardDescription>
                   </div>
                 </CardHeader>
-                <CardContent className="p-0">
-                  <PayoutsTable data={data.recentPayouts} />
+                <CardContent className="p-0 min-h-[400px]">
+                  {isLoading ? (
+                    <div className="flex items-center justify-center h-[400px]">
+                      <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : error ? (
+                    <div className="flex items-center justify-center h-[400px] text-red-500">
+                      Failed to load payout requests.
+                    </div>
+                  ) : (
+                    <PayoutsTable data={requests || []} />
+                  )}
                 </CardContent>
              </Card>
            </div>
-           
-           
-           
         </div>
       </div>
     </RoleGuard>
