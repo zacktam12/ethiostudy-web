@@ -43,7 +43,6 @@ export default function AdminNotificationsPage() {
               key={notification.id} 
               className={`p-5 sm:p-6 hover:bg-muted/50 transition-colors flex gap-4 ${!notification.isRead ? 'bg-primary/5' : ''}`}
             >
-              {/* Status Indicator & Icon */}
               <div className="flex-shrink-0 mt-1 relative">
                  {!notification.isRead && (
                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-blue-600 rounded-full border-2 border-card" />
@@ -58,7 +57,6 @@ export default function AdminNotificationsPage() {
                  </div>
               </div>
 
-              {/* Content */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 mb-1">
                   <h3 className={`text-base font-semibold truncate ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
@@ -72,11 +70,10 @@ export default function AdminNotificationsPage() {
                   {notification.message}
                 </p>
                 
-                {/* Action Button */}
                 <div className="mt-3 flex items-center gap-4">
-                  {getNotificationActionUrl(notification.type, notification.data) && (
+                  {getNotificationActionUrl(notification.type, notification.data, true) && (
                     <Button variant="link" asChild className="h-auto p-0 text-primary font-semibold text-sm">
-                      <Link href={getNotificationActionUrl(notification.type, notification.data)}>
+                      <Link href={getNotificationActionUrl(notification.type, notification.data, true)}>
                         View Details
                       </Link>
                     </Button>
@@ -116,7 +113,6 @@ export default function AdminNotificationsPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 min-h-screen">
       
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         <div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">System Notifications</h1>
