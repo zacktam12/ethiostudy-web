@@ -18,11 +18,12 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { cn, getAvatarUrl } from "@/lib/utils";
 import { useAdminCourses } from "@/features/admin/hooks/useAdminCourses";
 import { useAdminVerifications } from "@/features/admin/hooks/useAdminVerifications";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useAllPayoutRequests } from "@/features/payouts/hooks/useAdminPayouts";
+import { useUnreadCount } from "@/features/notifications/hooks/useUnreadCount";
 
 interface NavItem {
   title: string;
@@ -39,11 +40,15 @@ export default function AdminSidebar() {
 
   const { data: pendingCoursesData } = useAdminCourses({ status: 'PENDING_REVIEW', limit: 1 });
   const { data: verifications } = useAdminVerifications({ limit: 1 });
+  const { data: payoutRequests } = useAllPayoutRequests();
+  const { unreadCount } = useUnreadCount();
 
   const pendingCoursesCount = pendingCoursesData?.pagination.total || 0;
   const pendingVerificationsCount = verifications?.pagination?.total 
     || verifications?.verifications?.filter(v => v.status.toLowerCase() === "pending" || v.status.toLowerCase() === "pending_review").length 
     || 0;
+
+  const pendingPayoutsCount = payoutRequests?.filter(p => p.status === 'PENDING').length || 0;
 
   const navItems: NavItem[] = [
     { title: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -52,10 +57,11 @@ export default function AdminSidebar() {
     { title: "Course Moderation", href: "/admin/course-moderation", icon: ShieldCheck, badge: pendingCoursesCount > 0 ? pendingCoursesCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
     { title: "Categories", href: "/admin/categories", icon: Book },
     { title: "Analytics", href: "/admin/analytics", icon: Activity },
-    { title: "Payouts", href: "/admin/payouts", icon: DollarSign, badge: 12, badgeColor: "bg-primary text-primary-foreground" },
+    { title: "Payouts", href: "/admin/payouts", icon: DollarSign, badge: pendingPayoutsCount > 0 ? pendingPayoutsCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
   ];
 
   const bottomNavItems: NavItem[] = [
+    { title: "Notifications", href: "/admin/notifications", icon: Bell, badge: unreadCount > 0 ? unreadCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
     { title: "Profile", href: "/admin/profile", icon: User },
     { title: "Settings", href: "/admin/settings", icon: Settings },
   ];
@@ -71,7 +77,6 @@ export default function AdminSidebar() {
         onMouseEnter={() => setIsExpanded(true)}
         onMouseLeave={() => setIsExpanded(false)}
       >
-        {/* Logo/Header */}
         <div className="relative p-4 flex flex-col items-center justify-center h-20 border-b border-sidebar-border">
           <Link href="/admin/dashboard" className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 text-sidebar-foreground">
             <img src="/logo.png" alt="EthioStudy" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 shadow-sm" />
@@ -81,14 +86,12 @@ export default function AdminSidebar() {
             Admin
           </span>
 
-          {/* Collapsed logo */}
           <Link href="/admin/dashboard" className="absolute left-0 top-0 w-full h-full flex flex-col items-center justify-center group-hover:hidden transition-opacity duration-300">
             <img src="/logo.png" alt="ES" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 shadow-sm" />
             <span className="text-[10px] font-bold text-muted-foreground mt-0.5">ADM</span>
           </Link>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 p-2 overflow-y-auto overflow-x-hidden">
           <ul className="space-y-2">
             {navItems.map((item) => (
@@ -108,7 +111,7 @@ export default function AdminSidebar() {
                     )}
                   </div>
                   {isExpanded && (
-                    <div className="flex items-center justify-between w-full ml-4">
+                    <div className="flex items-center justify-between w-full ml-4 text-sm font-medium">
                       <span>{item.title}</span>
                       {item.badge && (
                         <Badge className={cn("text-[10px] h-5 px-2 font-semibold", item.badgeColor)}>{item.badge}</Badge>
@@ -121,31 +124,19 @@ export default function AdminSidebar() {
           </ul>
         </nav>
 
-        {/* Bottom section */}
         <div className="border-t border-sidebar-border p-3 flex flex-col gap-3">
-          {/* Notification */}
-          {isExpanded && (
-            <Link href="/admin/notifications" className="flex items-center justify-between p-2 bg-sidebar-accent/10 hover:bg-sidebar-accent/20 rounded-lg">
-              <div className="flex items-center gap-3">
-                <Bell className="w-5 h-5" />
-                <span className="text-sm font-medium">Notifications</span>
-              </div>
-              <Badge className="bg-primary text-primary-foreground text-[10px] h-5 px-2 rounded-full">3</Badge>
-            </Link>
-          )}
-
-  
           {isExpanded && (
             <div className="flex flex-col gap-2">
-              {bottomNavItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                >
-                  <item.icon className="w-5 h-5" />
-                  <span className="text-sm font-medium">{item.title}</span>
-                </Link>
+              {bottomNavItems.map((item) => (   
+            <Link key={item.href} href={item.href} className="flex items-center justify-between p-2 bg-sidebar-accent/10 hover:bg-sidebar-accent/20 rounded-lg">
+              <div className="flex items-center gap-3">
+                <item.icon className="w-5 h-5" />
+                <span className="text-sm font-medium">{item.title}</span>
+              </div>
+              {item.badge && (
+                <Badge className="bg-primary text-primary-foreground text-[10px] h-5 px-2 rounded-full">{item.badge}</Badge>
+              )}
+            </Link>
               ))}
             </div>
           )}

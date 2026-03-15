@@ -46,6 +46,8 @@ import { AreaChart, Area, BarChart, Bar, Tooltip, ResponsiveContainer, XAxis, YA
 import { useCourseAnalytics } from "@/features/teacher/hooks/useCourseAnalytics";
 import { AnalyticsTimeRange } from "@/features/teacher/types";
 import { formatCurrency } from "@/utils/format.utils";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
+import { formatNotificationDate } from "@/utils/notification.utils";
 import { getAvatarUrl } from "@/lib/utils";
 import { StatWidget } from "../../_components/StatWidget";
 
@@ -73,6 +75,7 @@ export default function CourseAnalyticsPage() {
   const [activeTab, setActiveTab] = useState("overview");
 
   const { data: analyticsData, isLoading, isError } = useCourseAnalytics(courseId, { timeRange });
+  const { notifications } = useNotifications();
 
   if (isLoading) {
     return (
@@ -110,7 +113,19 @@ export default function CourseAnalyticsPage() {
     );
   }
 
-  const { course, stats, comparison, enrollmentTrend, revenueTrend, ratingsDistribution, recentReviews } = analyticsData;
+  const { course, stats, comparison, enrollmentTrend, revenueTrend, ratingsDistribution } = analyticsData;
+
+  const courseNotifications = notifications.filter(
+    n => n.type === 'COURSE' && n.data?.courseId === courseId
+  );
+  const recentReviews = courseNotifications.slice(0, 5).map(n => ({
+    id: n.id,
+    studentName: n.data?.studentName || "Student",
+    studentAvatar: n.data?.studentAvatar || null,
+    rating: n.data?.rating || 5,
+    comment: n.message,
+    date: formatNotificationDate(n.createdAt),
+  }));
 
   // Map backend trend data to recharts expected format
   const chartEnrollmentData = enrollmentTrend.map(d => ({ day: d.date, value: d.count }));

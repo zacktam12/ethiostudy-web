@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLogin } from "@/features/auth/hooks/useLogin";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Eye, EyeOff, User } from "lucide-react";
+import { useResendVerification } from "@/features/auth/hooks/useResendVerification";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,12 +35,27 @@ const formSchema = z.object({
 
 export default function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
-  const { mutate: login, isPending: isLoading } = useLogin();
+  const { mutate: login, isPending: isLoading, error: loginError } = useLogin();
+  const { mutate: resend, isPending: isResending } = useResendVerification();
 
-  // 1. Define your form.
+  const isUnverifiedError = loginError?.message?.includes("not verified") || false;
+
+  const handleResend = () => {
+    const email = form.getValues().emailOrUsername;
+    if (email) {
+      resend({ email });
+    }
+  };
+
   type LoginFormValues = z.infer<typeof formSchema>;
   
+  const handleGoogleLogin = () => {
+    const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
+    window.location.href = `${BACKEND_URL}/auth/google`;
+  };
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -49,8 +65,6 @@ export default function LoginForm() {
     },
   });
 
-  // 2. Define a submit handler.
-  // 2. Define a submit handler.
   function onSubmit(values: LoginFormValues) {
     login({
       data: {
@@ -150,7 +164,18 @@ export default function LoginForm() {
                 </Link>
             </div>
 
-
+            {isUnverifiedError && (
+              <div className="text-center text-sm w-full animate-in fade-in zoom-in duration-300">
+                <button 
+                  type="button" 
+                  onClick={handleResend}
+                  disabled={isResending}
+                  className="text-primary hover:text-primary/80 font-medium hover:underline flex items-center justify-center w-full gap-2 p-2 bg-primary/10 rounded-md disabled:opacity-50"
+                >
+                  {isResending ? "Sending..." : "Email not verified. Click to resend link."}
+                </button>
+              </div>
+            )}
 
             <Button type="submit" size="lg" className="w-full h-12 text-base font-bold" disabled={isLoading}>
               {isLoading ? "Logging in..." : "Log In"}
@@ -169,7 +194,12 @@ export default function LoginForm() {
           </div>
         </div>
 
-        <Button variant="outline" className="w-full h-12 text-base font-medium bg-background border-border hover:bg-muted text-foreground">
+        <Button 
+          type="button" 
+          onClick={handleGoogleLogin}
+          variant="outline" 
+          className="w-full h-12 text-base font-medium bg-background border-border hover:bg-muted text-foreground"
+        >
             <svg className="mr-2 h-5 w-5" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
                 <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
             </svg>

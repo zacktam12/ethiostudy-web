@@ -6,75 +6,45 @@ export const MOCK_COURSES: Course[] = [
     title: "Complete Python Bootcamp: From Zero to Hero",
     status: "Published",
     createdAt: "Oct 12, 2025",
-    stats: {
-      enrollments: 1245,
-      averageRating: 4.8,
-      totalRevenue: 24500,
-      totalLessons: 42,
-      completionRate: 68,
-      revenueTrend: "up",
-      enrollmentTrend: "up",
-    }
+    enrollments: 1245,
+    rating: 4.8,
+    revenue: 24500,
   },
   {
     id: "c2",
     title: "Advanced React Patterns & State Management",
     status: "Published",
     createdAt: "Nov 05, 2025",
-    stats: {
-      enrollments: 856,
-      averageRating: 4.9,
-      totalRevenue: 18200,
-      totalLessons: 28,
-      completionRate: 75,
-      revenueTrend: "stable",
-      enrollmentTrend: "up",
-    }
+    enrollments: 856,
+    rating: 4.9,
+    revenue: 18200,
   },
   {
     id: "c3",
     title: "Introduction to Machine Learning with TensorFlow",
     status: "Pending Review",
     createdAt: "Dec 01, 2025",
-    stats: {
-      enrollments: 0,
-      averageRating: 0,
-      totalRevenue: 0,
-      totalLessons: 65,
-      completionRate: 0,
-      revenueTrend: "stable",
-      enrollmentTrend: "stable",
-    }
+    enrollments: 0,
+    rating: 0,
+    revenue: 0,
   },
   {
     id: "c4",
     title: "Data Structures & Algorithms Prepare for Interviews",
     status: "Draft",
     createdAt: "Dec 10, 2025",
-    stats: {
-      enrollments: 0,
-      averageRating: 0,
-      totalRevenue: 0,
-      totalLessons: 12,
-      completionRate: 0,
-      revenueTrend: "stable",
-      enrollmentTrend: "stable",
-    }
+    enrollments: 0,
+    rating: 0,
+    revenue: 0,
   },
   {
     id: "c5",
     title: "UI/UX Design Masterclass",
     status: "Rejected",
     createdAt: "Sep 22, 2025",
-    stats: {
-      enrollments: 0,
-      averageRating: 0,
-      totalRevenue: 0,
-      totalLessons: 18,
-      completionRate: 0,
-      revenueTrend: "stable",
-      enrollmentTrend: "stable",
-    }
+    enrollments: 0,
+    rating: 0,
+    revenue: 0,
   }
 ];
 

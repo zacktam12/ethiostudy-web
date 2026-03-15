@@ -23,15 +23,7 @@ export const useReorderSections = () => {
          queryClient.setQueryData(["course", courseId], (old: any) => {
             if (!old) return old;
             
-            // Allow mutable update or structured?
-            // Assuming old.sections exists.
-            // We need to reorder the sections array in the cache to match 'newOrder'.
-            // However, 'newOrder' is just { id, order } array.
-            // We need to sort the cached sections based on this.
-            
             const newSections = [...old.sections || []];
-            // Sort newSections based on which ID appears in newOrder? 
-            // Or simply update the 'order' property and sort?
             
             // Map order values
             const orderMap = new Map(newOrder.map(item => [item.id, item.order]));
@@ -61,6 +53,9 @@ export const useReorderSections = () => {
         queryClient.setQueryData(["course", courseId], context.previousCourse);
       }
       toast.error("Failed to reorder sections");
+    },
+    onSuccess: () => {
+      toast.success("Sections reordered successfully");
     },
     onSettled: () => {
       // Always refetch after error or success:

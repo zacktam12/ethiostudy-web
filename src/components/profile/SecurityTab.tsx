@@ -11,18 +11,36 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Shield, 
+  Key, 
+  CheckCircle2, 
+  XCircle, 
+  AlertCircle,
+  Smartphone,
+  Loader2,
+  Eye,
+  EyeOff,
+  Lock
+} from "lucide-react";
 import { TwoFactorSetupDialog } from "./TwoFactorSetupDialog";
 import { TwoFactorDisableDialog } from "./TwoFactorDisableDialog";
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z.string().min(8, "Password must be at least 8 characters"),
-  confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
+  newPassword: z.string()
+    .min(8, "Password must be at least 8 characters")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/[0-9]/, "Password must contain at least one number"),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   path: ["confirmPassword"],
   message: "Passwords do not match",
@@ -30,9 +48,12 @@ const passwordSchema = z.object({
 
 export function SecurityTab() {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(false); // Mock state
+  const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(false);
   const [isSetupOpen, setIsSetupOpen] = useState(false);
   const [isDisableOpen, setIsDisableOpen] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const form = useForm<z.infer<typeof passwordSchema>>({
     resolver: zodResolver(passwordSchema),
@@ -45,24 +66,51 @@ export function SecurityTab() {
 
   function onSubmit(values: z.infer<typeof passwordSchema>) {
     console.log(values);
-    // TODO: Implement password change logic
+    // TODO: Implement password change
+    setTimeout(() => {
+      setIsChangingPassword(false);
+      form.reset();
+    }, 1500);
   }
 
   return (
     <div className="space-y-6">
-      <Card className="pt-6">
-        <CardHeader>
-          <CardTitle>Password</CardTitle>
-          <CardDescription>Update your password to keep your account secure.</CardDescription>
+      {/* Password Card */}
+      <Card className="border-border/50">
+        <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+              <Key className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-lg font-semibold">Password</CardTitle>
+              <CardDescription>Manage your password to keep your account secure</CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+
+        <CardContent className="p-6">
           {!isChangingPassword ? (
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-sm font-medium leading-none">Password</p>
-                <p className="text-sm text-muted-foreground">****************</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-medium text-foreground">Password</p>
+                  <Badge variant="secondary" className="bg-green-500/10 text-green-600 border-0 text-xs">
+                    <CheckCircle2 className="h-3 w-3 mr-1" />
+                    Active
+                  </Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">••••••••••••••••</p>
+                <p className="text-xs text-muted-foreground">Last changed 30 days ago</p>
               </div>
-              <Button onClick={() => setIsChangingPassword(true)} variant="outline">Change Password</Button>
+              <Button 
+                onClick={() => setIsChangingPassword(true)} 
+                variant="outline"
+                className="gap-2"
+              >
+                <Lock className="h-4 w-4" />
+                Change Password
+              </Button>
             </div>
           ) : (
             <Form {...form}>
@@ -74,12 +122,27 @@ export function SecurityTab() {
                     <FormItem>
                       <FormLabel>Current Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="********" {...field} />
+                        <div className="relative">
+                          <Input 
+                            type={showCurrentPassword ? "text" : "password"} 
+                            placeholder="Enter current password" 
+                            {...field} 
+                            className="pr-10"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                            className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                          >
+                            {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
                   name="newPassword"
@@ -87,12 +150,30 @@ export function SecurityTab() {
                     <FormItem>
                       <FormLabel>New Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="********" {...field} />
+                        <div className="relative">
+                          <Input 
+                            type={showNewPassword ? "text" : "password"} 
+                            placeholder="Enter new password" 
+                            {...field} 
+                            className="pr-10"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowNewPassword(!showNewPassword)}
+                            className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                          >
+                            {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
                       </FormControl>
+                      <FormDescription>
+                        Password must be at least 8 characters with uppercase, lowercase, and numbers
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
                   name="confirmPassword"
@@ -100,15 +181,42 @@ export function SecurityTab() {
                     <FormItem>
                       <FormLabel>Confirm Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="********" {...field} />
+                        <div className="relative">
+                          <Input 
+                            type={showConfirmPassword ? "text" : "password"} 
+                            placeholder="Confirm new password" 
+                            {...field} 
+                            className="pr-10"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                          >
+                            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="ghost" onClick={() => setIsChangingPassword(false)}>Cancel</Button>
-                  <Button type="submit">Update Password</Button>
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    onClick={() => {
+                      setIsChangingPassword(false);
+                      form.reset();
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" className="gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Update Password
+                  </Button>
                 </div>
               </form>
             </Form>
@@ -116,48 +224,81 @@ export function SecurityTab() {
         </CardContent>
       </Card>
 
-      <Card className="pt-6">
-        <CardHeader>
-          <CardTitle>Multi-Factor Authentication</CardTitle>
-          <CardDescription>Add an extra layer of security to your account.</CardDescription>
+      {/* Two-Factor Authentication Card */}
+      <Card className="border-border/50">
+        <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+              <Shield className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-lg font-semibold">Two-Factor Authentication</CardTitle>
+              <CardDescription>Add an extra layer of security to your account</CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-             <div className="space-y-1">
+
+        <CardContent className="p-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center shrink-0">
+                <Smartphone className="h-5 w-5 text-muted-foreground" />
+              </div>
+              <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                     <p className="text-sm font-medium leading-none">Two-Factor Authentication</p>
-                     {isTwoFactorEnabled ? (
-                         <span className="flex items-center text-xs font-normal text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
-                            <CheckCircle2 className="w-3 h-3 mr-1" /> Enabled
-                         </span>
-                     ) : (
-                        <span className="flex items-center text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                            Disabled
-                        </span>
-                     )}
+                  <p className="text-sm font-medium text-foreground">Authenticator App</p>
+                  {isTwoFactorEnabled ? (
+                    <Badge className="bg-green-500/10 text-green-600 border-0 text-xs">
+                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                      Enabled
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary" className="bg-muted text-muted-foreground text-xs">
+                      <XCircle className="h-3 w-3 mr-1" />
+                      Disabled
+                    </Badge>
+                  )}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Protect your account with an authenticator app.
+                  {isTwoFactorEnabled 
+                    ? "Your account is protected with two-factor authentication" 
+                    : "Protect your account with an authenticator app like Google Authenticator"}
                 </p>
+              </div>
             </div>
             
             {isTwoFactorEnabled ? (
-                <Button 
-                    variant="destructive" 
-                    size="sm"
-                    onClick={() => setIsDisableOpen(true)}
-                >
-                    Disable 2FA
-                </Button>
+              <Button 
+                variant="destructive" 
+                size="sm"
+                onClick={() => setIsDisableOpen(true)}
+                className="shrink-0 gap-2"
+              >
+                <XCircle className="h-4 w-4" />
+                Disable 2FA
+              </Button>
             ) : (
-                <Button 
-                    variant="default" 
-                    size="sm"
-                    onClick={() => setIsSetupOpen(true)}
-                >
-                    Enable 2FA
-                </Button>
+              <Button 
+                variant="default" 
+                size="sm"
+                onClick={() => setIsSetupOpen(true)}
+                className="shrink-0 gap-2"
+              >
+                <Shield className="h-4 w-4" />
+                Enable 2FA
+              </Button>
             )}
+          </div>
+
+          {/* Additional Info */}
+          <div className="mt-4 pt-4 border-t border-border/50">
+            <div className="flex items-start gap-2 text-xs text-muted-foreground">
+              <AlertCircle className="h-3 w-3 shrink-0 mt-0.5" />
+              <p>
+                Two-factor authentication adds an extra layer of security by requiring a verification code 
+                from your authenticator app in addition to your password when signing in.
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
