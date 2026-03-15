@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, BookOpen, BarChart, Settings, User } from "lucide-react";
+import { LayoutDashboard, BookOpen, BarChart, Settings, User, Wallet } from "lucide-react";
 
 export default function InstructorSidebar() {
   const pathname = usePathname();
@@ -74,6 +74,23 @@ export default function InstructorSidebar() {
                 </div>
                 <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
                   Analytics
+                </span>
+              </Link>
+            </li>
+            
+            <li>
+              <Link
+                href="/instructor/wallet"
+                className={`flex items-center p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded transition-colors whitespace-nowrap overflow-hidden ${
+                  pathname?.startsWith("/instructor/wallet") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground"
+                }`}
+                title="Wallet"
+              >
+                <div className="flex-shrink-0">
+                  <Wallet className="w-6 h-6" />
+                </div>
+                <span className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75">
+                  Wallet
                 </span>
               </Link>
             </li>

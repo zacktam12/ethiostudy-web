@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, Heart } from "lucide-react";
+import { Star, Heart, Users } from "lucide-react";
 import { CourseImage } from "@/components/ui/course-image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ export interface CourseCardProps {
   isPremium?: boolean;
   isBestseller?: boolean;
   category?: string;
+  categorySlug?: string;
   description?: string;
 }
 
@@ -36,28 +37,27 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
   };
 
   return (
-    <Link href={`/courses/${course.id}`}>
-      <Card className="group flex flex-col h-full bg-card rounded-xl border border-border overflow-hidden transition-all hover:shadow-lg h-full cursor-pointer relative">
-        
-        {/* Image */}
-        <div className="relative aspect-video w-full overflow-hidden">
+    <Link href={`/courses/${course.id}`} className="block h-full">
+      <Card className="group h-full overflow-hidden border border-border/50 bg-card transition-all hover:border-primary/20 hover:shadow-md">
+        {/* Image Container */}
+        <div className="relative aspect-video w-full bg-muted">
           <CourseImage
             src={course.thumbnailUrl}
             alt={course.title}
             fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
 
-          {/* Top badges */}
-          <div className="absolute top-2 left-2 flex gap-2">
+          {/* Badges */}
+          <div className="absolute left-3 top-3 flex gap-2">
             {course.isPremium && (
-              <Badge className="bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-md font-semibold">
+              <Badge className="bg-primary/90 px-2 py-0.5 text-[11px] font-medium text-primary-foreground hover:bg-primary">
                 Premium
               </Badge>
             )}
             {course.isBestseller && (
-              <Badge className="bg-secondary text-secondary-foreground text-[10px] px-2 py-0.5 rounded-md font-semibold">
+              <Badge className="bg-amber-500/90 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-amber-500">
                 Bestseller
               </Badge>
             )}
@@ -65,75 +65,95 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
 
           {/* Wishlist Button */}
           <Button
-            variant="secondary"
             size="icon"
-            className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+            variant="ghost"
+            className="absolute right-3 top-3 h-8 w-8 rounded-full bg-background/80 opacity-0 backdrop-blur-sm transition-all hover:bg-background group-hover:opacity-100"
             onClick={handleWishlistToggle}
           >
             <Heart
               className={`h-4 w-4 ${
-                isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"
+                isWishlisted
+                  ? "fill-destructive text-destructive"
+                  : "text-muted-foreground"
               }`}
             />
-            <span className="sr-only">Toggle Wishlist</span>
+            <span className="sr-only">Add to wishlist</span>
           </Button>
         </div>
 
         {/* Content */}
-        <CardContent className="flex flex-col gap-2 p-4 flex-1">
-          <h3 className="font-semibold text-sm text-card-foreground leading-snug line-clamp-2 min-h-[2.5rem]">
+        <CardContent className="p-4">
+          {/* Title */}
+          <h3 className="mb-2 line-clamp-2 text-sm font-semibold leading-tight text-card-foreground">
             {course.title}
           </h3>
 
+          {/* Description */}
           {course.description && (
-            <p className="text-xs text-muted-foreground line-clamp-2">
+            <p className="mb-3 line-clamp-2 text-xs text-muted-foreground">
               {course.description}
             </p>
           )}
 
-          <p className="text-xs text-muted-foreground">
-            {course.instructor}
+          {/* Instructor */}
+          <p className="mb-3 text-xs text-muted-foreground">
+            <span className="font-medium">By</span> {course.instructor}
           </p>
 
-          <div className="flex items-center gap-1 text-xs">
-            <span className="font-semibold text-foreground/80">
-              {course.rating.toFixed(1)}
-            </span>
-            <div className="flex">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  className={`h-3 w-3 ${
-                    star <= Math.round(course.rating)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "text-muted-foreground/30"
-                  }`}
-                />
-              ))}
+          {/* Rating & Students */}
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-semibold text-foreground">
+                {course.rating?.toFixed(1) || "0.0"}
+              </span>
+              <div className="flex gap-0.5">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    className={`h-3 w-3 ${
+                      star <= Math.round(course.rating || 0)
+                        ? "fill-amber-400 text-amber-400"
+                        : "fill-muted-foreground/20 text-muted-foreground/20"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground">
+                ({course.ratingCount?.toLocaleString() || 0})
+              </span>
             </div>
-            <span className="text-muted-foreground">
-              ({(course.ratingCount || course.students || 0).toLocaleString()})
-            </span>
+            
+            {typeof course.students === "number" && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Users className="h-3 w-3" />
+                <span>{course.students.toLocaleString()}</span>
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 mt-auto pt-2">
-            <span className="font-bold text-base text-card-foreground">
-              {course.price === 0 ? "Free" : (
-                 course.discountPrice && course.discountPrice < course.price ? 
-                 `ETB ${course.discountPrice.toLocaleString()}` : 
-                 `ETB ${course.price.toLocaleString()}`
-              )}
-            </span>
-
-            {course.discountPrice && course.discountPrice < course.price && (
-                <span className="text-xs text-red-500 line-through">
-                  ETB {course.price.toLocaleString()}
+          {/* Price */}
+          <div className="flex items-center gap-2 border-t border-border/50 pt-3">
+            {!course.price || course.price === 0 ? (
+              <span className="text-lg font-bold text-green-600 dark:text-green-500">
+                Free
+              </span>
+            ) : (
+              <>
+                <span className="text-lg font-bold text-card-foreground">
+                  ETB {course.discountPrice 
+                    ? (course.discountPrice || 0).toLocaleString() 
+                    : (course.price || 0).toLocaleString()}
                 </span>
-             )}
+                {course.discountPrice && course.discountPrice < course.price && (
+                  <span className="text-sm text-red-600 line-through ">
+                    ETB {(course.price || 0).toLocaleString()}
+                  </span>
+                )}
+              </>
+            )}
           </div>
         </CardContent>
       </Card>
     </Link>
   );
 }
-

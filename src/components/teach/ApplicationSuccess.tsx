@@ -15,7 +15,6 @@ export function ApplicationSuccess() {
       <Card className="max-w-xl w-full text-center shadow-lg border-border/60">
         <CardContent className="pt-12 pb-8 px-8 space-y-8">
           
-          {/* Success Icon */}
           <div className="relative mx-auto w-24 h-24 mb-6">
              <div className="absolute inset-0 bg-primary/20 rounded-full animate-ping opacity-75" />
              <div className="relative bg-primary text-primary-foreground w-24 h-24 rounded-full flex items-center justify-center shadow-xl shadow-primary/30">
@@ -23,7 +22,6 @@ export function ApplicationSuccess() {
              </div>
           </div>
 
-          {/* Text Content */}
           <div className="space-y-4">
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Thank you for applying,<br />
@@ -34,7 +32,6 @@ export function ApplicationSuccess() {
               Our team is currently reviewing your documents. You will be notified via email within <span className="text-blue-600 font-semibold">3-5 business days</span> regarding your status.
             </p>
           </div>
-
           
           <div className="border-2 border-dashed border-border rounded-xl p-8 bg-muted/20 max-w-sm mx-auto">
              <div className="flex flex-col items-center gap-3">
@@ -42,7 +39,6 @@ export function ApplicationSuccess() {
                     <CheckCircle2 className="w-6 h-6 text-muted-foreground/50" />
                 </div>
                 
-                {/* Progress Dots */}
                 <div className="flex gap-2 mb-2">
                    <div className="w-8 h-1.5 bg-primary rounded-full" />
                    <div className="w-8 h-1.5 bg-muted-foreground/20 rounded-full" />
@@ -55,9 +51,8 @@ export function ApplicationSuccess() {
              </div>
           </div>
 
-          {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-             <Link href="/student/dashboard" className="w-full sm:w-auto">
+             <Link href="/student" className="w-full sm:w-auto">
                 <Button className="w-full sm:w-auto min-w-[200px] h-11 text-base shadow-lg shadow-primary/20">
                     <LayoutDashboard className="w-4 h-4 mr-2" />
                     Return to Dashboard

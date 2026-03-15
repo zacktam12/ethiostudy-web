@@ -6,6 +6,16 @@ export interface Lesson {
   videoUrl: string | null;
   isPreview: boolean;
   order: number;
+  resources?: Resource[];
+}
+
+export interface Resource {
+  id: string;
+  title: string;
+  url?: string;
+  fileUrl?: string;
+  type?: string;
+  fileType?: string;
 }
 
 export interface QuestionOption {
@@ -69,6 +79,9 @@ export interface Course {
   totalRating: number;
   totalEnrollments: number;
   totalLessons: number;
+  totalQuizzes?: number;
+  totalResources?: number;
+  totalArticles?: number;
   totalDuration: string;
   educationalLevel: string;
   gradeLevel: string;
@@ -78,9 +91,14 @@ export interface Course {
   thumbnail?: string;
   previewVideoUrl: string | null;
   status: string;
+  isPublished?: boolean;
   publishedAt: string;
   teacher: Teacher;
+  categoryId?: string;
   category: Category;
+  language?: string | string[];
+  welcomeMessage?: string;
+  congratulationsMessage?: string;
   sections: Section[];
 }
 

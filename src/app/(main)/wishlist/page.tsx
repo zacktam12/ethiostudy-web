@@ -7,11 +7,15 @@ import { Heart, ShoppingBag, ArrowLeft, Plus } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 
-import { MOCK_COURSES } from "@/lib/mock-courses";
 import { CourseCard } from "@/components/dashboard/CourseCard";
 import { useMyLearning } from "@/features/my-learning/hooks/useMyLearning";
 
 import { AuthGuard } from "@/features/auth/components/AuthGuard";
+
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { CourseService } from "@/services/courseService";
+import { CourseCardProps } from "@/components/dashboard/CourseCard";
 
 export default function WishlistPage() {
   return (
@@ -25,12 +29,82 @@ function WishlistContent() {
   const { wishlist, isLoaded } = useWishlist();
   const { enrolledCourses } = useMyLearning();
 
-  // Filter out courses that are already in wishlist or enrolled
-  const recommendedCourses = MOCK_COURSES.filter(
-    (course) => 
-      !wishlist.some((item) => item.id === course.id) && 
-      !enrolledCourses.some((enrolled) => enrolled.id === course.id)
-  ).slice(0, 4);
+  // Find the most frequent category in the wishlist
+  const mostFrequentCategory = React.useMemo(() => {
+    if (wishlist.length === 0) return undefined;
+    const categoryCounts = wishlist.reduce((acc, course) => {
+      const cat = course.categorySlug || 'general';
+      acc[cat] = (acc[cat] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    return Object.keys(categoryCounts).reduce((a, b) => {
+        if (!a) return b;
+        if (!b) return a;
+        return categoryCounts[a] > categoryCounts[b] ? a : b;
+    }, undefined as string | undefined);
+  }, [wishlist]);
+
+  // Fetch recommended courses
+  const { data: recommendedResponse, isLoading: isLoadingRecommended } = useQuery({
+    queryKey: ['recommended-courses', mostFrequentCategory],
+    queryFn: () => CourseService.getAll({ 
+      category: mostFrequentCategory, 
+      limit: 10 
+    }),
+    enabled: isLoaded,
+  });
+
+  // Fetch popular courses to pad recommendations if needed
+  const { data: popularResponse } = useQuery({
+    queryKey: ['popular-courses-wishlist'],
+    queryFn: () => CourseService.getAll({ sort: 'popularity', limit: 8 }),
+    enabled: isLoaded,
+  });
+
+  const mapToCourseCardProps = (course: any): CourseCardProps => ({
+    id: course.id,
+    slug: course.slug || course.id,
+    title: course.title,
+    instructor: course.teacher?.name || course.instructor || "Unknown Instructor",
+    thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
+    rating: course.rating || 0,
+    ratingCount: course.ratingCount || 0,
+    students: course.enrollments || course.students || 0,
+    price: typeof course.price === 'number' ? course.price : 0,
+    discountPrice: course.discountPrice,
+    isPremium: course.isPremium ?? (course.price > 0),
+    isBestseller: course.isBestseller ?? (course.rating >= 4.0 && (course.enrollments || 0) > 10),
+    category: course.category?.name || course.category || "General",
+    categorySlug: course.category?.slug || "",
+    description: course.shortDescription || course.description || "",
+  });
+
+  const rawRecommendedCourses = recommendedResponse?.courses || recommendedResponse || [];
+
+  const isExcluded = (courseId: string) => 
+    wishlist.some((item) => item.id === courseId) || 
+    enrolledCourses.some((enrolled) => enrolled.id === courseId);
+
+  // Map API response to CourseCardProps and filter out already wishlisted or enrolled
+  let recommendedCourses = (Array.isArray(rawRecommendedCourses) ? rawRecommendedCourses : [])
+    .map(mapToCourseCardProps)
+    .filter((course) => !isExcluded(course.id));
+
+  // If we have between 1 to 3 valid recommendations, pad with popular courses
+  if (recommendedCourses.length > 0 && recommendedCourses.length < 4 && popularResponse) {
+    const rawPopular = popularResponse.courses || popularResponse || [];
+    const popularCourses = (Array.isArray(rawPopular) ? rawPopular : [])
+      .map(mapToCourseCardProps)
+      .filter((course) => !isExcluded(course.id) && !recommendedCourses.some(rec => rec.id === course.id));
+      
+    recommendedCourses = [...recommendedCourses, ...popularCourses].slice(0, 4);
+  } else if (recommendedCourses.length >= 4) {
+    recommendedCourses = recommendedCourses.slice(0, 4);
+  } else {
+    // If it's zero, we display nothing
+    recommendedCourses = [];
+  }
 
   if (!isLoaded) {
     return (
@@ -141,24 +215,6 @@ function WishlistContent() {
             <Button variant="outline" asChild>
               <Link href="/courses?filter=popular">View Popular</Link>
             </Button>
-          </div>
-          
-          {/* Quick Stats */}
-          <div className="mt-12 pt-8 border-t">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="p-6 text-center">
-                <div className="text-2xl font-bold text-primary mb-2">500+</div>
-                <p className="text-sm text-muted-foreground">Courses Available</p>
-              </Card>
-              <Card className="p-6 text-center">
-                <div className="text-2xl font-bold text-primary mb-2">4.8★</div>
-                <p className="text-sm text-muted-foreground">Average Rating</p>
-              </Card>
-              <Card className="p-6 text-center">
-                <div className="text-2xl font-bold text-primary mb-2">95%</div>
-                <p className="text-sm text-muted-foreground">Student Satisfaction</p>
-              </Card>
-            </div>
           </div>
         </div>
       )}

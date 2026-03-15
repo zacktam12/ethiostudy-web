@@ -13,6 +13,7 @@ import { ModeToggle } from './ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useViewMode } from '@/features/auth/context/ViewModeContext';
+import { NotificationDropdown } from './NotificationDropdown';
 
 
 export default function Header() {
@@ -101,15 +102,7 @@ export default function Header() {
                                 </Button>
                              )}
 
-                             <Button variant="ghost" size="icon" asChild className="relative">
-                                <Link href="/notifications">
-                                    <Bell className="h-5 w-5" />
-                                    {unreadCount > 0 && (
-                                        <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-background animate-pulse" />
-                                    )}
-                                    <span className="sr-only">Notifications</span>
-                                </Link>
-                             </Button>
+                             <NotificationDropdown />
                         </div>
                         
                         {/* Mobile: Only show ModeToggle and Profile, hide others behind menu or separate implementation */}

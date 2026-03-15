@@ -13,8 +13,8 @@ export const useRegister = () => {
     mutationFn: (data: RegisterRequest) => AuthService.register(data),
 
     onSuccess: () => {
-      toast.success("Registration successful! Please log in.");
-      router.replace("/auth/login"); // replace avoids back button returning to registration
+      toast.success("Registration successful! Please check your email to verify your account.");
+      router.replace("/auth/login");
     },
 
     onError: (error: unknown) => {

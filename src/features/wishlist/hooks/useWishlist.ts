@@ -1,61 +1,146 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { wishlistService } from "@/services/wishlist.service";
 import { WishlistItem } from "../types";
+import { useRouter } from "next/navigation";
 
-const WISHLIST_STORAGE_KEY = "ethiostudy-wishlist";
+export const WISHLIST_QUERY_KEY = ["wishlist"];
 
 export function useWishlist() {
-  const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const router = useRouter();
 
-  // Load wishlist from localStorage on mount
-  useEffect(() => {
-    const storedWishlist = localStorage.getItem(WISHLIST_STORAGE_KEY);
-    if (storedWishlist) {
-      try {
-        setWishlist(JSON.parse(storedWishlist));
-      } catch (error) {
-        console.error("Failed to parse wishlist from localStorage", error);
-      }
-    }
-    setIsLoaded(true);
-  }, []);
+  // Fetch wishlist
+  const { 
+    data: wishlist = [], 
+    isLoading: isLoaded 
+  } = useQuery({
+    queryKey: [...WISHLIST_QUERY_KEY, user?.id],
+    queryFn: async () => {
+      if (!user?.id) return Promise.resolve([]);
+      
+      const courses = await wishlistService.getWishlist(user.id);
+      
+      // Map the API response to match CourseCardProps expectations
+      return courses.map((course: any) => ({
+        id: course.id,
+        slug: course.slug,
+        title: course.title,
+        instructor: course.teacher?.name || "Unknown Instructor",
+        thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
+        rating: course.rating || 0,
+        ratingCount: course.ratingCount || 0,
+        students: course.enrollments || course.students || 0,
+        price: typeof course.price === 'number' ? course.price : 0,
+        discountPrice: course.discountPrice,
+        isPremium: course.isPremium ?? (course.price > 0),
+        isBestseller: course.isBestseller ?? (course.rating >= 4.0 && (course.enrollments || 0) > 10),
+        category: course.category?.name || course.category || "General",
+        categorySlug: course.category?.slug || "",
+        description: course.shortDescription || course.description || "",
+      })) as WishlistItem[];
+    },
+    enabled: !!user?.id,
+  });
 
-  // Save wishlist to localStorage whenever it changes
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
-    }
-  }, [wishlist, isLoaded]);
+  // Add to wishlist mutation
+  const addMutation = useMutation({
+    mutationFn: (item: WishlistItem) => {
+      if (!user?.id) throw new Error("User not authenticated");
+      return wishlistService.addToWishlist(user.id, item.id);
+    },
+    onMutate: async (item) => {
+      // Optimistic update
+      await queryClient.cancelQueries({ queryKey: [...WISHLIST_QUERY_KEY, user?.id] });
+      const previousWishlist = queryClient.getQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id]);
+      
+      // Update cache with full item to avoid crashes in CourseCard
+      queryClient.setQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id], (old = []) => [
+        ...old,
+        item
+      ]);
+      
+      return { previousWishlist };
+    },
+    onError: (err, newCourseId, context) => {
+      queryClient.setQueryData([...WISHLIST_QUERY_KEY, user?.id], context?.previousWishlist);
+      toast.error("Failed to add to wishlist");
+    },
+    onSuccess: () => {
+      toast.success("Added to wishlist");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [...WISHLIST_QUERY_KEY, user?.id] });
+    },
+  });
+
+  // Remove from wishlist mutation
+  const removeMutation = useMutation({
+    mutationFn: (courseId: string) => {
+      if (!user?.id) throw new Error("User not authenticated");
+      return wishlistService.removeFromWishlist(user.id, courseId);
+    },
+    onMutate: async (courseId) => {
+      // Optimistic update
+      await queryClient.cancelQueries({ queryKey: [...WISHLIST_QUERY_KEY, user?.id] });
+      const previousWishlist = queryClient.getQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id]);
+      
+      // Update cache
+      queryClient.setQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id], (old = []) => 
+        old.filter(item => item.id !== courseId)
+      );
+      
+      return { previousWishlist };
+    },
+    onError: (err, courseId, context) => {
+      queryClient.setQueryData([...WISHLIST_QUERY_KEY, user?.id], context?.previousWishlist);
+      toast.error("Failed to remove from wishlist");
+    },
+    onSuccess: () => {
+      toast.success("Removed from wishlist");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [...WISHLIST_QUERY_KEY, user?.id] });
+    },
+  });
 
   const addToWishlist = useCallback((item: WishlistItem) => {
-    if (wishlist.some((i) => i.id === item.id)) {
+    if (!user) {
+      toast.error("Please login to add to wishlist");
+      router.push("/auth/login"); // Redirect to login if unauthenticated
       return;
     }
-    setWishlist((prev) => [...prev, item]);
-    toast.success("Added to wishlist");
-  }, [wishlist]);
+    
+    if (wishlist.some(i => i.id === item.id)) return;
+    addMutation.mutate(item);
+  }, [user, wishlist, addMutation, router]);
 
   const removeFromWishlist = useCallback((id: string) => {
-    const exists = wishlist.some((i) => i.id === id);
-    if (!exists) return;
-
-    setWishlist((prev) => prev.filter((i) => i.id !== id));
-    toast.success("Removed from wishlist");
-  }, [wishlist]);
+    if (!user) return;
+    
+    if (!wishlist.some(i => i.id === id)) return;
+    removeMutation.mutate(id);
+  }, [user, wishlist, removeMutation]);
 
   const toggleWishlist = useCallback((item: WishlistItem) => {
+    if (!user) {
+      toast.error("Please login to add to wishlist");
+      router.push("/auth/login");
+      return;
+    }
+    
     const exists = wishlist.some((i) => i.id === item.id);
     if (exists) {
-      setWishlist((prev) => prev.filter((i) => i.id !== item.id));
-      toast.success("Removed from wishlist");
+      removeMutation.mutate(item.id);
     } else {
-      setWishlist((prev) => [...prev, item]);
-      toast.success("Added to wishlist");
+      addMutation.mutate(item);
     }
-  }, [wishlist]);
+  }, [user, wishlist, addMutation, removeMutation, router]);
 
   const isInWishlist = useCallback(
     (id: string) => {
@@ -70,6 +155,6 @@ export function useWishlist() {
     removeFromWishlist,
     toggleWishlist,
     isInWishlist,
-    isLoaded,
+    isLoaded: !isLoaded, // isLoaded from React Query means isLoading, so flip it
   };
 }

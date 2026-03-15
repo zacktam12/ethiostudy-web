@@ -33,6 +33,10 @@ export const AuthService = {
           error.response.status === 401 ||
           error.response.status === 403
         ) {
+          const backendMessage = error.response.data?.message;
+          if (backendMessage === 'Email not verified') {
+            throw new Error("Your email is not verified. Please check your inbox or use the link below to resend the verification email.");
+          }
           throw new Error("Email or password is incorrect");
         }
 
@@ -55,6 +59,33 @@ export const AuthService = {
         sessionStorage.clear();
         window.location.href = "/auth/login";
       }
+    }
+  },
+
+  verifyEmail: async (data: { token: string }): Promise<AuthResponse> => {
+    try {
+      const response = await api.post<AuthResponse>("/auth/verify-email", data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(
+          error.response.data?.message || "Email verification failed"
+        );
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  resendVerification: async (data: { email: string }): Promise<void> => {
+    try {
+      await api.post("/auth/resend-verification", data);
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(
+          error.response.data?.message || "Failed to resend verification email"
+        );
+      }
+      throw new Error("Network error. Please try again.");
     }
   },
 

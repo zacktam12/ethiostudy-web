@@ -4,7 +4,6 @@ import { Check, Download, Users } from "lucide-react";
 export default function RegisterBanner() {
   return (
     <div className="hidden lg:flex w-1/2 bg-primary/5 flex-col justify-center p-12 relative overflow-hidden">
-        {/* Background decorative elements could go here */}
         
         <div className="max-w-lg z-10">
             <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold mb-8 uppercase tracking-wider">
@@ -43,13 +42,8 @@ export default function RegisterBanner() {
                 </div>
             </div>
 
-            {/* Testimonial Card */}
             <div className="relative mt-8 rounded-2xl overflow-hidden shadow-xl border-4 border-white max-w-md">
-                 {/* Placeholder for the image from the design. 
-                     Using a colorful placeholder or keeping it simple if no image asset is available yet.
-                     For now, I'll simulate the image look with a div or use a placeholder service if allowed, 
-                     but best to use a solid color or pattern if no asset.
-                  */}
+                 
                 <div className="h-48 w-full relative">
                      <Image
                         src="/img2.jpg"

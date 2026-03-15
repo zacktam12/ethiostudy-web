@@ -1,15 +1,12 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
 
 export const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
 });
 
-/* ------------------------------
-   Request Interceptor
-------------------------------- */
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (typeof window === "undefined") return config;
@@ -17,10 +14,7 @@ api.interceptors.request.use(
     const token =
       localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
 
-    // Ensure headers exist
     config.headers = config.headers ?? {};
-
-    // Correct way to assign Authorization
     if (token) {
       (config.headers as Record<string, string>).Authorization = `Bearer ${token}`;
     }
@@ -30,9 +24,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-/* ------------------------------
-   Response Interceptor
-------------------------------- */
 api.interceptors.response.use(
   (response) => response,
   async (
@@ -60,18 +51,21 @@ api.interceptors.response.use(
             { headers: { Authorization: `Bearer ${refreshToken}` } }
           );
 
-          if (response.data?.tokens) {
-            const { accessToken, refreshToken: newRefreshToken } = response.data.tokens;
+          const accessToken = response.data.access_token || response.data.tokens?.accessToken || response.data.accessToken;
+          const newRefreshToken = response.data.refresh_token || response.data.tokens?.refreshToken || response.data.refreshToken;
 
+          if (accessToken && newRefreshToken) {
             const storage = localStorage.getItem("refreshToken") ? localStorage : sessionStorage;
             storage.setItem("accessToken", accessToken);
             storage.setItem("refreshToken", newRefreshToken);
 
-            // Ensure headers exist before assigning
             originalRequest.headers = originalRequest.headers ?? {};
             (originalRequest.headers as Record<string, string>).Authorization = `Bearer ${accessToken}`;
 
             return api(originalRequest);
+          } else {
+             console.error("Token refresh failed: response format unexpected", response.data);
+             logoutUser();
           }
         } catch (refreshError) {
           console.error("Token refresh failed:", refreshError);
@@ -90,9 +84,6 @@ api.interceptors.response.use(
   }
 );
 
-/* ------------------------------
-   Helper: Logout user
-------------------------------- */
 function logoutUser() {
   if (typeof window !== "undefined") {
     localStorage.clear();

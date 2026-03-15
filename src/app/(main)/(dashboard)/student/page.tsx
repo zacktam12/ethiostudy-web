@@ -21,6 +21,7 @@ import { Category } from "@/features/categories/types";
 
 
 import { useRouter } from "next/navigation";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -40,7 +41,11 @@ export default function StudentDashboardPage() {
     });
     
     // Find the category with maximum occurrence
-    return Object.keys(categoryCounts).reduce((a, b) => categoryCounts[a] > categoryCounts[b] ? a : b, undefined as string | undefined);
+    return Object.keys(categoryCounts).reduce((a, b) => {
+        if (!a) return b;
+        if (!b) return a;
+        return categoryCounts[a] > categoryCounts[b] ? a : b;
+    }, undefined as string | undefined);
   }, [enrolledCourses]);
 
   const { data: trendingCourses = [], isLoading: isLoadingTrending } = useQuery<Course[]>({
@@ -75,24 +80,34 @@ export default function StudentDashboardPage() {
     }
   });
 
-  const categories = categoriesResponse?.data || [];
+  const categories: Category[] = (categoriesResponse as unknown as Category[]) || [];
 
 
 
   const teacherProfile = user?.teacherProfile;
-  const applicationStatus = teacherProfile?.status;
-  const rejectionReason = teacherProfile?.verifications?.[0]?.adminNotes || undefined;
+
+  const { notifications, markAsRead, refetch } = useNotifications(true);
 
   useEffect(() => {
-    if ((applicationStatus === "APPROVED" || applicationStatus === "REJECTED") && user?.id) {
-        const key = `app-decision-seen-${user.id}`;
-        const hasSeen = localStorage.getItem(key);
-        
-        if (!hasSeen) {
-            setShowDecisionModal(true);
-        }
+    // Force a fresh fetch of notifications when landing on the dashboard
+    // This resolves issues where cached notifications delay the modal appearance
+    refetch();
+  }, [refetch]);
+
+  const activeVerificationNotif = useMemo(() => {
+    console.log("Checking notifications for approval modal:", notifications);
+    return notifications.find(
+      (n: any) => n.type === 'VERIFICATION' && (n.data?.status === 'APPROVED' || n.data?.status === 'REJECTED')
+    );
+  }, [notifications]);
+
+  useEffect(() => {
+    if (activeVerificationNotif && activeVerificationNotif.id) {
+        setShowDecisionModal(true);
+    } else {
+        setShowDecisionModal(false);
     }
-  }, [applicationStatus, user?.id]);
+  }, [activeVerificationNotif]);
 
   const completedCount = useMemo(() => {
     return enrolledCourses.filter(c => c.progress === 100).length;
@@ -259,14 +274,18 @@ export default function StudentDashboardPage() {
 
       <ApplicationDecisionModal 
         isOpen={showDecisionModal} 
-        onClose={() => {
-            if (user?.id) {
-                localStorage.setItem(`app-decision-seen-${user.id}`, 'true');
+        onClose={async () => {
+            if (activeVerificationNotif?.id) {
+                try {
+                    await markAsRead(activeVerificationNotif.id);
+                } catch (error) {
+                    console.error("Failed to mark notification as read:", error);
+                }
             }
             setShowDecisionModal(false);
         }}
-        status={applicationStatus === "APPROVED" ? "approved" : "rejected"}
-        rejectionReason={rejectionReason || ""}
+        status={activeVerificationNotif?.data?.status === "APPROVED" ? "approved" : "rejected"}
+        rejectionReason={activeVerificationNotif?.data?.notes || ""}
       />
 
     </RoleGuard>

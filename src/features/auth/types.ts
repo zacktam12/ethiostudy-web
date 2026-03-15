@@ -19,6 +19,7 @@ export interface TeacherProfile {
   bio: string;
   expertise: string[];
   totalEarnings: number;
+  socialLinks?: Record<string, string>;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdAt: string;
   updatedAt: string;
