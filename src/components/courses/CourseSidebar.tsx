@@ -2,17 +2,27 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlayCircle, Download, FileText, Smartphone, Award, Infinity, Link as LinkIcon, HelpCircle } from "lucide-react";
+import { PlayCircle, Download, FileText, Smartphone, Award, Infinity, Link as LinkIcon, HelpCircle, Loader2 } from "lucide-react";
+
 import { CourseImage } from "@/components/ui/course-image";
 import { Course } from "@/features/courses/types";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+
 import ReactPlayer from 'react-player';
 import { getFileUrl } from "@/lib/utils";
+import { useInitializePayment } from "@/features/payments/hooks/useInitializePayment";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export function CourseSidebar({ course, shouldPause }: { course: Course; shouldPause?: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const router = useRouter();
+  
+  const { user, isAuthenticated } = useAuth();
+  const initializePayment = useInitializePayment();
 
   useEffect(() => {
     setMounted(true);
@@ -113,8 +123,20 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
               )}
             </div>
 
-            <Button className="w-full h-12 text-md font-bold" size="lg">
-              Enroll Now
+            <Button 
+              className="w-full h-12 text-md font-bold" 
+              size="lg"
+              onClick={() => initializePayment.mutate({ courseId: course.id })}
+              disabled={initializePayment.isPending}
+            >
+              {initializePayment.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                course.price > 0 ? `Enroll Now - ${course.currency} ${course.price.toLocaleString()}` : "Enroll Now - Free"
+              )}
             </Button>
 
             <div className="space-y-4 pt-4">
