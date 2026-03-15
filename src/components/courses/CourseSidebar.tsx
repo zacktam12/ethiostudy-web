@@ -2,27 +2,36 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlayCircle, Download, FileText, Smartphone, Award, Infinity, Link as LinkIcon, HelpCircle, Loader2 } from "lucide-react";
+import { PlayCircle, Download, FileText, Smartphone, Award, Infinity, Link as LinkIcon, HelpCircle, Loader2, ArrowRight } from "lucide-react";
 
 import { CourseImage } from "@/components/ui/course-image";
 import { Course } from "@/features/courses/types";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import ReactPlayer from 'react-player';
 import { getFileUrl } from "@/lib/utils";
-import { useInitializePayment } from "@/features/payments/hooks/useInitializePayment";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useInitializePayment } from "@/features/payments/hooks/useInitializePayment";
+import { useEnrollCourse } from "@/features/courses/hooks/useEnrollCourse";
+import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
+import { EnrollmentConfirmationModal } from "./EnrollmentConfirmationModal";
 
 export function CourseSidebar({ course, shouldPause }: { course: Course; shouldPause?: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const router = useRouter();
   
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const initializePayment = useInitializePayment();
+  const enrollMutation = useEnrollCourse();
+  const { data: enrollmentData, isLoading: isCheckingEnrollment } = useEnrollmentStatus(course.id);
+  
+  // Check if user is already enrolled
+  const isEnrolled = enrollmentData?.data?.isEnrolled || false;
 
   useEffect(() => {
     setMounted(true);
@@ -108,7 +117,7 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
         )}
       </div>
 
-      {/* Sticky Card Container - FIXED */}
+      {/* Sticky Card Container */}
       <div className="sticky top-24">
         <Card className="overflow-hidden border shadow-lg">
           <CardContent className="p-6 space-y-6">
@@ -123,21 +132,67 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
               )}
             </div>
 
-            <Button 
-              className="w-full h-12 text-md font-bold" 
-              size="lg"
-              onClick={() => initializePayment.mutate({ courseId: course.id })}
-              disabled={initializePayment.isPending}
-            >
-              {initializePayment.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                course.price > 0 ? `Enroll Now - ${course.currency} ${course.price.toLocaleString()}` : "Enroll Now - Free"
-              )}
-            </Button>
+            {/* Enrollment Button Logic */}
+            {!isAuthenticated ? (
+              // Not logged in - show login button
+              <Button 
+                className="w-full h-12 text-md font-bold" 
+                size="lg"
+                asChild
+              >
+                <Link href={`/auth/login?redirect=/courses/${course.id}`}>
+                  Login to Enroll
+                </Link>
+              </Button>
+            ) : isCheckingEnrollment ? (
+              // Loading enrollment status
+              <Button 
+                className="w-full h-12 text-md font-bold" 
+                size="lg"
+                disabled
+              >
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Checking...
+              </Button>
+            ) : isEnrolled ? (
+              // Already enrolled - show start learning button
+              <Button 
+                className="w-full h-12 text-md font-bold" 
+                size="lg"
+                asChild
+              >
+                <Link href={`/learn/${course.id}`}>
+                  Start Learning
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            ) : course.price > 0 ? (
+              // Paid course - initialize payment
+              <Button 
+                className="w-full h-12 text-md font-bold" 
+                size="lg"
+                onClick={() => initializePayment.mutate({ courseId: course.id })}
+                disabled={initializePayment.isPending}
+              >
+                {initializePayment.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  `Enroll Now - ${course.currency} ${course.price.toLocaleString()}`
+                )}
+              </Button>
+            ) : (
+              // Free course - show enroll button with modal
+              <Button 
+                className="w-full h-12 text-md font-bold" 
+                size="lg"
+                onClick={() => setShowModal(true)}
+              >
+                Enroll Now - Free
+              </Button>
+            )}
 
             <div className="space-y-4 pt-4">
               <p className="font-bold text-sm">This course includes:</p>
@@ -185,6 +240,22 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
           </CardContent>
         </Card>
       </div>
+
+      {/* Enrollment Confirmation Modal for Free Courses */}
+      <EnrollmentConfirmationModal
+        course={course}
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onConfirm={() => {
+          enrollMutation.mutate(course.id, {
+            onSuccess: () => {
+              setShowModal(false);
+              router.push(`/learn/${course.id}`);
+            },
+          });
+        }}
+        isLoading={enrollMutation.isPending}
+      />
     </div>
   );
 }

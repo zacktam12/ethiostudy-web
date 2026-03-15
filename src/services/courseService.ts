@@ -144,6 +144,27 @@ export const CourseService = {
     return response.data;
   },
 
+  enrollInCourse: async (courseId: string) => {
+    const response = await api.post(`/courses/${courseId}/enroll`);
+    return response.data;
+  },
+
+  checkEnrollmentStatus: async (courseId: string) => {
+    // Get all enrollments and check if the course is in the list
+    const response = await api.get(`/enrollments?limit=1000`);
+    const enrollments = response.data?.data?.enrollments || [];
+    const enrollment = enrollments.find((e: any) => e.course?.id === courseId || e.courseId === courseId);
+    
+    return {
+      success: true,
+      data: {
+        isEnrolled: !!enrollment,
+        enrollment: enrollment || null,
+        status: enrollment?.status || null,
+      },
+    };
+  },
+
   getTrending: async (params?: { limit?: number, sort?: string }) => {
     // Fetch top rated or popular courses
     // Default to sorting by rating (highest stars)
