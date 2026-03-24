@@ -15,14 +15,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { CurriculumItem } from "@/lib/mock-courses";
+import { LearningQuiz, LearningQuizQuestion, LearningQuizChoice } from "@/features/learning/types";
+import { useStartQuizAttempt } from "@/features/learning/hooks/useStartQuizAttempt";
+import { useSubmitQuizAttempt } from "@/features/learning/hooks/useSubmitQuizAttempt";
+import { useQuizResults } from "@/features/learning/hooks/useQuizResults";
+import { Loader2 } from "lucide-react";
 
 interface QuizTakingProps {
-  quiz: NonNullable<CurriculumItem["quiz"]>;
+  quiz: LearningQuiz;
   onComplete: (score: number, passed: boolean) => void;
+  onContinue?: () => void;
 }
 
-export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
+export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [timeLeft, setTimeLeft] = useState(quiz.timeLimit ? quiz.timeLimit * 60 : 0);
@@ -32,37 +37,60 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
   const [isStarted, setIsStarted] = useState(false);
   const [stats, setStats] = useState({ correct: 0, incorrect: 0, timeTaken: "" });
   const [startTime, setStartTime] = useState<number | null>(null);
+  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [activeQuestions, setActiveQuestions] = useState<LearningQuizQuestion[]>([]);
 
-  const currentQuestion = quiz.questions[currentQuestionIndex];
-  const isLastQuestion = currentQuestionIndex === quiz.questions.length - 1;
+  const { mutate: startAttempt, isPending: isStarting } = useStartQuizAttempt(quiz.id || "");
+  const { mutate: submitAttempt, isPending: isSubmitting } = useSubmitQuizAttempt();
+  const { data: resultsResponse, isLoading: isResultsLoading } = useQuizResults(attemptId || "", isFinished);
+  const quizResults = resultsResponse?.data;
+
+  const questionsToUse = activeQuestions.length > 0 ? activeQuestions : quiz.questions;
+  const currentQuestion = questionsToUse[currentQuestionIndex];
+  const isLastQuestion = currentQuestionIndex === questionsToUse.length - 1;
 
   const calculateResult = useCallback(() => {
-    let correctCount = 0;
-    quiz.questions.forEach((q) => {
-      if (selectedAnswers[q.id] === q.correctAnswer) {
-        correctCount++;
+    if (!attemptId) return;
+
+    const answers = Object.entries(selectedAnswers).map(([questionId, optionIndex]) => {
+      const question = questionsToUse.find((q) => q.id === questionId);
+      // Backend expects selectedChoiceId. If choices with IDs exist, use them.
+      // Otherwise, fallback to option text or index as a string.
+      const choiceId = question?.choices?.[optionIndex]?.id || question?.options?.[optionIndex] || optionIndex.toString();
+      
+      return { 
+        questionId, 
+        selectedChoiceId: choiceId 
+      };
+    });
+
+    submitAttempt({
+      attemptId,
+      payload: { answers }
+    }, {
+      onSuccess: (data) => {
+        const result = data.data || data; // Handle potential wrapper
+        
+        setScore(result.score);
+        setPassed(result.passed);
+        
+        const endTime = Date.now();
+        const durationSeconds = Math.floor((endTime - (startTime || endTime)) / 1000);
+        const mins = Math.floor(durationSeconds / 60);
+        const secs = durationSeconds % 60;
+        const timeString = `${mins}m ${secs}s`;
+
+        setStats({
+          correct: result.correctAnswers || result.stats?.correct || 0,
+          incorrect: (result.totalQuestions || questionsToUse.length) - (result.correctAnswers || result.stats?.correct || 0),
+          timeTaken: result.stats?.timeTaken || timeString
+        });
+        
+        setIsFinished(true);
+        onComplete(result.score, result.passed);
       }
     });
-
-    const finalScore = Math.round((correctCount / quiz.questions.length) * 100);
-    const finalPassed = finalScore >= quiz.passScore;
-    
-    const endTime = Date.now();
-    const durationSeconds = Math.floor((endTime - (startTime || endTime)) / 1000);
-    const mins = Math.floor(durationSeconds / 60);
-    const secs = durationSeconds % 60;
-    const timeString = `${mins}m ${secs}s`;
-
-    setStats({
-      correct: correctCount,
-      incorrect: quiz.questions.length - correctCount,
-      timeTaken: timeString
-    });
-    setScore(finalScore);
-    setPassed(finalPassed);
-    setIsFinished(true);
-    onComplete(finalScore, finalPassed);
-  }, [quiz, selectedAnswers, onComplete, startTime]);
+  }, [quiz, selectedAnswers, onComplete, startTime, attemptId, submitAttempt]);
 
   useEffect(() => {
     if (!quiz.timeLimit || isFinished || !isStarted) return;
@@ -79,7 +107,7 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [quiz.timeLimit, isFinished, calculateResult]);
+  }, [quiz.timeLimit, isFinished, calculateResult, isStarted]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -110,7 +138,29 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
   };
 
   const handleRestart = () => {
-    window.location.reload();
+    // Reset all local state
+    setCurrentQuestionIndex(0);
+    setSelectedAnswers({});
+    setTimeLeft(quiz.timeLimit ? quiz.timeLimit * 60 : 0);
+    setIsFinished(false);
+    setScore(0);
+    setPassed(false);
+    setIsStarted(false);
+    setAttemptId(null);
+    setActiveQuestions([]);
+    
+    // Start a new attempt
+    startAttempt(undefined, {
+      onSuccess: (response) => {
+        const data = response.data || response;
+        setAttemptId(data.attemptId);
+        if (data.questions && data.questions.length > 0) {
+          setActiveQuestions(data.questions);
+        }
+        setIsStarted(true);
+        setStartTime(Date.now());
+      }
+    });
   };
 
   if (isFinished) {
@@ -136,95 +186,190 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
           </p>
 
           <div className="flex items-center justify-center gap-4 text-sm">
-            <div className="px-4 py-2 bg-muted rounded-lg">
-              <span className="text-muted-foreground">Correct</span>
-              <p className="font-semibold text-green-600 dark:text-green-400">{stats.correct}/{quiz.questions.length}</p>
+            <div className="px-4 py-2 bg-muted rounded-lg border border-border/50">
+              <span className="text-muted-foreground block text-xs mb-1">Correct</span>
+              <p className="font-bold text-green-600 dark:text-green-400 text-lg leading-tight">{stats.correct}/{questionsToUse.length}</p>
             </div>
-            <div className="px-4 py-2 bg-muted rounded-lg">
-              <span className="text-muted-foreground">Time</span>
-              <p className="font-semibold text-foreground">{stats.timeTaken}</p>
+            <div className="px-4 py-2 bg-muted rounded-lg border border-border/50">
+              <span className="text-muted-foreground block text-xs mb-1">Time</span>
+              <p className="font-bold text-foreground text-lg leading-tight">{stats.timeTaken}</p>
             </div>
           </div>
         </div>
 
         {/* Question Review */}
         <div className="space-y-4">
-          <h3 className="font-medium text-lg">Review Answers</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="font-medium text-lg">Review Answers</h3>
+            {isResultsLoading && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+          </div>
           
-          {quiz.questions.map((q, idx) => {
-            const userPick = selectedAnswers[q.id];
-            const isCorrect = userPick === q.correctAnswer;
-            
-            return (
-              <div key={q.id} className="bg-card border rounded-lg p-6">
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5">
-                    {isCorrect ? (
-                      <CheckCircle2 className="h-5 w-5 text-green-500" />
-                    ) : (
-                      <XCircle className="h-5 w-5 text-red-500" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-sm mb-3">
-                      {idx + 1}. {q.question}
-                    </p>
-                    
-                    <div className="space-y-2">
-                      {q.options.map((opt, optIdx) => {
-                        const isUserPick = userPick === optIdx;
-                        const isCorrectOpt = q.correctAnswer === optIdx;
-                        
-                        return (
-                          <div
-                            key={optIdx}
-                            className={cn(
-                              "text-sm p-3 rounded-lg border",
-                              isCorrectOpt && "bg-green-500/10 border-green-500/20",
-                              isUserPick && !isCorrectOpt && "bg-destructive/10 border-destructive/20"
-                            )}
-                          >
-                            <div className="flex items-center gap-2">
+          {quizResults?.questions ? (
+            quizResults.questions.map((resultQ: any, idx: number) => {
+              // Find matching question in activeQuestions/quiz.questions
+              const originalQ = questionsToUse.find(q => q.question === resultQ.question);
+              const choices = originalQ?.choices || originalQ?.options || [];
+              
+              return (
+                <div key={idx} className="bg-card border rounded-lg p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="mt-1">
+                      {resultQ.isCorrect ? (
+                        <div className="bg-green-100 dark:bg-green-950/50 p-1 rounded-full">
+                          <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
+                        </div>
+                      ) : (
+                        <div className="bg-red-100 dark:bg-red-950/50 p-1 rounded-full">
+                          <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-4">
+                      <p className="font-medium text-foreground leading-snug">
+                         <span className="text-muted-foreground mr-2">{idx + 1}.</span>
+                         {resultQ.question}
+                      </p>
+                      
+                      <div className="space-y-2">
+                        {choices.map((opt: string | LearningQuizChoice, optIdx: number) => {
+                          const optText = typeof opt === 'string' ? opt : opt.text;
+                          const isUserPick = optText === resultQ.userAnswer;
+                          const isCorrect = optText === resultQ.correctAnswer;
+                          
+                          return (
+                            <div
+                              key={optIdx}
+                              className={cn(
+                                "text-sm p-3 rounded-lg border flex items-center gap-3",
+                                isCorrect && "bg-green-500/10 border-green-500/20",
+                                isUserPick && !isCorrect && "bg-destructive/10 border-destructive/20"
+                              )}
+                            >
                               <span className={cn(
                                 "w-5 h-5 rounded-full flex items-center justify-center text-xs",
-                                isCorrectOpt && "bg-green-500 text-white",
-                                isUserPick && !isCorrectOpt && "bg-destructive text-white",
-                                !isCorrectOpt && !isUserPick && "bg-muted"
+                                isCorrect && "bg-green-500 text-white",
+                                isUserPick && !isCorrect && "bg-destructive text-white",
+                                !isCorrect && !isUserPick && "bg-muted"
                               )}>
                                 {String.fromCharCode(65 + optIdx)}
                               </span>
                               <span className={cn(
-                               isCorrectOpt && "text-green-600 dark:text-green-400 font-medium",
-                                isUserPick && !isCorrectOpt && "text-destructive font-medium"
+                                isCorrect && "text-green-600 dark:text-green-400 font-medium",
+                                isUserPick && !isCorrect && "text-destructive font-medium"
                               )}>
-                                {opt}
+                                {optText}
                               </span>
+                              {isUserPick && (
+                                <span className="ml-auto text-[10px] uppercase font-bold text-muted-foreground">Your Answer</span>
+                              )}
+                              {isCorrect && !isUserPick && (
+                                <span className="ml-auto text-[10px] uppercase font-bold text-green-600/50">Correct Answer</span>
+                              )}
                             </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {q.explanation && (
-                      <div className="mt-3 text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                        <span className="font-medium text-foreground text-xs uppercase tracking-wider block mb-1">Explanation</span>
-                        {q.explanation}
+                          );
+                        })}
                       </div>
-                    )}
+
+                      {resultQ.explanation && (
+                        <div className="p-3 bg-muted/30 rounded-lg text-sm text-muted-foreground italic border-l-2 border-primary/30">
+                          <span className="font-medium text-foreground text-xs uppercase tracking-wider block mb-1 not-italic">Explanation</span>
+                          {resultQ.explanation}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          ) : (
+            questionsToUse.map((q, idx) => {
+              const userPick = selectedAnswers[q.id];
+              const isCorrect = userPick === q.correctAnswer;
+              
+              return (
+                <div key={q.id} className="bg-card border rounded-lg p-6">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5">
+                      {isCorrect ? (
+                        <CheckCircle2 className="h-5 w-5 text-green-500" />
+                      ) : (
+                        <XCircle className="h-5 w-5 text-red-500" />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium text-sm mb-3">
+                        {idx + 1}. {q.question}
+                      </p>
+                      
+                      <div className="space-y-2">
+                        {(q.choices || q.options || []).map((opt: string | LearningQuizChoice, optIdx: number) => {
+                          const isUserPick = userPick === optIdx;
+                          const isCorrectOpt = q.correctAnswer === optIdx || (q.choices?.[optIdx]?.isCorrect);
+                          const optText = typeof opt === 'string' ? opt : opt.text;
+                          
+                          return (
+                            <div
+                              key={optIdx}
+                              className={cn(
+                                "text-sm p-3 rounded-lg border",
+                                isCorrectOpt && "bg-green-500/10 border-green-500/20",
+                                isUserPick && !isCorrectOpt && "bg-destructive/10 border-destructive/20"
+                              )}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className={cn(
+                                  "w-5 h-5 rounded-full flex items-center justify-center text-xs",
+                                  isCorrectOpt && "bg-green-500 text-white",
+                                  isUserPick && !isCorrectOpt && "bg-destructive text-white",
+                                  !isCorrectOpt && !isUserPick && "bg-muted"
+                                )}>
+                                  {String.fromCharCode(65 + optIdx)}
+                                </span>
+                                <span className={cn(
+                                 isCorrectOpt && "text-green-600 dark:text-green-400 font-medium",
+                                  isUserPick && !isCorrectOpt && "text-destructive font-medium"
+                                )}>
+                                  {optText}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {q.explanation && (
+                        <div className="mt-3 text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                          <span className="font-medium text-foreground text-xs uppercase tracking-wider block mb-1">Explanation</span>
+                          {q.explanation}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
 
         {/* Actions */}
         <div className="flex gap-3 pt-4">
-          <Button variant="outline" onClick={handleRestart} className="flex-1 h-12">
-            <RotateCcw className="h-4 w-4 mr-2" />
+          <Button 
+            variant="outline" 
+            onClick={handleRestart} 
+            disabled={isStarting}
+            className="flex-1 h-12"
+          >
+            {isStarting ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <RotateCcw className="h-4 w-4 mr-2" />
+            )}
             Try Again
           </Button>
-          <Button onClick={() => window.location.reload()} className="flex-1 h-12">
+          <Button 
+            onClick={onContinue} 
+            className="flex-1 h-12"
+          >
             Continue
             <ChevronRight className="h-4 w-4 ml-2" />
           </Button>
@@ -252,7 +397,7 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
                 <BookOpen className="h-3 w-3" />
                 <span>Questions</span>
               </div>
-              <p className="font-bold text-foreground">{quiz.questions.length} Items</p>
+              <p className="font-bold text-foreground">{questionsToUse.length} Items</p>
             </div>
             {(quiz.timeLimit ?? 0) > 0 && (
               <div className="p-4 bg-muted/50 rounded-lg border border-border">
@@ -274,13 +419,29 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
 
           <Button 
             onClick={() => {
-              setIsStarted(true);
-              setStartTime(Date.now());
+              startAttempt(undefined, {
+                onSuccess: (response) => {
+                  const data = response.data || response;
+                  setAttemptId(data.attemptId);
+                  if (data.questions && data.questions.length > 0) {
+                    setActiveQuestions(data.questions);
+                  }
+                  setIsStarted(true);
+                  setStartTime(Date.now());
+                }
+              });
             }} 
+            disabled={isStarting}
             className="w-full max-w-sm h-12 text-lg shadow-lg shadow-primary/20 my-10"
           >
-            Start Quiz
-            <ChevronRight className="h-5 w-5 ml-2" />
+            {isStarting ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+            ) : (
+              <>
+                Start Quiz
+                <ChevronRight className="h-5 w-5 ml-2" />
+              </>
+            )}
           </Button>
         </div>
       </div>
@@ -295,7 +456,7 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <BookOpen className="h-4 w-4" />
-              <span>Question {currentQuestionIndex + 1} of {quiz.questions.length}</span>
+              <span>Question {currentQuestionIndex + 1} of {questionsToUse.length}</span>
             </div>
             {(quiz.timeLimit ?? 0) > 0 && (
               <div className="flex items-center gap-2 text-sm text-foreground">
@@ -306,7 +467,7 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
               </div>
             )}
           </div>
-          <Progress value={((currentQuestionIndex + 1) / quiz.questions.length) * 100} className="w-32 h-2" />
+          <Progress value={((currentQuestionIndex + 1) / questionsToUse.length) * 100} className="w-32 h-2" />
         </div>
       </div>
 
@@ -315,8 +476,9 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
         <h3 className="text-lg font-medium mb-6 text-foreground">{currentQuestion.question}</h3>
         
         <div className="space-y-3">
-          {currentQuestion.options.map((option, idx) => {
+          {(currentQuestion.choices || currentQuestion.options || []).map((opt: string | LearningQuizChoice, idx: number) => {
             const isSelected = selectedAnswers[currentQuestion.id] === idx;
+            const optText = typeof opt === 'string' ? opt : opt.text;
             
             return (
               <button
@@ -336,7 +498,7 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
                   )}>
                     {String.fromCharCode(65 + idx)}
                   </span>
-                  <span className={cn("text-sm", isSelected ? "text-primary font-medium" : "text-foreground/90")}>{option}</span>
+                  <span className={cn("text-sm", isSelected ? "text-primary font-medium" : "text-foreground/90")}>{optText}</span>
                 </div>
               </button>
             );
@@ -357,11 +519,17 @@ export default function QuizTaking({ quiz, onComplete }: QuizTakingProps) {
         </Button>
         <Button
           onClick={handleNext}
-          disabled={selectedAnswers[currentQuestion.id] === undefined}
+          disabled={selectedAnswers[currentQuestion.id] === undefined || isSubmitting}
           className="h-11"
         >
-          {isLastQuestion ? "Submit Quiz" : "Next"}
-          <ChevronRight className="h-4 w-4 ml-2" />
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+          ) : (
+            <>
+              {isLastQuestion ? "Submit Quiz" : "Next"}
+              <ChevronRight className="h-4 w-4 ml-2" />
+            </>
+          )}
         </Button>
       </div>
     </div>

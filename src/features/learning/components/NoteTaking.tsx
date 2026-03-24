@@ -1,6 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useNotes } from "@/features/learning/hooks/notes/useNotes";
+import { useCreateNote } from "@/features/learning/hooks/notes/useCreateNote";
+import { useUpdateNote } from "@/features/learning/hooks/notes/useUpdateNote";
+import { useDeleteNote } from "@/features/learning/hooks/notes/useDeleteNote";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,17 +17,10 @@ import {
   Plus,
   X,
   Check,
-  FileText
+  FileText,
+  Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-interface Note {
-  id: string;
-  content: string;
-  timestamp: string;
-  lessonId: string;
-  createdAt: number;
-}
 
 interface NoteTakingProps {
   lessonId: string;
@@ -31,45 +28,33 @@ interface NoteTakingProps {
 }
 
 export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingProps) {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const { data: notesData, isLoading } = useNotes(lessonId);
+  const notes = notesData?.data || [];
+
+  const { mutate: createNote, isPending: isCreating } = useCreateNote();
+  const { mutate: updateNote, isPending: isUpdating } = useUpdateNote(lessonId);
+  const { mutate: deleteNote, isPending: isDeleting } = useDeleteNote(lessonId);
+
   const [newNote, setNewNote] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [isWriting, setIsWriting] = useState(false);
 
-  // Load notes from local storage
-  useEffect(() => {
-    const savedNotes = localStorage.getItem(`course-notes-${lessonId}`);
-    if (savedNotes) {
-      setNotes(JSON.parse(savedNotes));
-    }
-  }, [lessonId]);
-
-  // Save notes to local storage
-  const saveToLocalStorage = (updatedNotes: Note[]) => {
-    localStorage.setItem(`course-notes-${lessonId}`, JSON.stringify(updatedNotes));
-    setNotes(updatedNotes);
-  };
-
   const handleAddNote = () => {
     if (!newNote.trim()) return;
 
-    const note: Note = {
-      id: Math.random().toString(36).substr(2, 9),
-      content: newNote,
-      timestamp: formatTime(currentTimestamp),
-      lessonId: lessonId,
-      createdAt: Date.now(),
-    };
-
-    const updatedNotes = [note, ...notes];
-    saveToLocalStorage(updatedNotes);
-    setNewNote("");
-    setIsWriting(false);
+    createNote(
+      { lessonId, payload: { content: newNote, timestamp: Math.floor(currentTimestamp) } },
+      {
+        onSuccess: () => {
+          setNewNote("");
+          setIsWriting(false);
+        }
+      }
+    );
   };
 
   const handleDeleteNote = (id: string) => {
-    const updatedNotes = notes.filter((note) => note.id !== id);
-    saveToLocalStorage(updatedNotes);
+    deleteNote(id);
   };
 
   const handleEditNote = (id: string, content: string) => {
@@ -79,13 +64,18 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
   };
 
   const handleUpdateNote = () => {
-    const updatedNotes = notes.map((note) =>
-      note.id === editingNoteId ? { ...note, content: newNote } : note
+    if (!editingNoteId || !newNote.trim()) return;
+
+    updateNote(
+      { noteId: editingNoteId, payload: { content: newNote } },
+      {
+        onSuccess: () => {
+          setEditingNoteId(null);
+          setNewNote("");
+          setIsWriting(false);
+        }
+      }
     );
-    saveToLocalStorage(updatedNotes);
-    setEditingNoteId(null);
-    setNewNote("");
-    setIsWriting(false);
   };
 
   const handleCancel = () => {
@@ -100,7 +90,7 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const formatDate = (timestamp: number) => {
+  const formatDate = (timestamp: string | number) => {
     const date = new Date(timestamp);
     const now = new Date();
     const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
@@ -120,9 +110,15 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
             <BookOpen className="h-4 w-4 text-primary" />
             <h3 className="font-semibold text-foreground">My Notes</h3>
           </div>
-          <span className="text-xs font-medium text-muted-foreground bg-card px-2 py-1 rounded-full border">
-            {notes.length} {notes.length === 1 ? "note" : "notes"}
-          </span>
+          <div className="flex items-center gap-2">
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />
+            ) : (
+              <span className="text-xs font-medium text-muted-foreground bg-card px-2 py-1 rounded-full border">
+                {notes.length} {notes.length === 1 ? "note" : "notes"}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -174,10 +170,14 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
               <Button 
                 size="sm" 
                 onClick={editingNoteId ? handleUpdateNote : handleAddNote}
-                disabled={!newNote.trim()}
+                disabled={!newNote.trim() || isCreating || isUpdating}
                 className="h-9 bg-primary hover:bg-primary/90"
               >
-                <Save className="h-4 w-4 mr-2" />
+                {(isCreating || isUpdating) ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4 mr-2" />
+                )}
                 {editingNoteId ? "Update" : "Save Note"}
               </Button>
             </div>
@@ -216,7 +216,7 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
                       <div className="w-12 h-12 rounded-lg bg-primary/5 flex flex-col items-center justify-center border border-primary/10">
                         <Clock className="h-4 w-4 text-primary/60" />
                         <span className="text-xs font-medium text-primary mt-1">
-                          {note.timestamp}
+                          {formatTime(note.timestamp)}
                         </span>
                       </div>
                     </div>
@@ -254,10 +254,10 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
                             <Button 
                               size="sm" 
                               onClick={handleUpdateNote}
-                              disabled={!newNote.trim()}
+                              disabled={!newNote.trim() || isUpdating}
                               className="h-8 text-xs bg-primary hover:bg-primary/90"
                             >
-                              <Check className="h-3 w-3 mr-1" />
+                              {isUpdating ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Check className="h-3 w-3 mr-1" />}
                               Save
                             </Button>
                           </div>
@@ -283,10 +283,11 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
                         <Button
                           variant="ghost"
                           size="icon"
+                          disabled={isDeleting}
                           className="h-8 w-8 text-muted-foreground hover:text-red-500 hover:bg-red-50"
                           onClick={() => handleDeleteNote(note.id)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                         </Button>
                       </div>
                     )}
@@ -302,7 +303,7 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
       {notes.length > 0 && (
         <div className="border-t p-3 bg-muted/30">
           <p className="text-xs text-center text-muted-foreground">
-            Notes are saved automatically in your browser
+            Notes are synced securely with your account
           </p>
         </div>
       )}

@@ -35,11 +35,13 @@ export interface CurriculumItem {
   duration: string;
   type: 'video' | 'quiz' | 'assignment';
   isFreePreview?: boolean;
+  description?: string;
   videoUrl?: string;
   article?: string;
   resources?: Resource[];
   questions?: QAQuestion[];
   quiz?: {
+    id?: string;
     questions: {
       id: string;
       question: string;
@@ -55,6 +57,7 @@ export interface CurriculumItem {
 export interface CurriculumSection {
   id: string;
   title: string;
+  description?: string;
   lectures: CurriculumItem[];
 }
 

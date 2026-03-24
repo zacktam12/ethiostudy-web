@@ -17,32 +17,39 @@ import {
   Video,
   PenTool,
   ExternalLink,
-  HelpCircle
+  HelpCircle,
+  Loader2
 } from "lucide-react";
+import { CurriculumItem } from "@/lib/mock-courses";
+import { cn } from "@/lib/utils";
+import { useGetSection } from "@/features/courses/hooks/sections/useGetSection";
 import NoteTaking from "./NoteTaking";
 import QASection from "./QASection";
-import { CurriculumItem, QAQuestion } from "@/lib/mock-courses";
-import { cn } from "@/lib/utils";
 
 interface LearningTabsProps {
   lesson: CurriculumItem;
-  sectionQuestions: QAQuestion[];
-  courseQuestions: QAQuestion[];
+  courseId: string;
+  sectionId: string;
   currentTimestamp: number;
   duration: number;
   isCompleted: boolean;
   onToggleComplete: () => void;
+  isMarkingComplete?: boolean;
 }
 
 export default function LearningTabs({ 
   lesson, 
-  sectionQuestions,
-  courseQuestions,
+  courseId,
+  sectionId,
   currentTimestamp, 
   duration,
   isCompleted, 
-  onToggleComplete 
+  onToggleComplete,
+  isMarkingComplete
 }: LearningTabsProps) {
+  const { data: sectionData } = useGetSection(sectionId);
+  const section = sectionData?.data || sectionData;
+
   const progressPercentage = Math.min((currentTimestamp / duration) * 100, 100);
   const canMarkComplete = isCompleted || currentTimestamp >= duration * 0.95;
 
@@ -64,14 +71,16 @@ export default function LearningTabs({
         <Button
           variant={isCompleted ? "outline" : "default"}
           onClick={onToggleComplete}
-          disabled={!canMarkComplete}
+          disabled={!canMarkComplete || isMarkingComplete}
           className={cn(
             "gap-2 transition-all",
             isCompleted && "border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
           )}
           title={!canMarkComplete ? "Watch at least 95% of the video to mark as complete" : ""}
         >
-          {isCompleted ? (
+          {isMarkingComplete ? (
+             <Loader2 className="h-4 w-4 animate-spin" />
+          ) : isCompleted ? (
             <>
               <CheckCircle className="h-4 w-4" />
               Completed
@@ -152,57 +161,20 @@ export default function LearningTabs({
             <div className="bg-muted/30 rounded-xl p-6 border border-border">
               <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
                 <Target className="h-4 w-4 text-primary" />
-                Learning Objectives
+                Section: {section?.title || "Overview"}
               </h3>
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                  <span>Understand the core principles of {lesson.title}</span>
-                </li>
-                <li className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                  <span>Learn practical applications in real-world scenarios</span>
-                </li>
-                <li className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                  <span>Master advanced techniques and best practices</span>
-                </li>
-              </ul>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {section?.description || "No description available for this section."}
+              </p>
             </div>
 
             <div className="space-y-4">
               <h3 className="font-semibold text-foreground">About this lesson</h3>
               <p className="text-muted-foreground leading-relaxed">
-                In this lesson, we will explore the fundamental concepts of {lesson.title}. 
-                You'll learn key techniques and best practices through practical examples 
-                and real-world scenarios. By the end of this lesson, you'll have a solid 
-                understanding of how to apply these concepts in your own projects.
+                {lesson.description || "In this lesson, we will explore the core concepts and practical applications of " + lesson.title + "."}
               </p>
             </div>
-
-            {/* Key Points */}
-            <div className="bg-primary/5 rounded-xl p-6 border border-primary/10">
-              <h3 className="font-semibold text-foreground mb-3">Key Takeaways</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-start gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2" />
-                  <span className="text-sm text-muted-foreground">Practical examples included</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2" />
-                  <span className="text-sm text-muted-foreground">Step-by-step guidance</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2" />
-                  <span className="text-sm text-muted-foreground">Common pitfalls explained</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2" />
-                  <span className="text-sm text-muted-foreground">Best practices highlighted</span>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
+                </TabsContent>
 
           {/* Notes Tab */}
           <TabsContent value="notes">
@@ -212,9 +184,9 @@ export default function LearningTabs({
           {/* Q&A Tab */}
           <TabsContent value="qa">
             <QASection 
-              lessonQuestions={lesson.questions || []}
-              sectionQuestions={sectionQuestions}
-              courseQuestions={courseQuestions}
+              lessonId={lesson.id}
+              sectionId={sectionId}
+              courseId={courseId}
             />
           </TabsContent>
 
