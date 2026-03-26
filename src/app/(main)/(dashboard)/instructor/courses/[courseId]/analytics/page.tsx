@@ -44,10 +44,9 @@ import {
 import { AreaChart, Area, BarChart, Bar, Tooltip, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import { useCourseAnalytics } from "@/features/teacher/hooks/useCourseAnalytics";
+import { useCourseRatings } from "@/features/ratings/hooks/useCourseRatings";
 import { AnalyticsTimeRange } from "@/features/teacher/types";
 import { formatCurrency } from "@/utils/format.utils";
-import { useNotifications } from "@/features/notifications/hooks/useNotifications";
-import { formatNotificationDate } from "@/utils/notification.utils";
 import { getAvatarUrl } from "@/lib/utils";
 import { StatWidget } from "../../_components/StatWidget";
 
@@ -73,9 +72,19 @@ export default function CourseAnalyticsPage() {
   
   const [timeRange, setTimeRange] = useState<AnalyticsTimeRange>("30days");
   const [activeTab, setActiveTab] = useState("overview");
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reviewLimit, setReviewLimit] = useState(3);
 
   const { data: analyticsData, isLoading, isError } = useCourseAnalytics(courseId, { timeRange });
-  const { notifications } = useNotifications();
+  
+  const { 
+    data: ratingsResponse, 
+    isLoading: isRatingsLoading,
+    isPlaceholderData: isRatingsPlaceholder
+  } = useCourseRatings(courseId, { page: 1, limit: reviewLimit });
+
+  const reviews = ratingsResponse?.ratings || [];
+  const hasMoreReviews = (ratingsResponse?.pagination.total || 0) > reviews.length;
 
   if (isLoading) {
     return (
@@ -113,19 +122,18 @@ export default function CourseAnalyticsPage() {
     );
   }
 
-  const { course, stats, comparison, enrollmentTrend, revenueTrend, ratingsDistribution } = analyticsData;
+  const { course, stats, comparison, enrollmentTrend, revenueTrend, ratingsDistribution: backendDistribution } = analyticsData;
 
-  const courseNotifications = notifications.filter(
-    n => n.type === 'COURSE' && n.data?.courseId === courseId
-  );
-  const recentReviews = courseNotifications.slice(0, 5).map(n => ({
-    id: n.id,
-    studentName: n.data?.studentName || "Student",
-    studentAvatar: n.data?.studentAvatar || null,
-    rating: n.data?.rating || 5,
-    comment: n.message,
-    date: formatNotificationDate(n.createdAt),
-  }));
+  // Use distribution from ratingsResponse if available, otherwise fallback to analyticsData
+  const ratingsDistribution = ratingsResponse 
+    ? [5, 4, 3, 2, 1].map(star => ({
+        rating: star,
+        count: ratingsResponse.distribution[star.toString()] || 0,
+        percentage: ratingsResponse.totalRatings > 0 
+          ? ((ratingsResponse.distribution[star.toString()] || 0) / ratingsResponse.totalRatings) * 100 
+          : 0
+      }))
+    : backendDistribution;
 
   // Map backend trend data to recharts expected format
   const chartEnrollmentData = enrollmentTrend.map(d => ({ day: d.date, value: d.count }));
@@ -133,11 +141,11 @@ export default function CourseAnalyticsPage() {
 
   const getRatingColor = (star: number) => {
     switch (star) {
-      case 5: return "bg-amber-500";
-      case 4: return "bg-amber-500/80";
-      case 3: return "bg-amber-500/60";
-      case 2: return "bg-amber-500/40";
-      default: return "bg-amber-500/20";
+      case 5: return "bg-yellow-400";
+      case 4: return "bg-yellow-400/80";
+      case 3: return "bg-yellow-400/60";
+      case 2: return "bg-yellow-400/40";
+      default: return "bg-yellow-400/20";
     }
   };
 
@@ -415,19 +423,21 @@ export default function CourseAnalyticsPage() {
                 <CardContent>
                   <div className="space-y-4">
                     {ratingsDistribution.map((row) => (
-                      <div key={row.rating} className="flex items-center gap-3 text-sm group">
-                        <span className="flex items-center w-8 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                          {row.rating} <Star className="h-3 w-3 ml-0.5 fill-current" />
+                      <div key={row.rating} className="flex items-center gap-4 text-sm group">
+                        <span className="flex items-center w-8 font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                          {row.rating} <Star className="h-3 w-3 ml-1 fill-yellow-400 text-yellow-400" />
                         </span>
-                        <div className="flex-1 h-2.5 rounded-full bg-muted overflow-hidden">
+                        <div className="flex-1 h-2 rounded-full bg-muted/40 overflow-hidden relative">
                           <div 
-                            className={`h-full ${getRatingColor(row.rating)} rounded-full transition-all duration-500 group-hover:scale-x-105 origin-left`} 
+                            className={`h-full ${getRatingColor(row.rating)} rounded-full transition-all duration-700 ease-out group-hover:brightness-110 shadow-[0_0_8px_rgba(250,204,21,0.2)]`} 
                             style={{ width: `${row.percentage}%` }} 
                           />
                         </div>
-                        <div className="flex items-center gap-2 w-20 justify-end">
-                          <span className="font-medium text-foreground">{row.percentage.toFixed(0)}%</span>
-                          <span className="text-xs text-muted-foreground">({row.count})</span>
+                        <div className="flex items-center gap-2 w-24 justify-end">
+                          <span className="font-bold text-foreground">{row.percentage.toFixed(0)}%</span>
+                          <span className="text-[10px] text-muted-foreground font-medium bg-muted/30 px-1.5 py-0.5 rounded uppercase tracking-wider">
+                            ({row.count})
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -472,31 +482,67 @@ export default function CourseAnalyticsPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {recentReviews?.length > 0 ? recentReviews.map((review) => (
-                  <div key={review.id} className="flex gap-4 p-4 rounded-xl bg-muted/40 hover:bg-muted/60 transition-colors">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={getAvatarUrl(review.studentAvatar)} alt={review.studentName} />
-                      <AvatarFallback className="bg-primary/10 text-primary">
-                        {review.studentName.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-foreground">{review.studentName}</span>
-                          <div className="flex text-amber-500">
-                            {Array(5).fill(0).map((_, i) => (
-                              <Star key={i} className={`h-3 w-3 ${i < review.rating ? 'fill-current' : 'text-muted'}`} />
-                            ))}
+                {reviews.length > 0 ? (
+                  <>
+                    {reviews.map((review) => (
+                      <div key={review.id} className="flex gap-4 p-5 rounded-2xl bg-muted/20 hover:bg-muted/40 transition-all border border-transparent hover:border-border/50 group">
+                        <Avatar className="h-11 w-11 border border-border/50 shadow-sm group-hover:scale-105 transition-transform">
+                          <AvatarImage src={getAvatarUrl(review.student.avatarUrl)} alt={review.student.name} />
+                          <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                            {review.student.name.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold text-foreground text-sm leading-none">{review.student.name}</span>
+                              <div className="flex gap-0.5">
+                                {Array(5).fill(0).map((_, i) => (
+                                  <Star key={i} className={`h-3 w-3 ${i < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/20'}`} />
+                                ))}
+                              </div>
+                              {review.isVerified && (
+                                <Badge variant="secondary" className="h-4 text-[9px] uppercase tracking-wider bg-primary/5 text-primary border-primary/10 px-1 py-0 select-none">
+                                  Verified
+                                </Badge>
+                              )}
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-medium shrink-0">
+                              {new Date(review.createdAt).toLocaleDateString()}
+                            </span>
                           </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed italic">
+                            {review.comment || "No comment provided."}
+                          </p>
                         </div>
-                        <span className="text-xs text-muted-foreground">{review.date}</span>
                       </div>
-                      <p className="text-sm text-muted-foreground">{review.comment}</p>
+                    ))}
+                    
+                    {hasMoreReviews && (
+                      <Button 
+                        onClick={() => setReviewLimit(prev => prev + 5)} 
+                        variant="ghost" 
+                        className="w-full mt-2 h-10 border border-border/50 hover:bg-primary/5 text-primary gap-2 font-medium"
+                        disabled={isRatingsLoading}
+                      >
+                        {isRatingsLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                        Load More Reviews
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-16 text-center space-y-4 opacity-70">
+                    <div className="p-4 rounded-full bg-muted/30">
+                      <MessageCircle className="h-10 w-10 text-muted-foreground/40" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">No reviews yet</p>
+                      <p className="text-xs text-muted-foreground mt-1 max-w-[200px] mx-auto">
+                        Once students start rating your course, feedback will appear here.
+                      </p>
                     </div>
                   </div>
-                )) : (
-                  <div className="text-sm text-muted-foreground text-center py-6">No reviews yet for this time range.</div>
                 )}
               </div>
             </CardContent>

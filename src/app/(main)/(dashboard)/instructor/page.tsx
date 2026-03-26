@@ -5,7 +5,7 @@ import RoleGuard from "@/features/auth/components/RoleGuard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Plus, MoreVertical, DollarSign, TrendingUp, ChevronRight, Download, FileText, Calendar, Users, Star, ChevronLeft, BookOpen, Trash2, Archive, Copy, BarChart, Edit, Eye, Clock, PlayCircle, Filter, Loader2, Activity } from "lucide-react";
+import { Plus, MoreVertical, DollarSign, TrendingUp, ChevronRight, Download, FileText, Calendar, Users, Star, ChevronLeft, BookOpen, Trash2, Archive, Copy, BarChart, Edit, Eye, Clock, PlayCircle, Filter, Loader2, Activity, MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -228,14 +228,17 @@ export default function InstructorDashboard() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Avg. Rating</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">{stats.averageRating.toFixed(1)} <span className="text-amber-400 text-sm align-middle leading-none shrink-0">
-                {Array(5).fill(0).map((_, i) => (
-                  <Star key={i} className={`h-4 w-4 inline ${i < Math.floor(stats.averageRating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`} />
-                ))}
-              </span></div>
-              <p className="text-xs text-muted-foreground mt-1">across all courses</p>
+              <div className="text-2xl font-bold text-foreground flex items-center gap-2">
+                {stats.averageRating.toFixed(1)} 
+                <span className="flex gap-0.5">
+                  {Array(5).fill(0).map((_, i) => (
+                    <Star key={i} className={`h-3.5 w-3.5 ${i < Math.floor(stats.averageRating) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/20'}`} />
+                  ))}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 font-medium">Across all courses</p>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-amber-600 bg-amber-100 rounded-lg flex items-center justify-center">
+            <div className="absolute right-6 top-6 p-3 text-amber-600 bg-amber-500/10 rounded-xl flex items-center justify-center border border-amber-500/10 group-hover:scale-110 transition-transform duration-300">
               <Star className="h-5 w-5 fill-amber-500" />
             </div>
           </Card>
@@ -366,40 +369,47 @@ export default function InstructorDashboard() {
           <Card className="pt-6 md:col-span-3 lg:col-span-3 border-border shadow-sm flex flex-col bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-lg font-semibold text-foreground">Recent Feedback</CardTitle>
-              <Button variant="ghost" size="sm" className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 h-8 px-2 font-medium">
+              <Button variant="ghost" size="sm" className="text-xs text-primary hover:text-primary/80 hover:bg-primary/5 h-8 px-2 font-medium">
                 View All
               </Button>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto px-6 pb-6">
               <div className="space-y-6 mt-2">
-                {recentFeedback.map((feedback) => (
-                  <div key={feedback.id} className="flex gap-4">
-                    <Avatar className="h-10 w-10 border-2 border-background shadow-sm shrink-0">
-                      <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${feedback.student}`} alt={feedback.student} />
-                      <AvatarFallback className="bg-emerald-100 text-emerald-700 font-medium">
-                        {feedback.student.substring(0, 2)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="space-y-1 w-full min-w-0">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium leading-none text-foreground truncate">
-                          {feedback.student}
-                        </p>
-                        <div className="flex text-amber-400 text-[10px] ml-2 shrink-0">
-                           {Array(5).fill(0).map((_, i) => (
-                             <Star key={i} className={`h-3 w-3 ${i < feedback.rating ? 'fill-current' : 'text-muted'}`} />
-                           ))}
+                {recentFeedback.length > 0 ? (
+                  recentFeedback.map((feedback) => (
+                    <div key={feedback.id} className="flex gap-4 group">
+                      <Avatar className="h-10 w-10 border border-border/50 shadow-sm shrink-0">
+                        <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${feedback.student}`} alt={feedback.student} />
+                        <AvatarFallback className="bg-primary/10 text-primary font-medium">
+                          {feedback.student.substring(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="space-y-1 w-full min-w-0">
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-semibold leading-none text-foreground truncate group-hover:text-primary transition-colors">
+                            {feedback.student}
+                          </p>
+                          <div className="flex gap-0.5 ml-2 shrink-0">
+                             {Array(5).fill(0).map((_, i) => (
+                               <Star key={i} className={`h-3 w-3 ${i < feedback.rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/20'}`} />
+                             ))}
+                          </div>
                         </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed italic">
+                          "{feedback.comment}"
+                        </p>
+                        <p className="text-[10px] text-muted-foreground/70 mt-1 truncate font-medium">
+                          {feedback.course} • {feedback.time}
+                        </p>
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                        {feedback.comment}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground/70 mt-1 truncate">
-                        {feedback.course} • {feedback.time}
-                      </p>
                     </div>
+                  ))
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center py-12 text-center space-y-2 opacity-60">
+                    <MessageCircle className="h-8 w-8 text-muted-foreground/40" />
+                    <p className="text-xs text-muted-foreground">No recent feedback yet</p>
                   </div>
-                ))}
+                )}
               </div>
             </CardContent>
           </Card>
