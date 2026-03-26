@@ -5,14 +5,16 @@ import { ChevronLeft, Menu, X, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
-import CourseRatingModal from "./CourseRatingModal";
 import { ModeToggle } from "@/components/common/ThemeToggle";
+import { cn } from "@/lib/utils";
 
 interface CoursePlayerLayoutProps {
   children: React.ReactNode;
   sidebar: React.ReactNode;
   courseTitle: string;
   progress: number;
+  hasRated?: boolean;
+  onRatingClick?: () => void;
 }
 
 export default function CoursePlayerLayout({
@@ -20,15 +22,10 @@ export default function CoursePlayerLayout({
   sidebar,
   courseTitle,
   progress,
+  hasRated = false,
+  onRatingClick,
 }: CoursePlayerLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
-
-  const handleRatingSubmit = (rating: number, feedback: string) => {
-    console.log("Rating submitted:", { rating, feedback });
-    // In a real app, you would send this to the backend
-    setIsRatingModalOpen(false);
-  };
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
@@ -53,15 +50,21 @@ export default function CoursePlayerLayout({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {progress > 25 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="hidden md:flex items-center gap-2 text-primary hover:text-primary hover:bg-primary/5"
-              onClick={() => setIsRatingModalOpen(true)}
+          {!hasRated && (
+             <Button
+                variant="ghost"
+                size="sm"
+                className="hidden md:flex items-center gap-2 text-primary hover:text-primary hover:bg-primary/5"
+                onClick={onRatingClick}
+                disabled={progress < 25}
+                title={
+                    progress < 25
+                    ? "Complete at least 25% of the course to rate"
+                    : ""
+                }
             >
-              <Star className="h-4 w-4 fill-primary" />
-              Leave a Rating
+                <Star className={cn("h-4 w-4", progress >= 25 ? "fill-primary" : "text-muted-foreground")} />
+                Leave a Rating
             </Button>
           )}
 
@@ -97,12 +100,6 @@ export default function CoursePlayerLayout({
           </div>
         </main>
       </div>
-
-      <CourseRatingModal
-        isOpen={isRatingModalOpen}
-        onClose={() => setIsRatingModalOpen(false)}
-        onSubmit={handleRatingSubmit}
-      />
     </div>
   );
 }

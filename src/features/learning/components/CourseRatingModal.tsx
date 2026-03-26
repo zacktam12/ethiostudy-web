@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, GraduationCap, Sparkles } from "lucide-react";
+import { Star, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CourseRatingModalProps {
@@ -19,6 +19,8 @@ interface CourseRatingModalProps {
   onClose: () => void;
   onSubmit: (rating: number, feedback: string) => void;
   isSubmitting?: boolean;
+  initialRating?: number;
+  initialFeedback?: string;
 }
 
 const ratingLabels: Record<number, string> = {
@@ -34,12 +36,22 @@ export default function CourseRatingModal({
   onClose,
   onSubmit,
   isSubmitting = false,
+  initialRating = 0,
+  initialFeedback = "",
 }: CourseRatingModalProps) {
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState<number>(Number(initialRating) || 0);
   const [hoveredRating, setHoveredRating] = useState(0);
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<string>(initialFeedback || "");
 
-  const activeRating = hoveredRating || rating;
+  // Sync state when props change (e.g. when opening for edit)
+  React.useEffect(() => {
+    if (isOpen) {
+      setRating(Number(initialRating) || 0);
+      setFeedback(initialFeedback || "");
+    }
+  }, [isOpen, initialRating, initialFeedback]);
+
+  const activeRating = hoveredRating > 0 ? hoveredRating : rating;
 
   const handleSubmit = () => {
     if (rating > 0 && !isSubmitting) {
@@ -50,7 +62,6 @@ export default function CourseRatingModal({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden border border-border rounded-3xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.25)] bg-background">
-
         {/* Header */}
         <div className="relative px-10 pt-10 pb-8 text-center bg-gradient-to-b from-slate-900 to-slate-800 dark:from-slate-950 dark:to-slate-900 border-b border-white/5">
           <div className="flex items-center justify-center gap-2 text-white/70 mb-6">
@@ -72,7 +83,6 @@ export default function CourseRatingModal({
 
         {/* Body */}
         <div className="px-10 py-10">
-
           {/* Stars */}
           <div className="flex flex-col items-center mb-8">
             <div className="flex items-center gap-3 mb-3">
@@ -89,17 +99,17 @@ export default function CourseRatingModal({
                     className={cn(
                       "h-9 w-9 transition-all duration-300",
                       star <= activeRating
-                        ? "fill-yellow-400 text-yellow-400 drop-shadow-sm"
-                        : "text-muted border-muted group-hover:text-muted-foreground"
+                        ? "fill-yellow-400 text-yellow-400"
+                        : "text-muted-foreground/20"
                     )}
                   />
                 </button>
               ))}
             </div>
 
-            <div className="h-6">
+            <div className="h-6 text-center">
               {activeRating > 0 && (
-                <p className="text-sm font-semibold text-foreground flex items-center gap-2 transition-all duration-200">
+                <p className="text-sm font-semibold text-foreground transition-all duration-200">
                   {ratingLabels[activeRating]}
                 </p>
               )}
@@ -127,7 +137,7 @@ export default function CourseRatingModal({
             onClick={handleSubmit}
             disabled={rating === 0 || isSubmitting}
           >
-            {isSubmitting ? "Submitting..." : "Submit Review"}
+            {isSubmitting ? "Submitting..." : (initialRating && initialRating > 0 ? "Update Review" : "Submit Review")}
           </Button>
 
           <button

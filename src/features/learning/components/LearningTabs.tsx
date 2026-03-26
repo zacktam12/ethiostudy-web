@@ -18,13 +18,15 @@ import {
   PenTool,
   ExternalLink,
   HelpCircle,
-  Loader2
+  Loader2,
+  Star
 } from "lucide-react";
 import { CurriculumItem } from "@/lib/mock-courses";
 import { cn } from "@/lib/utils";
 import { useGetSection } from "@/features/courses/hooks/sections/useGetSection";
 import NoteTaking from "./NoteTaking";
 import QASection from "./QASection";
+import CourseRatingsSection from "@/features/ratings/components/CourseRatingsSection";
 
 interface LearningTabsProps {
   lesson: CurriculumItem;
@@ -35,6 +37,8 @@ interface LearningTabsProps {
   isCompleted: boolean;
   onToggleComplete: () => void;
   isMarkingComplete?: boolean;
+  onEditRating?: () => void;
+  onDeleteRating?: (ratingId: string) => void;
 }
 
 export default function LearningTabs({ 
@@ -45,7 +49,9 @@ export default function LearningTabs({
   duration,
   isCompleted, 
   onToggleComplete,
-  isMarkingComplete
+  isMarkingComplete,
+  onEditRating,
+  onDeleteRating
 }: LearningTabsProps) {
   const { data: sectionData } = useGetSection(sectionId);
   const section = (sectionData as any)?.data || sectionData;
@@ -153,6 +159,13 @@ export default function LearningTabs({
               Article
             </TabsTrigger>
           )}
+          <TabsTrigger
+            value="reviews"
+            className="rounded-none border-b-2 border-transparent px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary"
+          >
+            <Star className="h-4 w-4 mr-2" />
+            Reviews
+          </TabsTrigger>
         </TabsList>
 
         <div className="py-6">
@@ -288,6 +301,13 @@ export default function LearningTabs({
               </div>
             </TabsContent>
           )}
+          
+          {/* Reviews Tab */}
+          <TabsContent value="reviews">
+            <div className="bg-card rounded-2xl border border-border p-8">
+              <CourseRatingsSection courseId={courseId} onEdit={onEditRating} onDelete={onDeleteRating} />
+            </div>
+          </TabsContent>
         </div>
       </Tabs>
     </div>
