@@ -41,51 +41,61 @@ export default function CourseRatingsSection({ courseId, onEdit, onDelete }: Cou
 
   return (
     <div className="space-y-10">
-      <div className="grid md:grid-cols-[1fr_2fr] gap-8 items-start">
+      <div className="flex flex-col md:flex-row gap-8 items-start">
         {/* Average Rating Highlight */}
-        <div className="p-8 rounded-3xl bg-secondary/30 dark:bg-secondary/10 border border-border/50 text-center flex flex-col items-center justify-center gap-3">
-          <div className="text-5xl font-black text-foreground tracking-tighter">
+        <div className="flex flex-col items-center justify-center p-4 min-w-[160px]">
+          <span className="text-6xl font-bold text-foreground">
             {averageRating.toFixed(1)}
-          </div>
-          <div className="flex items-center gap-1.5">
+          </span>
+          <div className="flex my-2 gap-0.5">
             {Array.from({ length: 5 }, (_, i) => (
               <Star
                 key={i}
                 className={`h-5 w-5 ${
                   i < Math.round(averageRating) 
-                    ? "fill-yellow-400 text-yellow-400 filter drop-shadow-[0_0_8px_rgba(250,204,21,0.3)]" 
+                    ? "fill-yellow-400 text-yellow-400" 
                     : "text-muted-foreground/20"
                 }`}
               />
             ))}
           </div>
-          <span className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
-            {totalRatings} {totalRatings === 1 ? 'Review' : 'Reviews'}
+          <span className="text-sm font-semibold text-primary uppercase tracking-wide">
+            Course Rating
           </span>
         </div>
 
         {/* Distribution Bars */}
-        <div className="space-y-3 px-2">
+        <div className="flex-1 w-full space-y-3 pt-2">
           {([5, 4, 3, 2, 1] as const).map((star) => {
             const count = distribution[star] || 0;
             const percentage = totalRatings ? (count / totalRatings) * 100 : 0;
 
             return (
-              <div key={star} className="flex items-center gap-4 group">
-                <div className="flex items-center gap-1.5 w-12 shrink-0">
-                  <span className="text-sm font-bold tabular-nums">{star}</span>
-                  <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
-                </div>
-                <div className="flex-1 h-2 rounded-full overflow-hidden self-center border border-muted/20">
+              <div key={star} className="flex items-center gap-3 group">
+                <div className="flex-1 h-2.5 rounded-full overflow-hidden border border-muted/20">
                   <Progress 
                     value={percentage} 
-                    className="h-full bg-muted" 
-                    indicatorClassName="bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.25)]"
+                    className="h-full bg-muted/30" 
+                    indicatorClassName="bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.15)]"
                   />
                 </div>
-                <span className="w-10 text-xs font-bold text-muted-foreground tabular-nums text-right group-hover:text-foreground transition-colors">
-                  {Math.round(percentage)}%
-                </span>
+                <div className="flex items-center gap-2 min-w-[100px]">
+                  <div className="flex">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-3 w-3 ${
+                          i < star
+                            ? "fill-yellow-400 text-yellow-400" 
+                            : "text-muted-foreground/20"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs font-bold text-primary underline tabular-nums decoration-primary/30">
+                    {Math.round(percentage)}%
+                  </span>
+                </div>
               </div>
             );
           })}

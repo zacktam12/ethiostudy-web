@@ -4,6 +4,7 @@ import { Star } from "lucide-react";
 import { Rating } from "@/features/ratings/types";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
+import { getAvatarUrl } from "@/lib/utils";
 
 interface RatingCardProps {
   rating: Rating;
@@ -16,8 +17,16 @@ export default function RatingCard({ rating, onEdit, onDelete }: RatingCardProps
     <div className="p-4 border border-border rounded-xl flex flex-col gap-3 bg-card transition-all hover:border-primary/20">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
-            {rating.student.name.charAt(0)}
+          <div className="h-8 w-8 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-xs ring-2 ring-background shadow-sm">
+            {rating.student.avatarUrl && getAvatarUrl(rating.student.avatarUrl) ? (
+              <img 
+                src={getAvatarUrl(rating.student.avatarUrl)} 
+                alt={rating.student.name} 
+                className="h-full w-full object-cover shrink-0" 
+              />
+            ) : (
+              <span>{rating.student.name.charAt(0)}</span>
+            )}
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
