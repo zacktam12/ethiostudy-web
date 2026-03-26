@@ -60,7 +60,7 @@ export function CourseProgressCard({ course }: CourseProgressCardProps) {
         </div>
 
         <Button asChild variant="outline" className={`w-full mt-2 font-semibold hover:bg-primary/5 hover:text-primary ${course.progress > 0 ? "" : "text-primary border-primary/20 "}`}>
-            <Link href={`/courses/${course.id}/learn`}>
+            <Link href={`/learn/${course.id}`}>
                 {course.progress > 0 ? "Continue Learning" : "Start Learning"}
             </Link>
         </Button>

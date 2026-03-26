@@ -56,7 +56,7 @@ export function ResumeCourseCard({ course }: ResumeCourseCardProps) {
 
         <div>
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-6 rounded-lg shadow-md transition-all">
-            <Link href={`/courses/${course.id}/learn`}>
+            <Link href={`/learn/${course.id}`}>
                 Resume Learning <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
