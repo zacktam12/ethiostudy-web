@@ -262,7 +262,15 @@ export default function VideoPlayer({
     >
       {isClient ? (
         (() => {
-          const isLocalFile = url.endsWith(".mp4") || url.startsWith("/");
+            const isVideoFile = (u: string) => {
+              if (!u) return false;
+              // Check if it's a direct video file extension (even with query params)
+              const isDirectFile = /\.(mp4|webm|ogv)(\?.*)?$/i.test(u);
+              // Check if it's a relative path or absolute path from root
+              const isLocalPath = u.startsWith("/") || u.startsWith("./") || u.startsWith("../");
+              return isDirectFile || isLocalPath;
+            };
+          const isLocalFile = isVideoFile(url);
           
           if (isLocalFile) {
             return (

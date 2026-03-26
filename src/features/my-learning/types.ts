@@ -10,4 +10,5 @@ export interface EnrolledCourse extends Course {
   currentLesson: string; // Title of the current lesson
   categoryColor?: string; // Optional for UI mapping
   categoryId?: string;
+  status: string;
 }

@@ -109,6 +109,11 @@ export const LearningService = {
     return response.data;
   },
 
+  getLatestQuizAttempt: async (quizId: string) => {
+    const response = await api.get(`/quizzes/${quizId}/results`);
+    return response.data;
+  },
+
   getEnrollmentProgress: async (enrollmentId: string) => {
     const response = await api.get(`/enrollments/${enrollmentId}/progress`);
     return response.data;

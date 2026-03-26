@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { useNotes } from "@/features/learning/hooks/notes/useNotes";
 import { useCreateNote } from "@/features/learning/hooks/notes/useCreateNote";
 import { useUpdateNote } from "@/features/learning/hooks/notes/useUpdateNote";
-import { useDeleteNote } from "@/features/learning/hooks/notes/useDeleteNote";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,6 +20,7 @@ import {
   Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDeleteNote } from "../hooks/notes/useDeleteNote";
 
 interface NoteTakingProps {
   lessonId: string;

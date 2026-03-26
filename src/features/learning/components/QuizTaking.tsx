@@ -20,6 +20,7 @@ import { useStartQuizAttempt } from "@/features/learning/hooks/useStartQuizAttem
 import { useSubmitQuizAttempt } from "@/features/learning/hooks/useSubmitQuizAttempt";
 import { useQuizResults } from "@/features/learning/hooks/useQuizResults";
 import { Loader2 } from "lucide-react";
+import QuizReview from "./QuizReview";
 
 interface QuizTakingProps {
   quiz: LearningQuiz;
@@ -42,7 +43,8 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
 
   const { mutate: startAttempt, isPending: isStarting } = useStartQuizAttempt(quiz.id || "");
   const { mutate: submitAttempt, isPending: isSubmitting } = useSubmitQuizAttempt();
-  const { data: resultsResponse, isLoading: isResultsLoading } = useQuizResults(attemptId || "", isFinished);
+  // 2) If we just started a new attempt and finished it, we can fetch its specific results
+  const { data: resultsResponse, isLoading: isResultsLoading } = useQuizResults(attemptId || "", isFinished && !!attemptId);
   const quizResults = resultsResponse?.data;
 
   const questionsToUse = activeQuestions.length > 0 ? activeQuestions : quiz.questions;
@@ -162,219 +164,21 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
       }
     });
   };
-
   if (isFinished) {
     return (
-      <div className="w-full space-y-8 pb-16">
-        {/* Result Header */}
-        <div className="bg-card rounded-xl border p-8 text-center">
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            {passed ? (
-              <Trophy className="h-10 w-10 text-primary" />
-            ) : (
-              <BookOpen className="h-10 w-10 text-primary" />
-            )}
-          </div>
-          
-          <h2 className="text-2xl font-semibold mb-2 text-foreground">
-            {passed ? "Quiz Completed!" : "Keep Learning"}
-          </h2>
-          <p className="text-muted-foreground text-sm mb-6">
-            {passed 
-              ? `You scored ${score}% - You passed the quiz!` 
-              : `You scored ${score}% - Required: ${quiz.passScore}%`}
-          </p>
-
-          <div className="flex items-center justify-center gap-4 text-sm">
-            <div className="px-4 py-2 bg-muted rounded-lg border border-border/50">
-              <span className="text-muted-foreground block text-xs mb-1">Correct</span>
-              <p className="font-bold text-green-600 dark:text-green-400 text-lg leading-tight">{stats.correct}/{questionsToUse.length}</p>
-            </div>
-            <div className="px-4 py-2 bg-muted rounded-lg border border-border/50">
-              <span className="text-muted-foreground block text-xs mb-1">Time</span>
-              <p className="font-bold text-foreground text-lg leading-tight">{stats.timeTaken}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Question Review */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium text-lg">Review Answers</h3>
-            {isResultsLoading && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
-          </div>
-          
-          {quizResults?.questions ? (
-            quizResults.questions.map((resultQ: any, idx: number) => {
-              // Find matching question in activeQuestions/quiz.questions
-              const originalQ = questionsToUse.find(q => q.question === resultQ.question);
-              const choices = originalQ?.choices || originalQ?.options || [];
-              
-              return (
-                <div key={idx} className="bg-card border rounded-lg p-6">
-                  <div className="flex items-start gap-4">
-                    <div className="mt-1">
-                      {resultQ.isCorrect ? (
-                        <div className="bg-green-100 dark:bg-green-950/50 p-1 rounded-full">
-                          <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
-                        </div>
-                      ) : (
-                        <div className="bg-red-100 dark:bg-red-950/50 p-1 rounded-full">
-                          <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 space-y-4">
-                      <p className="font-medium text-foreground leading-snug">
-                         <span className="text-muted-foreground mr-2">{idx + 1}.</span>
-                         {resultQ.question}
-                      </p>
-                      
-                      <div className="space-y-2">
-                        {choices.map((opt: string | LearningQuizChoice, optIdx: number) => {
-                          const optText = typeof opt === 'string' ? opt : opt.text;
-                          const isUserPick = optText === resultQ.userAnswer;
-                          const isCorrect = optText === resultQ.correctAnswer;
-                          
-                          return (
-                            <div
-                              key={optIdx}
-                              className={cn(
-                                "text-sm p-3 rounded-lg border flex items-center gap-3",
-                                isCorrect && "bg-green-500/10 border-green-500/20",
-                                isUserPick && !isCorrect && "bg-destructive/10 border-destructive/20"
-                              )}
-                            >
-                              <span className={cn(
-                                "w-5 h-5 rounded-full flex items-center justify-center text-xs",
-                                isCorrect && "bg-green-500 text-white",
-                                isUserPick && !isCorrect && "bg-destructive text-white",
-                                !isCorrect && !isUserPick && "bg-muted"
-                              )}>
-                                {String.fromCharCode(65 + optIdx)}
-                              </span>
-                              <span className={cn(
-                                isCorrect && "text-green-600 dark:text-green-400 font-medium",
-                                isUserPick && !isCorrect && "text-destructive font-medium"
-                              )}>
-                                {optText}
-                              </span>
-                              {isUserPick && (
-                                <span className="ml-auto text-[10px] uppercase font-bold text-muted-foreground">Your Answer</span>
-                              )}
-                              {isCorrect && !isUserPick && (
-                                <span className="ml-auto text-[10px] uppercase font-bold text-green-600/50">Correct Answer</span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {resultQ.explanation && (
-                        <div className="p-3 bg-muted/30 rounded-lg text-sm text-muted-foreground italic border-l-2 border-primary/30">
-                          <span className="font-medium text-foreground text-xs uppercase tracking-wider block mb-1 not-italic">Explanation</span>
-                          {resultQ.explanation}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            questionsToUse.map((q, idx) => {
-              const userPick = selectedAnswers[q.id];
-              const isCorrect = userPick === q.correctAnswer;
-              
-              return (
-                <div key={q.id} className="bg-card border rounded-lg p-6">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5">
-                      {isCorrect ? (
-                        <CheckCircle2 className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <XCircle className="h-5 w-5 text-red-500" />
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-sm mb-3">
-                        {idx + 1}. {q.question}
-                      </p>
-                      
-                      <div className="space-y-2">
-                        {(q.choices || q.options || []).map((opt: string | LearningQuizChoice, optIdx: number) => {
-                          const isUserPick = userPick === optIdx;
-                          const isCorrectOpt = q.correctAnswer === optIdx || (q.choices?.[optIdx]?.isCorrect);
-                          const optText = typeof opt === 'string' ? opt : opt.text;
-                          
-                          return (
-                            <div
-                              key={optIdx}
-                              className={cn(
-                                "text-sm p-3 rounded-lg border",
-                                isCorrectOpt && "bg-green-500/10 border-green-500/20",
-                                isUserPick && !isCorrectOpt && "bg-destructive/10 border-destructive/20"
-                              )}
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className={cn(
-                                  "w-5 h-5 rounded-full flex items-center justify-center text-xs",
-                                  isCorrectOpt && "bg-green-500 text-white",
-                                  isUserPick && !isCorrectOpt && "bg-destructive text-white",
-                                  !isCorrectOpt && !isUserPick && "bg-muted"
-                                )}>
-                                  {String.fromCharCode(65 + optIdx)}
-                                </span>
-                                <span className={cn(
-                                 isCorrectOpt && "text-green-600 dark:text-green-400 font-medium",
-                                  isUserPick && !isCorrectOpt && "text-destructive font-medium"
-                                )}>
-                                  {optText}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {q.explanation && (
-                        <div className="mt-3 text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                          <span className="font-medium text-foreground text-xs uppercase tracking-wider block mb-1">Explanation</span>
-                          {q.explanation}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-3 pt-4">
-          <Button 
-            variant="outline" 
-            onClick={handleRestart} 
-            disabled={isStarting}
-            className="flex-1 h-12"
-          >
-            {isStarting ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            ) : (
-              <RotateCcw className="h-4 w-4 mr-2" />
-            )}
-            Try Again
-          </Button>
-          <Button 
-            onClick={onContinue} 
-            className="flex-1 h-12"
-          >
-            Continue
-            <ChevronRight className="h-4 w-4 ml-2" />
-          </Button>
-        </div>
-      </div>
+      <QuizReview
+        quiz={quiz}
+        passed={passed}
+        score={score}
+        stats={stats}
+        questionsToUse={questionsToUse}
+        quizResults={quizResults}
+        selectedAnswers={selectedAnswers}
+        isStarting={isStarting}
+        isResultsLoading={isResultsLoading}
+        onRestart={handleRestart}
+        onContinue={onContinue}
+      />
     );
   }
 

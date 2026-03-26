@@ -17,6 +17,7 @@ interface EnrolledCourseListCardProps {
 export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const isWishlisted = isInWishlist(course.id);
+  const learnUrl = `/learn/${course.id}`;
   
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -118,7 +119,7 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
               )}
             </div>
             <Button asChild className="w-full sm:w-auto">
-              <Link href={`/courses/${course.id}/learn`}>
+              <Link href={learnUrl}>
                 {course.progress === 100 ? (
                   <>
                     <CheckCircle className="h-4 w-4 mr-2" />

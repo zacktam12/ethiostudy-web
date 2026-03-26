@@ -48,7 +48,7 @@ export default function LearningTabs({
   isMarkingComplete
 }: LearningTabsProps) {
   const { data: sectionData } = useGetSection(sectionId);
-  const section = sectionData?.data || sectionData;
+  const section = (sectionData as any)?.data || sectionData;
 
   const progressPercentage = Math.min((currentTimestamp / duration) * 100, 100);
   const canMarkComplete = isCompleted || currentTimestamp >= duration * 0.95;
