@@ -6,9 +6,16 @@ import { toast } from "sonner";
 import { AuthService } from "@/services/auth.services";
 import { LoginRequest, AuthResponse, Tokens, User } from "../types";
 import { USER_QUERY_KEY } from "./useCurrentUser";
+import { useState } from "react";
 
 interface LoginVariables {
   data: LoginRequest;
+  rememberMe: boolean;
+}
+
+interface Verify2FAVariables {
+  userId: string;
+  totpCode: string;
   rememberMe: boolean;
 }
 
@@ -16,59 +23,113 @@ export function useLogin() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const getFullName = (user: User) =>
-    user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim();
+  const [twoFactorRequired, setTwoFactorRequired] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [verifyError, setVerifyError] = useState<Error | null>(null);
 
-  return useMutation<AuthResponse, Error, LoginVariables>({
+  const handleLoginSuccess = (response: AuthResponse, rememberMe: boolean) => {
+    const user = response.data?.user || (response as any).user;
+    const tokens = response.data?.tokens || (response as any).tokens;
+
+    if (!user || !tokens) {
+      console.error("Login Success Payload Missing User/Tokens:", response);
+      toast.error("Login succeeded but response is missing user or tokens.");
+      return;
+    }
+
+    const userWithDerivedName = {
+      ...user,
+      name: user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim(),
+    };
+
+    const storage = rememberMe ? localStorage : sessionStorage;
+    storage.setItem("accessToken", tokens.accessToken);
+    storage.setItem("refreshToken", tokens.refreshToken);
+    storage.setItem("user", JSON.stringify(userWithDerivedName));
+
+    queryClient.setQueryData(USER_QUERY_KEY, userWithDerivedName);
+    queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+
+    toast.success("Login successful! Redirecting...");
+
+    const role = (user.role || "").toString().toUpperCase();
+    switch (role) {
+      case "ADMIN":
+        router.push("/admin/dashboard");
+        break;
+      case "TEACHER":
+        router.push("/instructor");
+        break;
+      case "STUDENT":
+        router.push("/student");
+        break;
+      default:
+        router.push("/");
+    }
+  };
+
+  const loginMutation = useMutation<AuthResponse, Error, LoginVariables>({
     mutationFn: (variables: LoginVariables) =>
       AuthService.login(variables.data),
 
     onSuccess: (response: AuthResponse, variables: LoginVariables) => {
-      const user = response.data?.user || (response as unknown as { user: User }).user;
-      const tokens = response.data?.tokens || (response as unknown as { tokens: Tokens }).tokens;
+      console.log("Login Response Body:", response);
+      const is2FARequired = 
+        response.requires2FA ||
+        response.twoFactorRequired || 
+        response.data?.requires2FA ||
+        response.data?.twoFactorRequired || 
+        (response as any).two_factor_required ||
+        (response as any).isTwoFactorEnabled;
 
-      if (!user || !tokens) {
-        toast.error("Login succeeded but response is missing user or tokens.");
+      if (is2FARequired) {
+        setTwoFactorRequired(true);
+        setUserId(response.userId || response.data?.userId || (response as any).user_id || null);
         return;
       }
-
-      // Constuct consistent user object
-      const userWithDerivedName = {
-        ...user,
-        name: user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim(),
-      };
-
-      // Store tokens and user
-      const storage = variables.rememberMe ? localStorage : sessionStorage;
-      storage.setItem("accessToken", tokens.accessToken);
-      storage.setItem("refreshToken", tokens.refreshToken);
-      storage.setItem("user", JSON.stringify(userWithDerivedName));
-
-      // Update cache
-      queryClient.setQueryData(USER_QUERY_KEY, userWithDerivedName);
-      queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
-
-      toast.success("Login successful! Redirecting...");
-
-      // Role-based redirect
-      const role = (user.role || "").toString().toUpperCase();
-      switch (role) {
-        case "ADMIN":
-          router.push("/admin/dashboard");
-          break;
-        case "TEACHER":
-          router.push("/instructor");
-          break;
-        case "STUDENT":
-          router.push("/student");
-          break;
-        default:
-          router.push("/");
-      }
+      handleLoginSuccess(response, variables.rememberMe);
     },
 
-    onError: (error: Error) => {
-      toast.error(error.message || "Invalid credentials. Please try again.");
+    onError: (error: any) => {
+      console.error("Login Mutation Error:", error);
+      const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || "Invalid credentials. Please try again.";
+      toast.error(errorMessage);
     },
   });
+
+  const verify2FAMutation = useMutation<AuthResponse, Error, Verify2FAVariables>({
+    mutationFn: (variables: Verify2FAVariables) =>
+      AuthService.verify2FALogin({ userId: variables.userId, totpCode: variables.totpCode }),
+    onSuccess: (response, variables) => {
+      console.log("2FA Verify Response:", response);
+      
+      const hasError = response.success === false || (response as any).error;
+      const user = response.data?.user || (response as any).user;
+      const tokens = response.data?.tokens || (response as any).tokens;
+
+      if (hasError || !user || !tokens) {
+        const msg = response.message || (response as any).error || "Invalid 2FA code.";
+        setVerifyError(new Error(msg));
+        toast.error(msg);
+        return;
+      }
+      setVerifyError(null);
+      handleLoginSuccess(response, variables.rememberMe);
+    },
+    onError: (error: any) => {
+      console.error("2FA Verify Mutation Error:", error);
+      const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || "Invalid 2FA code.";
+      setVerifyError(new Error(errorMessage));
+      toast.error(errorMessage);
+    },
+  });
+
+  return {
+    login: loginMutation.mutate,
+    isPending: loginMutation.isPending || verify2FAMutation.isPending,
+    error: loginMutation.error || verifyError,
+    twoFactorRequired,
+    userId,
+    verify2FA: verify2FAMutation.mutate,
+  };
 }

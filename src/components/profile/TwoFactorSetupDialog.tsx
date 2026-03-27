@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, QrCode, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import { use2FASetup, use2FAVerify } from "@/features/auth/hooks/use2FA";
+import { useEffect } from "react";
 
 interface TwoFactorSetupDialogProps {
   open: boolean;
@@ -19,11 +21,22 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
+  const { data: setupData, isLoading: isSetupLoading, refetch: refetchSetup } = use2FASetup();
+  const { mutate: verify2FA, isPending: isVerifyPending } = use2FAVerify();
+
+  useEffect(() => {
+    if (open && step === "qr" && !setupData) {
+      refetchSetup();
+    }
+  }, [open, step, setupData, refetchSetup]);
+
   const handleCopyCode = () => {
-    navigator.clipboard.writeText("ABCDEFGHIJKLMNOP");
-    setCopied(true);
-    toast.success("Code copied to clipboard");
-    setTimeout(() => setCopied(false), 2000);
+    if (setupData?.secret) {
+      navigator.clipboard.writeText(setupData.secret);
+      setCopied(true);
+      toast.success("Code copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
@@ -63,11 +76,8 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
       return;
     }
 
-    setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      if (fullCode === "123456") {
+    verify2FA({ totpCode: fullCode }, {
+      onSuccess: () => {
         onSuccess();
         onOpenChange(false);
         // Reset state for next time
@@ -75,10 +85,11 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
           setStep("qr");
           setCode(Array(6).fill(""));
         }, 500);
-      } else {
-        setError("Invalid code. Please try again. (Hint: use 123456)");
+      },
+      onError: (err: any) => {
+        setError(err.message || "Invalid code. Please try again.");
       }
-    }, 1500);
+    });
   };
 
   return (
@@ -96,14 +107,20 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
         <div className="flex flex-col items-center justify-center py-6 space-y-4">
           {step === "qr" ? (
             <>
-              <div className="bg-white p-4 rounded-xl shadow-sm border flex items-center justify-center w-full max-w-[200px] aspect-square">
-                <QrCode className="w-full h-full text-zinc-800 opacity-80" />
+              <div className="bg-white p-4 rounded-xl shadow-sm border flex items-center justify-center w-full max-w-[200px] aspect-square relative">
+                {isSetupLoading ? (
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                ) : setupData?.qrCodeDataUrl ? (
+                  <img src={setupData.qrCodeDataUrl} alt="2FA QR Code" className="w-full h-full" />
+                ) : (
+                  <QrCode className="w-full h-full text-zinc-800 opacity-80" />
+                )}
               </div>
               <div className="text-center space-y-2">
                 <p className="text-sm text-muted-foreground">Or enter this manual code:</p>
                 <div className="flex items-center justify-center gap-2">
                   <p className="text-sm font-mono font-medium tracking-widest bg-muted px-3 py-1.5 rounded-md">
-                    ABCD EFGH IJKL MNOP
+                    {isSetupLoading ? "Loading..." : setupData?.secret || "ABCD EFGH IJKL MNOP"}
                   </p>
                   <Button
                     variant="outline"
@@ -148,17 +165,17 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
           <Button 
             variant="ghost" 
             onClick={() => onOpenChange(false)}
-            disabled={isLoading}
+            disabled={isVerifyPending}
           >
             Cancel
           </Button>
           {step === "qr" ? (
-            <Button onClick={() => setStep("verify")}>
+            <Button onClick={() => setStep("verify")} disabled={isSetupLoading || !setupData}>
               Continue
             </Button>
           ) : (
-            <Button onClick={handleVerify} disabled={isLoading || code.join("").length !== 6}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button onClick={handleVerify} disabled={isVerifyPending || code.join("").length !== 6}>
+              {isVerifyPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Verify & Enable
             </Button>
           )}

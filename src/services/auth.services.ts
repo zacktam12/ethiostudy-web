@@ -4,6 +4,10 @@ import {
   LoginRequest,
   AuthResponse,
   User,
+  TwoFactorSetupResponse,
+  TwoFactorVerifyRequest,
+  TwoFactorLoginRequest,
+  TwoFactorResponse,
 } from "@/features/auth/types";
 import { AxiosError } from "axios";
 
@@ -102,6 +106,55 @@ export const AuthService = {
         throw new Error(
           error.response.data?.message || "Failed to fetch user"
         );
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  setup2FA: async (): Promise<TwoFactorSetupResponse> => {
+    try {
+      const response = await api.post<TwoFactorSetupResponse>("/auth/2fa/setup");
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(error.response.data?.message || error.response.data?.error || "Failed to setup 2FA");
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  verify2FA: async (data: TwoFactorVerifyRequest): Promise<TwoFactorResponse> => {
+    try {
+      const response = await api.post<TwoFactorResponse>("/auth/2fa/verify", data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(error.response.data?.message || error.response.data?.error || "Invalid authentication code.");
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  disable2FA: async (data: TwoFactorVerifyRequest): Promise<TwoFactorResponse> => {
+    try {
+      const response = await api.post<TwoFactorResponse>("/auth/2fa/disable", data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(error.response.data?.message || error.response.data?.error || "Invalid authentication code.");
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  verify2FALogin: async (data: TwoFactorLoginRequest): Promise<AuthResponse> => {
+    try {
+      const response = await api.post<AuthResponse>("/auth/2fa/verify-login", data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        // Return the error data instead of throwing to avoid console noise
+        return error.response.data as AuthResponse;
       }
       throw new Error("Network error. Please try again.");
     }
