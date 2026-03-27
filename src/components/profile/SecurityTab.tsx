@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { TwoFactorSetupDialog } from "./TwoFactorSetupDialog";
 import { TwoFactorDisableDialog } from "./TwoFactorDisableDialog";
+import { useChangePassword } from "@/features/profile/hooks/useChangePassword";
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -64,13 +65,15 @@ export function SecurityTab() {
     },
   });
 
+  const { mutate: changePassword, isPending } = useChangePassword();
+
   function onSubmit(values: z.infer<typeof passwordSchema>) {
-    console.log(values);
-    // TODO: Implement password change
-    setTimeout(() => {
-      setIsChangingPassword(false);
-      form.reset();
-    }, 1500);
+    changePassword(values, {
+      onSuccess: () => {
+        setIsChangingPassword(false);
+        form.reset();
+      },
+    });
   }
 
   return (
@@ -213,8 +216,12 @@ export function SecurityTab() {
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" className="gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                  <Button 
+                    type="submit" 
+                    className="gap-2"
+                    disabled={isPending}
+                  >
+                    {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                     Update Password
                   </Button>
                 </div>

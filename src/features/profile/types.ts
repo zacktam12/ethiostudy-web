@@ -5,3 +5,9 @@ export interface UpdateProfileData {
   bio?: string;
   email?: string; 
 }
+
+export interface ChangePasswordData {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
