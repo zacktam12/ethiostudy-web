@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { User } from "@/features/auth/types";
-import { UpdateProfileData } from "@/features/profile/types";
+import { UpdateProfileData, ChangePasswordData } from "@/features/profile/types";
 
 export const userService = {
 
@@ -29,5 +29,10 @@ export const userService = {
     } catch (error) {
       throw error; 
     }
+  },
+
+  changePassword: async (data: ChangePasswordData): Promise<any> => {
+    const response = await api.patch('/users/change-password', data);
+    return response.data;
   },
 };
