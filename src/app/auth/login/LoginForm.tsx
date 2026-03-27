@@ -230,7 +230,7 @@ export default function LoginForm() {
                         </FormItem>
                     )}
                     />
-                    <Link href="/auth/forgot-password" className="text-sm font-bold text-primary hover:underline">
+                    <Link href="/forgot-password" className="text-sm font-bold text-primary hover:underline">
                         Forgot Password?
                     </Link>
                 </div>

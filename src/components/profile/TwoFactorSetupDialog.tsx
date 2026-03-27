@@ -80,7 +80,6 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
       onSuccess: () => {
         onSuccess();
         onOpenChange(false);
-        // Reset state for next time
         setTimeout(() => {
           setStep("qr");
           setCode(Array(6).fill(""));
@@ -148,7 +147,7 @@ export function TwoFactorSetupDialog({ open, onOpenChange, onSuccess }: TwoFacto
                     }}
                     type="text"
                     inputMode="numeric"
-                    maxLength={6} // Allow pasting long strings
+                    maxLength={6}
                     value={digit}
                     onChange={(e) => handleChange(e.target.value.replace(/\D/g, ""), index)}
                     onKeyDown={(e) => handleKeyDown(e, index)}

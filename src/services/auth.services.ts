@@ -8,6 +8,9 @@ import {
   TwoFactorVerifyRequest,
   TwoFactorLoginRequest,
   TwoFactorResponse,
+  ForgotPasswordRequest,
+  ResetPasswordVerifyResponse,
+  ResetPasswordRequest,
 } from "@/features/auth/types";
 import { AxiosError } from "axios";
 
@@ -33,20 +36,12 @@ export const AuthService = {
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        if (
-          error.response.status === 401 ||
-          error.response.status === 403
-        ) {
-          const backendMessage = error.response.data?.message;
-          if (backendMessage === 'Email not verified') {
-            throw new Error("Your email is not verified. Please check your inbox or use the link below to resend the verification email.");
-          }
-          throw new Error("Email or password is incorrect");
-        }
-
-        throw new Error(
-          error.response.data?.message || "Login failed"
-        );
+        // Return error data with explicit success: false to avoid misinterpretation
+        return {
+          success: false,
+          message: error.response.data?.message || error.response.data?.error || "Authentication failed.",
+          ...error.response.data
+        } as AuthResponse;
       }
 
       throw new Error("Network error. Please try again.");
@@ -153,8 +148,50 @@ export const AuthService = {
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        // Return the error data instead of throwing to avoid console noise
-        return error.response.data as AuthResponse;
+        // Return error data with explicit success: false to avoid misinterpretation
+        return {
+          success: false,
+          message: error.response.data?.message || error.response.data?.error || "Invalid verification code.",
+          ...error.response.data
+        } as AuthResponse;
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  forgotPassword: async (data: ForgotPasswordRequest): Promise<{ message: string }> => {
+    try {
+      const response = await api.post<{ message: string }>("/auth/forgot-password", data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(error.response.data?.message || "Failed to send reset link.");
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  verifyResetToken: async (token: string): Promise<ResetPasswordVerifyResponse> => {
+    try {
+      const response = await api.get<ResetPasswordVerifyResponse>(`/auth/reset-password`, {
+        params: { token }
+      });
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        return error.response.data as ResetPasswordVerifyResponse;
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  resetPassword: async (data: ResetPasswordRequest): Promise<{ message: string }> => {
+    try {
+      const response = await api.post<{ message: string }>("/auth/reset-password", data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(error.response.data?.message || "Failed to reset password.");
       }
       throw new Error("Network error. Please try again.");
     }

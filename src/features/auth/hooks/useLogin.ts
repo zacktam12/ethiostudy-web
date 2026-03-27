@@ -25,7 +25,7 @@ export function useLogin() {
 
   const [twoFactorRequired, setTwoFactorRequired] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
-  const [verifyError, setVerifyError] = useState<Error | null>(null);
+  const [error, setError] = useState<Error | null>(null);
 
   const handleLoginSuccess = (response: AuthResponse, rememberMe: boolean) => {
     const user = response.data?.user || (response as any).user;
@@ -69,18 +69,22 @@ export function useLogin() {
   };
 
   const loginMutation = useMutation<AuthResponse, Error, LoginVariables>({
-    mutationFn: (variables: LoginVariables) =>
-      AuthService.login(variables.data),
+    mutationFn: (variables: LoginVariables) => {
+      setError(null);
+      return AuthService.login(variables.data);
+    },
 
     onSuccess: (response: AuthResponse, variables: LoginVariables) => {
       console.log("Login Response Body:", response);
-      const is2FARequired = 
-        response.requires2FA ||
-        response.twoFactorRequired || 
-        response.data?.requires2FA ||
-        response.data?.twoFactorRequired || 
-        (response as any).two_factor_required ||
-        (response as any).isTwoFactorEnabled;
+      
+      if (response.success === false) {
+        const msg = response.message || (response as any).error || "Invalid credentials. Please try again.";
+        setError(new Error(msg));
+        toast.error(msg);
+        return;
+      }
+
+      const is2FARequired = response.requires2FA
 
       if (is2FARequired) {
         setTwoFactorRequired(true);
@@ -93,13 +97,16 @@ export function useLogin() {
     onError: (error: any) => {
       console.error("Login Mutation Error:", error);
       const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || "Invalid credentials. Please try again.";
+      setError(new Error(errorMessage));
       toast.error(errorMessage);
     },
   });
 
   const verify2FAMutation = useMutation<AuthResponse, Error, Verify2FAVariables>({
-    mutationFn: (variables: Verify2FAVariables) =>
-      AuthService.verify2FALogin({ userId: variables.userId, totpCode: variables.totpCode }),
+    mutationFn: (variables: Verify2FAVariables) => {
+      setError(null);
+      return AuthService.verify2FALogin({ userId: variables.userId, totpCode: variables.totpCode });
+    },
     onSuccess: (response, variables) => {
       console.log("2FA Verify Response:", response);
       
@@ -109,17 +116,17 @@ export function useLogin() {
 
       if (hasError || !user || !tokens) {
         const msg = response.message || (response as any).error || "Invalid 2FA code.";
-        setVerifyError(new Error(msg));
+        setError(new Error(msg));
         toast.error(msg);
         return;
       }
-      setVerifyError(null);
+      setError(null);
       handleLoginSuccess(response, variables.rememberMe);
     },
     onError: (error: any) => {
       console.error("2FA Verify Mutation Error:", error);
       const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || "Invalid 2FA code.";
-      setVerifyError(new Error(errorMessage));
+      setError(new Error(errorMessage));
       toast.error(errorMessage);
     },
   });
@@ -127,7 +134,7 @@ export function useLogin() {
   return {
     login: loginMutation.mutate,
     isPending: loginMutation.isPending || verify2FAMutation.isPending,
-    error: loginMutation.error || verifyError,
+    error,
     twoFactorRequired,
     userId,
     verify2FA: verify2FAMutation.mutate,

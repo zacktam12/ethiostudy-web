@@ -9,7 +9,7 @@ export function use2FASetup() {
   return useQuery({
     queryKey: ["2fa-setup"],
     queryFn: () => AuthService.setup2FA(),
-    enabled: false, // Only run on demand
+    enabled: false,
   });
 }
 
@@ -41,7 +41,6 @@ export function use2FALoginVerify() {
   return useMutation({
     mutationFn: (data: TwoFactorLoginRequest) => AuthService.verify2FALogin(data),
     onSuccess: (response) => {
-      // Logic for handling successful login after 2FA will be implemented in useLogin or a shared utility
       toast.success("Login successful!");
     },
     onError: (error: Error) => {
