@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { 
   Shield, 
   Key, 
@@ -33,6 +34,9 @@ import {
 import { TwoFactorSetupDialog } from "./TwoFactorSetupDialog";
 import { TwoFactorDisableDialog } from "./TwoFactorDisableDialog";
 import { useChangePassword } from "@/features/profile/hooks/useChangePassword";
+import { useCurrentUser, USER_QUERY_KEY } from "@/features/auth/hooks/useCurrentUser";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -48,6 +52,8 @@ const passwordSchema = z.object({
 });
 
 export function SecurityTab() {
+  const { data: user } = useCurrentUser();
+  const queryClient = useQueryClient();
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(false);
   const [isSetupOpen, setIsSetupOpen] = useState(false);
@@ -55,6 +61,12 @@ export function SecurityTab() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setIsTwoFactorEnabled(!!user.isTwoFactorEnabled);
+    }
+  }, [user]);
 
   const form = useForm<z.infer<typeof passwordSchema>>({
     resolver: zodResolver(passwordSchema),
@@ -78,6 +90,26 @@ export function SecurityTab() {
 
   return (
     <div className="space-y-6">
+      {/* 2FA Warning Alert */}
+      {!isTwoFactorEnabled && (
+        <Alert className="bg-amber-500/10 border-amber-500/20 text-amber-900 shadow-sm border-l-4 border-l-amber-500 rounded-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-500">
+          <Shield className="h-4 w-4 text-amber-600" />
+          <AlertTitle className="text-amber-900 font-bold flex items-center gap-2">
+            Security Recommendation
+          </AlertTitle>
+          <AlertDescription className="text-amber-800/90 mt-1">
+            Your account is currently less secure. Two-factor authentication adds an essential layer of protection against unauthorized access.
+            <Button 
+              variant="link" 
+              className="px-2 h-auto text-amber-900 font-bold hover:text-amber-600 underline decoration-2 underline-offset-4 decoration-amber-500/30 hover:decoration-amber-600 transition-all"
+              onClick={() => setIsSetupOpen(true)}
+            >
+              Enable 2FA Now →
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Password Card */}
       <Card className="border-border/50">
         <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
@@ -313,13 +345,19 @@ export function SecurityTab() {
       <TwoFactorSetupDialog 
         open={isSetupOpen} 
         onOpenChange={setIsSetupOpen} 
-        onSuccess={() => setIsTwoFactorEnabled(true)} 
+        onSuccess={() => {
+          setIsTwoFactorEnabled(true);
+          queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+        }} 
       />
 
       <TwoFactorDisableDialog 
         open={isDisableOpen} 
         onOpenChange={setIsDisableOpen} 
-        onSuccess={() => setIsTwoFactorEnabled(false)} 
+        onSuccess={() => {
+          setIsTwoFactorEnabled(false);
+          queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+        }} 
       />
     </div>
   );

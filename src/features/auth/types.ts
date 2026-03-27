@@ -38,6 +38,7 @@ export interface User {
   bio?: string | null;
   enrollmentCount?: number;
   teacherProfile?: TeacherProfile;
+  isTwoFactorEnabled?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -64,8 +65,33 @@ export interface Tokens {
 export interface AuthResponse {
   success: boolean;
   message: string;
-  data: {
-    user: User;
-    tokens: Tokens;
+  twoFactorRequired?: boolean;
+  requires2FA?: boolean;
+  userId?: string;
+  data?: {
+    user?: User;
+    tokens?: Tokens;
+    twoFactorRequired?: boolean;
+    requires2FA?: boolean;
+    userId?: string;
   };
+}
+
+export interface TwoFactorSetupResponse {
+  otpauthUrl: string;
+  qrCodeDataUrl: string;
+  secret: string;
+}
+
+export interface TwoFactorVerifyRequest {
+  totpCode: string;
+}
+
+export interface TwoFactorLoginRequest {
+  userId: string;
+  totpCode: string;
+}
+
+export interface TwoFactorResponse {
+  message: string;
 }
