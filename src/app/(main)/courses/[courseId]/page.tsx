@@ -5,12 +5,12 @@ import { CourseDetailHero } from "@/components/courses/CourseDetailHero";
 import { CourseSidebar } from "@/components/courses/CourseSidebar";
 import { CourseCurriculum } from "@/components/courses/CourseCurriculum";
 import { InstructorSection } from "@/components/courses/InstructorSection";
-import { StudentFeedback } from "@/components/courses/StudentFeedback";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Check } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Check } from "lucide-react";
 import { PreviewModal } from "@/components/courses/PreviewModal";
+import CourseRatingsSection from "@/features/ratings/components/CourseRatingsSection";
 
 export default function CourseDetailPage() {
   const { courseId } = useParams() as { courseId: string };
@@ -100,7 +100,9 @@ export default function CourseDetailPage() {
             {course.teacher && <InstructorSection instructor={course.teacher} />}
 
             {/* Student Feedback */}
-            <StudentFeedback rating={course.totalRating} ratingCount={course.totalEnrollments} reviews={[]} />
+            <div id="reviews">
+              <CourseRatingsSection courseId={courseId} />
+            </div>
 
           </div>
 

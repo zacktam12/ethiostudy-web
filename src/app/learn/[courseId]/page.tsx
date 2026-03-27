@@ -13,7 +13,23 @@ import { useLearningSections } from "@/features/learning/hooks/useLearningSectio
 import { useMarkLessonComplete } from "@/features/learning/hooks/useMarkLessonComplete";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 import { useEnrollmentProgress } from "@/features/learning/hooks/useEnrollmentProgress";
-import { Loader2 } from "lucide-react";
+import { useCourseRatings } from "@/features/ratings/hooks/useCourseRatings";
+import { useCreateRating } from "@/features/ratings/hooks/useCreateRating";
+import { useUpdateRating } from "@/features/ratings/hooks/useUpdateRating";
+import { useDeleteRating } from "@/features/ratings/hooks/useDeleteRating";
+import { useMyRating } from "@/features/ratings/hooks/useMyRating";
+import CourseRatingModal from "@/features/learning/components/CourseRatingModal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Loader2, Trash2, AlertTriangle } from "lucide-react";
 import { cn, getFileUrl } from "@/lib/utils";
 
 // Helper to format seconds to MM:SS
@@ -41,6 +57,14 @@ export default function LearnPage() {
   const status = enrollmentStatus?.data?.status;
 
   const { data: progressData, isLoading: isProgressLoading } = useEnrollmentProgress(enrollmentId, !!enrollmentId);
+  const { data: ratingsData } = useCourseRatings(courseId);
+  const { data: myRatingData } = useMyRating(courseId);
+  const { mutate: createRating, isPending: isCreating } = useCreateRating(courseId);
+  const { mutate: updateRating, isPending: isUpdating } = useUpdateRating();
+  const { mutate: deleteRating } = useDeleteRating();
+
+  const userRating = Array.isArray(myRatingData) ? myRatingData[0] : myRatingData;
+  const hasRated = !!userRating;
 
   // 2. ALL STATE HOOKS
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
@@ -48,6 +72,43 @@ export default function LearnPage() {
   const [currentTimestamp, setCurrentTimestamp] = useState(0);
   const [duration, setDuration] = useState(0);
   const [lessonProgress, setLessonProgress] = useState<Record<string, number>>({});
+  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [ratingToDeleteId, setRatingToDeleteId] = useState<string | null>(null);
+
+  const handleDeleteRating = (ratingId: string) => {
+    setRatingToDeleteId(ratingId);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (!ratingToDeleteId) return;
+    
+    deleteRating(ratingToDeleteId, {
+        onSuccess: () => {
+            setIsDeleteDialogOpen(false);
+            setRatingToDeleteId(null);
+        }
+    });
+  };
+
+  const handleRatingSubmit = (rating: number, feedback: string) => {
+    if (!rating) return;
+    const payload = { 
+        rating: Number(rating), 
+        comment: feedback ? feedback.trim() : undefined 
+    };
+
+    if (hasRated && userRating) {
+        updateRating({ ratingId: userRating.id, payload }, {
+          onSuccess: () => setIsRatingModalOpen(false)
+        });
+    } else {
+        createRating(payload, {
+          onSuccess: () => setIsRatingModalOpen(false)
+        });
+    }
+  };
 
   // 3. ALL MEMO HOOKS
   const sections: CurriculumSection[] = useMemo(() => {
@@ -150,6 +211,17 @@ export default function LearnPage() {
   }, [progressData, totalLessons, completedLessonIds]);
 
   // 4. ALL EFFECT HOOKS
+  // Auto-open modal on completion
+  useEffect(() => {
+    if (progress === 100 && !hasRated) {
+      const alreadyShown = localStorage.getItem(`rated_prompt_${courseId}`);
+      if (!alreadyShown) {
+        setIsRatingModalOpen(true);
+        localStorage.setItem(`rated_prompt_${courseId}`, "true");
+      }
+    }
+  }, [progress, courseId, hasRated, isRatingModalOpen]);
+
   useEffect(() => {
     if (sections.length > 0 && !activeLessonId) {
       const firstSectionWithLectures = sections.find(s => s.lectures.length > 0);
@@ -320,6 +392,8 @@ export default function LearnPage() {
     <CoursePlayerLayout
       courseTitle={course.title}
       progress={progress}
+      hasRated={hasRated}
+      onRatingClick={() => setIsRatingModalOpen(true)}
       sidebar={
         <LessonSidebar
           sections={sections}
@@ -358,9 +432,54 @@ export default function LearnPage() {
               isCompleted={activeLessonId ? completedLessonIds.includes(activeLessonId) : false}
               onToggleComplete={handleToggleComplete}
               isMarkingComplete={isMarkingComplete}
+              onEditRating={() => setIsRatingModalOpen(true)}
+              onDeleteRating={handleDeleteRating}
           />
         )}
       </div>
+
+      <CourseRatingModal
+        key={userRating?.id || 'new'}
+        isOpen={isRatingModalOpen}
+        onClose={() => setIsRatingModalOpen(false)}
+        onSubmit={handleRatingSubmit}
+        isSubmitting={isCreating || isUpdating}
+        initialRating={Number(userRating?.rating ?? (userRating as any)?.score ?? (userRating as any)?.value ?? (userRating as any)?.stars ?? 0)}
+        initialFeedback={userRating?.comment ?? ""}
+      />
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent className="sm:max-w-[400px] border-none shadow-2xl p-0 overflow-hidden rounded-3xl">
+          <div className="p-8">
+            <div className="flex flex-col items-center text-center gap-4">
+              <div className="p-3 rounded-2xl bg-destructive/10 text-destructive">
+                <AlertTriangle className="h-8 w-8" />
+              </div>
+              
+              <AlertDialogHeader className="space-y-2">
+                <AlertDialogTitle className="text-xl font-bold tracking-tight">
+                  Delete Review?
+                </AlertDialogTitle>
+                <AlertDialogDescription className="text-sm text-balance leading-relaxed">
+                  Are you sure you want to delete your review? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+            </div>
+          </div>
+
+          <AlertDialogFooter className="p-4 bg-muted/30 border-t flex flex-col sm:flex-row gap-2">
+            <AlertDialogCancel className="w-full sm:w-auto font-semibold px-8 rounded-xl border-none hover:bg-muted">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="w-full sm:w-auto font-semibold px-8 rounded-xl bg-destructive hover:bg-destructive/90 text-white border-none"
+            >
+              Delete Review
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </CoursePlayerLayout>
   );
 }
