@@ -95,3 +95,19 @@ export interface TwoFactorLoginRequest {
 export interface TwoFactorResponse {
   message: string;
 }
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ResetPasswordVerifyResponse {
+  tokenValid: boolean;
+  message: string;
+  userId: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
+  confirmPassword: string;
+}
