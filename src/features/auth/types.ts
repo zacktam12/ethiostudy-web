@@ -31,7 +31,7 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
-  name?: string; // Kept for compatibility, can be derived
+  name?: string;
   role: UserRole;
   phoneNumber?: string;
   avatarUrl?: string | null;

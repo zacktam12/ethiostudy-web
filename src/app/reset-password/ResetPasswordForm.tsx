@@ -178,14 +178,12 @@ export default function ResetPasswordForm() {
   return (
     <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 md:p-10 bg-gradient-to-br from-background via-background to-muted/20">
       <div className="w-full max-w-md space-y-8">
-        {/* Logo Section */}
         <div className="flex justify-center">
           <div className="transform hover:scale-105 transition-transform duration-300">
             <Logo />
           </div>
         </div>
 
-        {/* Form Card */}
         <Card className="pt-12 border-0 shadow-xl bg-card/50 backdrop-blur-sm">
           <CardHeader className="space-y-2 text-center pb-6">
             <CardTitle className="text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
@@ -279,14 +277,6 @@ export default function ResetPasswordForm() {
             </Form>
           </CardContent>
         </Card>
-
-        {/* Footer Note */}
-        <p className="text-center text-xs text-muted-foreground">
-          Need help? Contact our support team or{" "}
-          <Link href="/auth/login" className="text-primary hover:underline font-semibold">
-            Back to login
-          </Link>
-        </p>
       </div>
     </div>
   );

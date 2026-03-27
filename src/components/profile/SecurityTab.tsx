@@ -110,7 +110,6 @@ export function SecurityTab() {
         </Alert>
       )}
 
-      {/* Password Card */}
       <Card className="border-border/50">
         <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -329,7 +328,6 @@ export function SecurityTab() {
             )}
           </div>
 
-          {/* Additional Info */}
           <div className="mt-4 pt-4 border-t border-border/50">
             <div className="flex items-start gap-2 text-xs text-muted-foreground">
               <AlertCircle className="h-3 w-3 shrink-0 mt-0.5" />
