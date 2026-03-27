@@ -32,9 +32,19 @@ export const AdminService = {
     return response.data.data;
   },
 
+  approveCourse: async (courseId: string, notes: string = ""): Promise<AdminCourseActionResponse> => {
+    const response = await api.post(`/admin/courses/${courseId}/approve`, { notes });
+    return response.data.data;
+  },
+
+  rejectCourse: async (courseId: string, notes: string = ""): Promise<AdminCourseActionResponse> => {
+    const response = await api.post(`/admin/courses/${courseId}/reject`, { notes });
+    return response.data.data;
+  },
+
   // Teacher Verification Management
   getVerificationById: async (id: string): Promise<AdminTeacherVerification> => {
-    const response = await api.get(`/admin/teachers/verifications/${id}`);
+    const response = await api.get(`/admin/teachers/${id}`);
     return response.data.data;
   },
 

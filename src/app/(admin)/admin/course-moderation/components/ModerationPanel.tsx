@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ShieldCheck, CheckCircle2, XCircle, Clock3, CircleEllipsis, Loader2 } from "lucide-react";
-import { usePublishCourse, useDeleteCourse } from "@/features/admin/hooks/useAdminActions";
+import { useApproveCourse, useRejectCourse, useUnpublishCourse, useDeleteCourse } from "@/features/admin/hooks/useAdminActions";
 
 interface ModerationPanelProps {
   courseId: string;
@@ -15,20 +15,32 @@ interface ModerationPanelProps {
 export default function ModerationPanel({ courseId, currentStatus }: ModerationPanelProps) {
   const [feedback, setFeedback] = useState("");
   
-  const publishMutation = usePublishCourse();
-  const deleteMutation = useDeleteCourse();
+  const approveMutation = useApproveCourse();
+  const rejectMutation = useRejectCourse();
+  const unpublishMutation = useUnpublishCourse();
+  const deleteCourseMutation = useDeleteCourse();
 
   const handleApprove = () => {
-    publishMutation.mutate(courseId);
+    approveMutation.mutate({ id: courseId, notes: feedback });
   };
 
   const handleReject = () => {
-    // Note: Backend deleteCourse currently doesn't support feedback, 
-    // but we'll call it to set status to REJECTED.
-    deleteMutation.mutate(courseId);
+    rejectMutation.mutate({ id: courseId, notes: feedback });
   };
 
-  const isPendingMutation = publishMutation.isPending || deleteMutation.isPending;
+  const handleUnpublish = () => {
+    unpublishMutation.mutate(courseId);
+  };
+
+  const handleDelete = () => {
+    deleteCourseMutation.mutate(courseId);
+  };
+
+  const isPendingMutation = 
+    approveMutation.isPending || 
+    rejectMutation.isPending || 
+    unpublishMutation.isPending || 
+    deleteCourseMutation.isPending;
 
   return (
     <Card className="fixed top-16 z-50 mt-6 border border-border/50 shadow-sm rounded-2xl overflow-hidden bg-card text-card-foreground hover:shadow-md transition-all duration-300 w-[inherit] max-w-[inherit]">
@@ -66,7 +78,10 @@ export default function ModerationPanel({ courseId, currentStatus }: ModerationP
         </div>
 
         <div>
-           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Moderator Feedback</p>
+           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3 flex items-center justify-between">
+              <span>Moderator Feedback</span>
+              <span className="text-[8px] opacity-70 font-medium">Optional for approval</span>
+           </p>
            <div className="relative">
               <Textarea 
                 placeholder="Provide detailed feedback for the instructor. Point out specific lessons or modules that need improvement..."
@@ -82,23 +97,53 @@ export default function ModerationPanel({ courseId, currentStatus }: ModerationP
         </div>
 
         <div className="space-y-3 pt-2">
-           <Button 
-             className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 font-bold gap-2 text-primary-foreground shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
-             onClick={handleApprove}
-             disabled={isPendingMutation || currentStatus === 'approved' || currentStatus === 'published'}
-           >
-              {publishMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-              Approve Course
-           </Button>
-           <Button 
-             variant="outline" 
-             className="w-full h-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10 font-bold gap-2 transition-all active:scale-95 disabled:opacity-50"
-             onClick={handleReject}
-             disabled={isPendingMutation || currentStatus === 'rejected'}
-           >
-              {deleteMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
-              Reject with Feedback
-           </Button>
+           {currentStatus === 'approved' || currentStatus === 'published' ? (
+             <>
+                <Button 
+                  className="w-full h-12 rounded-xl bg-amber-500 hover:bg-amber-600 font-bold gap-2 text-white shadow-lg shadow-amber-500/20 transition-all active:scale-95 disabled:opacity-50"
+                  onClick={handleUnpublish}
+                  disabled={isPendingMutation}
+                >
+                   {unpublishMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Clock3 className="h-4 w-4" />}
+                   Unpublish Course
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full h-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10 font-bold gap-2 transition-all active:scale-95 disabled:opacity-50"
+                  onClick={handleDelete}
+                  disabled={isPendingMutation}
+                >
+                   {deleteCourseMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
+                   Delete Course
+                </Button>
+             </>
+           ) : currentStatus === 'pending_review' ? (
+             <>
+                <Button 
+                  className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 font-bold gap-2 text-primary-foreground shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
+                  onClick={handleApprove}
+                  disabled={isPendingMutation}
+                >
+                   {approveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                   Approve Course
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full h-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10 font-bold gap-2 transition-all active:scale-95 disabled:opacity-50"
+                  onClick={handleReject}
+                  disabled={isPendingMutation || !feedback.trim()}
+                >
+                   {rejectMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
+                   Reject with Feedback
+                </Button>
+             </>
+           ) : (
+             <div className="text-center py-4">
+                <p className="text-xs text-muted-foreground italic bg-muted/20 rounded-lg p-3 border border-border/30">
+                   No moderation actions available for this status.
+                </p>
+             </div>
+           )}
         </div>
       </CardContent>
     </Card>

@@ -16,12 +16,34 @@ import {
   ExternalLink,
   ChevronLeft,
   Clock3,
-  Globe
+  Globe,
+  Github,
+  Twitter,
+  Linkedin,
+  Facebook,
+  Youtube,
+  Instagram
 } from "lucide-react";
 import Link from "next/link";
 import { useState, use } from "react";
 import { format } from "date-fns";
 import { getFileUrl } from "@/lib/utils";
+
+const getSocialIcon = (platform: string) => {
+  const iconMap: Record<string, any> = {
+    github: Github,
+    twitter: Twitter,
+    facebook: Facebook,
+    linkedin: Linkedin,
+    youtube: Youtube,
+    instagram: Instagram,
+    website: Globe,
+    email: Mail
+  };
+  
+  const Icon = iconMap[platform.toLowerCase()] || ExternalLink;
+  return <Icon className="h-4 w-4" />;
+};
 
 export default function TeacherVerificationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -84,15 +106,25 @@ export default function TeacherVerificationDetailPage({ params }: { params: Prom
             Back to Applications
           </Link>
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-xl font-bold text-primary shadow-sm">
-              {verification.teacher.name.split(' ').map((n: string) => n[0]).join('')}
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-xl font-bold text-primary shadow-sm overflow-hidden">
+              {verification.teacher.user?.avatarUrl ? (
+                <img 
+                  src={getFileUrl(verification.teacher.user.avatarUrl)} 
+                  alt={verification.teacher.user.firstName} 
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                `${verification.teacher.user?.firstName?.[0] || 'U'}${verification.teacher.user?.lastName?.[0] || 'N'}`
+              )}
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">{verification.teacher.name}</h1>
+              <h1 className="text-3xl font-bold tracking-tight">
+                {verification.teacher.user ? `${verification.teacher.user.firstName} ${verification.teacher.user.lastName}` : (verification.teacher as any).name || 'Unknown Instructor'}
+              </h1>
               <div className="flex items-center gap-3 mt-1 text-muted-foreground">
                 <span className="flex items-center gap-1.5 text-sm">
                   <Mail className="h-3.5 w-3.5" />
-                  {verification.teacher.email}
+                  {verification.teacher.user?.email || (verification.teacher as any).email || 'No email provided'}
                 </span>
                 <span className="text-muted-foreground/30">•</span>
                 <span className="text-sm font-medium">ID: {verification.id.substring(0, 8)}</span>
@@ -127,20 +159,62 @@ export default function TeacherVerificationDetailPage({ params }: { params: Prom
             </CardHeader>
             <CardContent className="p-6 space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <div>
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
                       <Globe className="h-3 w-3" />
                       Professional Headline
                     </p>
-                    <p className="text-sm font-medium leading-relaxed italic text-foreground/80">
-                      "{verification.teacher.headline || 'No headline provided'}"
+                    <p className="text-sm font-bold text-foreground leading-relaxed">
+                      {verification.teacher.headline || 'No headline provided'}
                     </p>
                   </div>
+                  
+                  {verification.teacher.bio && (
+                    <div>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">Biography</p>
+                      <p className="text-sm text-foreground/80 leading-relaxed line-clamp-4 hover:line-clamp-none transition-all cursor-default">
+                        {verification.teacher.bio}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    {verification.teacher.socialLinks && Object.entries(verification.teacher.socialLinks).map(([platform, url]) => (
+                       <a 
+                         key={platform}
+                         href={url} 
+                         target="_blank" 
+                         rel="noopener noreferrer" 
+                         className="p-2 rounded-lg bg-muted hover:bg-primary/10 hover:text-primary transition-all hover:scale-110 active:scale-95"
+                         title={platform.charAt(0).toUpperCase() + platform.slice(1)}
+                       >
+                          {getSocialIcon(platform)}
+                       </a>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2.5">Skills & Expertise</p>
+                    <div className="flex flex-wrap gap-2">
+                      {verification.teacher.expertise && verification.teacher.expertise.length > 0 ? (
+                        verification.teacher.expertise.map((skill, index) => (
+                          <Badge key={index} variant="secondary" className="bg-primary/5 text-primary border-primary/10 hover:bg-primary/10 transition-colors">
+                            {skill}
+                          </Badge>
+                        ))
+                      ) : (
+                        <p className="text-xs text-muted-foreground italic">No expertise listed</p>
+                      )}
+                    </div>
+                  </div>
+                  
                   <div>
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">Submission Date</p>
                     <p className="text-sm font-medium">
-                      {format(new Date(verification.submittedAt), "MMMM dd, yyyy 'at' hh:mm a")}
+                      {format(new Date(verification.createdAt), "MMMM dd, yyyy 'at' hh:mm a")}
                     </p>
                   </div>
                 </div>
@@ -205,15 +279,20 @@ export default function TeacherVerificationDetailPage({ params }: { params: Prom
                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Moderator Notes</p>
                  <div className="relative">
                     <Textarea 
-                      placeholder="Add internal notes or feedback for the instructor. Explain the reason if rejecting..."
-                      className="min-h-[150px] bg-muted/30 border border-border/50 rounded-xl text-sm placeholder:text-muted-foreground/60 resize-none focus-visible:ring-primary/20"
+                      placeholder="Admin notes or feedback for the instructor. Recommended if rejecting..."
+                      className="min-h-[120px] bg-muted/30 border border-border/50 rounded-xl text-sm placeholder:text-muted-foreground/60 resize-none focus-visible:ring-primary/20"
                       value={feedback}
                       onChange={(e) => setFeedback(e.target.value)}
                     />
-                    <p className="text-[10px] text-muted-foreground/70 mt-3 font-medium flex items-center gap-1.5">
-                      <Clock3 className="h-3 w-3" />
-                      Feedback is shared with approved instructors.
-                    </p>
+                    <div className="flex items-center justify-between mt-3 px-1">
+                       <p className="text-[10px] text-muted-foreground/70 font-medium flex items-center gap-1.5">
+                         <Clock3 className="h-3 w-3" />
+                         Feedback is shared with the instructor.
+                       </p>
+                       <p className="text-[10px] text-muted-foreground/50 italic font-medium">
+                         Optional for approval
+                       </p>
+                    </div>
                  </div>
               </div>
 
@@ -238,10 +317,18 @@ export default function TeacherVerificationDetailPage({ params }: { params: Prom
               </div>
               
               {verification.status !== 'PENDING' && (
-                <div className="p-3 bg-muted/30 rounded-xl border border-border/50 text-center">
+                <div className="p-3 bg-muted/30 rounded-xl border border-border/50 text-center space-y-2">
                    <p className="text-xs text-muted-foreground">
-                     This application was processed on {format(new Date(), "PP")}.
+                     This application was processed on {verification.reviewedAt ? format(new Date(verification.reviewedAt), "PP") : format(new Date(), "PP")}.
                    </p>
+                   {verification.adminNotes && (
+                     <div className="pt-2 border-t border-border/50">
+                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1 text-left px-1">Admin Notes</p>
+                       <p className="text-xs text-left italic px-1 text-foreground/80 leading-relaxed">
+                         "{verification.adminNotes}"
+                       </p>
+                     </div>
+                   )}
                 </div>
               )}
             </CardContent>

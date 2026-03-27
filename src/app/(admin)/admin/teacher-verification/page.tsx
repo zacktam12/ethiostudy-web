@@ -13,18 +13,26 @@ import { format } from "date-fns";
 
 const columns: ColumnDef<AdminTeacherVerification>[] = [
   {
-    accessorKey: "teacher.name",
+    accessorKey: "teacher.user.firstName",
     header: "TEACHER",
     cell: ({ row }) => {
       const teacher = row.original.teacher;
+      // Handle both old and new data structure for resiliency
+      const firstName = teacher.user?.firstName || (teacher as any).name?.split(' ')[0] || "U";
+      const lastName = teacher.user?.lastName || (teacher as any).name?.split(' ')[1] || "N";
+      const fullName = teacher.user ? `${teacher.user.firstName} ${teacher.user.lastName}` : (teacher as any).name || "Unknown";
+      const email = teacher.user?.email || (teacher as any).email || "No Email";
+
       return (
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shadow-sm overflow-hidden shrink-0">
-             {teacher.name.split(' ').map((n: string) => n[0]).join('')}
+             {firstName[0]}{lastName[0]}
           </div>
           <div className="flex flex-col">
-            <span className="text-foreground font-medium text-sm leading-none">{teacher.name}</span>
-            <span className="text-[10px] text-muted-foreground mt-1">{teacher.email}</span>
+            <span className="text-foreground font-medium text-sm leading-none">
+              {fullName}
+            </span>
+            <span className="text-[10px] text-muted-foreground mt-1">{email}</span>
           </div>
         </div>
       );
@@ -41,14 +49,17 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
     ),
   },
   {
-    accessorKey: "submittedAt",
+    accessorKey: "createdAt",
     header: "SUBMITTED",
-    cell: ({ row }) => (
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Calendar className="h-4 w-4" />
-        <span className="text-sm">{format(new Date(row.original.submittedAt), "MMM dd, yyyy")}</span>
-      </div>
-    ),
+    cell: ({ row }) => {
+      const date = row.original.createdAt || (row.original as any).submittedAt;
+      return (
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Calendar className="h-4 w-4" />
+          <span className="text-sm">{date ? format(new Date(date), "MMM dd, yyyy") : "N/A"}</span>
+        </div>
+      );
+    },
   },
   {
     accessorKey: "status",

@@ -75,3 +75,35 @@ export const usePublishCourse = () => {
     },
   });
 };
+
+export const useApproveCourse = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, notes }: { id: string; notes?: string }) => 
+      AdminService.approveCourse(id, notes),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-courses"] });
+      queryClient.invalidateQueries({ queryKey: ["course"] });
+      toast.success("Course approved successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || "Failed to approve course");
+    },
+  });
+};
+
+export const useRejectCourse = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, notes }: { id: string; notes?: string }) => 
+      AdminService.rejectCourse(id, notes),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-courses"] });
+      queryClient.invalidateQueries({ queryKey: ["course"] });
+      toast.success("Course rejected successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || "Failed to reject course");
+    },
+  });
+};

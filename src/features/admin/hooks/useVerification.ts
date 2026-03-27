@@ -13,7 +13,7 @@ export const useVerification = (id: string) => {
 export const useApproveVerification = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, notes }: { id: string, notes: string }) => AdminService.approveTeacher(id, notes),
+    mutationFn: ({ id, notes }: { id: string, notes?: string }) => AdminService.approveTeacher(id, notes),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-pending-verifications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-teacher-verification"] });
@@ -28,7 +28,7 @@ export const useApproveVerification = () => {
 export const useRejectVerification = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, notes }: { id: string, notes: string }) => AdminService.rejectTeacher(id, notes),
+    mutationFn: ({ id, notes }: { id: string, notes?: string }) => AdminService.rejectTeacher(id, notes),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-pending-verifications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-teacher-verification"] });
