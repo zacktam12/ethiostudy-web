@@ -38,15 +38,26 @@ export interface AdminCourseActionResponse {
 
 export interface AdminTeacherVerification {
   id: string;
-  teacherId: string;
-  documentType: string;
-  documentUrl: string;
   status: string;
-  submittedAt: string;
+  documentUrl: string;
+  documentType: string;
+  adminNotes: string | null;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  createdAt: string;
   teacher: {
-    name: string;
-    email: string;
+    id: string;
     headline: string;
+    bio?: string;
+    socialLinks?: Record<string, string>;
+    expertise?: string[];
+    user: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+      avatarUrl?: string | null;
+    };
   };
 }
 

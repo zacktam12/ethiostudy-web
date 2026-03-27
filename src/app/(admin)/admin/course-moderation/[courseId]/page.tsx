@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Share2, MoreVertical, BookOpen, Clock, Loader2 } from "lucide-react";
+import { ChevronLeft, Share2, MoreVertical, BookOpen, Clock, Loader2, FileText, Download } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import CurriculumAccordion from "@/app/(admin)/admin/course-moderation/components/CurriculumAccordion";
@@ -16,6 +16,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
   const { courseId } = use(params);
   const { data: course, isLoading, error } = useCourse(courseId);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
+  const [activeLesson, setActiveLesson] = useState<any | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,7 +29,12 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
     setActiveVideoUrl(videoUrl);
     setActiveLessonId(lessonId);
     
-    // Scroll to video player
+    // Find the lesson object to set as active
+    const allLessons = course?.sections.flatMap(s => s.lessons) || [];
+    const lesson = allLessons.find(l => l.id === lessonId);
+    setActiveLesson(lesson);
+    
+    // Scroll to content preview
     window.scrollTo({ top: 300, behavior: 'smooth' });
   };
 
@@ -114,7 +120,19 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
                     <Clock className="h-3.5 w-3.5 text-muted-foreground/50" />
                     <span>{course.totalDuration || 'No duration'}</span>
                   </div>
-               </div>
+                  <div className="flex items-center gap-1.5 ml-auto md:ml-0">
+                    <span className="text-lg font-bold text-primary">
+                      {course.discountPrice && course.discountPrice < course.price ? (
+                        <div className="flex items-center gap-2">
+                          <span>{course.discountPrice} ETB</span>
+                          <span className="text-xs text-muted-foreground line-through font-normal">{course.price} ETB</span>
+                        </div>
+                      ) : (
+                        course.price === 0 ? 'Free' : `${course.price} ETB`
+                      )}
+                    </span>
+                  </div>
+                </div>
             </div>
             <div className="absolute top-6 right-6 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity translate-x-2 group-hover:translate-x-0">
                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/50">
@@ -126,10 +144,69 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
             </div>
           </div>
 
-          {/* Video Preview - Using Custom VideoPlayer */}
           <div className="rounded-2xl overflow-hidden shadow-2xl border border-border/10 bg-zinc-950">
-             <VideoPlayer url={getFileUrl(activeVideoUrl || "")} />
+             {activeVideoUrl ? (
+                <VideoPlayer url={getFileUrl(activeVideoUrl)} />
+             ) : (
+                <div className="aspect-video bg-zinc-900 flex flex-col items-center justify-center text-zinc-500 gap-4">
+                   <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center">
+                      <FileText className="h-8 w-8 text-zinc-400" />
+                   </div>
+                   <p className="text-sm font-medium">Text-based Lesson (No video)</p>
+                </div>
+             )}
           </div>
+
+          {/* Active Lesson Content (Article/Notes) */}
+          {activeLesson && (
+            <div className="bg-card rounded-2xl p-8 shadow-sm border border-border/50 animate-in fade-in slide-in-from-bottom-2 duration-500">
+               <div className="flex items-center justify-between mb-6">
+                  <div className="space-y-1">
+                    <h3 className="text-[11px] font-bold text-primary uppercase tracking-[0.2em]">Selected Lesson</h3>
+                    <h2 className="text-xl font-bold text-foreground">{activeLesson.title}</h2>
+                  </div>
+                  <Badge variant="outline" className={`${activeLesson.videoUrl ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'} text-[10px] font-bold px-2.5 h-6`}>
+                    {activeLesson.videoUrl ? 'VIDEO LESSON' : 'ARTICLE LESSON'}
+                  </Badge>
+               </div>
+               
+               {activeLesson.description && (
+                 <div className="prose prose-sm dark:prose-invert max-w-none">
+                    <div className="text-foreground/80 leading-relaxed whitespace-pre-line border-l-2 border-primary/20 pl-6 py-1">
+                       {activeLesson.description}
+                    </div>
+                 </div>
+               )}
+
+               {activeLesson.resources && activeLesson.resources.length > 0 && (
+                 <div className="mt-8 pt-8 border-t border-border/50">
+                    <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+                       <Download className="h-3.5 w-3.5" />
+                       Lesson Resources ({activeLesson.resources.length})
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                       {activeLesson.resources.map((res: any) => (
+                          <a 
+                            key={res.id} 
+                            href={getFileUrl(res.fileUrl || res.url || "")} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="flex items-center p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-primary/5 transition-all group"
+                          >
+                             <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                <Download className="h-4 w-4" />
+                             </div>
+                             <div className="ml-3 min-w-0">
+                                <p className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">{res.title}</p>
+                                <p className="text-[9px] text-muted-foreground uppercase font-medium">{res.fileType || res.type || 'Resource'}</p>
+                             </div>
+                          </a>
+                       ))}
+                    </div>
+                 </div>
+               )}
+            </div>
+          )}
 
           {/* Tabs Content */}
           <div className="bg-card rounded-2xl shadow-sm overflow-hidden border border-border">
@@ -193,6 +270,19 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
                     <div className="space-y-1">
                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Enrolled</p>
                        <p className="text-sm font-bold text-foreground">{course.totalEnrollments?.toLocaleString()} students</p>
+                    </div>
+                    <div className="space-y-1">
+                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Price</p>
+                       <div className="text-sm font-bold text-primary">
+                          {course.discountPrice && course.discountPrice < course.price ? (
+                             <div className="flex flex-col">
+                                <span>{course.discountPrice} ETB</span>
+                                <span className="text-[10px] text-muted-foreground line-through font-normal">{course.price} ETB</span>
+                             </div>
+                          ) : (
+                             course.price === 0 ? 'Free' : `${course.price} ETB`
+                          )}
+                       </div>
                     </div>
                     <div className="space-y-1">
                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Last Updated</p>
