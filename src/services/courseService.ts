@@ -3,12 +3,12 @@ import { Course } from "@/features/courses/types";
 import { api } from "@/lib/api";
 import { CourseFormValues } from "@/features/courses/schemas";
 
-export const getCourseBySlug = async (slug: string): Promise<Course> => {
-  const response = await api.get(`/courses/${slug}`); // Ensure backend supports slug or use query param
-  return response.data.data;
-};
-
 export const CourseService = {
+  getCourseBySlug: async (slug: string): Promise<Course> => {
+    const response = await api.get(`/courses/${slug}`);
+    return response.data.data;
+  },
+
   create: async (data: CourseFormValues) => {
     const formData = new FormData();
 
@@ -50,8 +50,8 @@ export const CourseService = {
     return response.data;
   },
 
-  getCourseById: async (id: string): Promise<Course> => {
-    const response = await api.get(`/courses/${id}`);
+  getCourseById: async (idOrSlug: string): Promise<Course> => {
+    const response = await api.get(`/courses/${idOrSlug}`);
     return response.data.data;
   },
 

@@ -140,7 +140,7 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 size="lg"
                 asChild
               >
-                <Link href={`/auth/login?redirect=/courses/${course.id}`}>
+                <Link href={`/auth/login?redirect=/courses/${course.slug}`}>
                   Login to Enroll
                 </Link>
               </Button>

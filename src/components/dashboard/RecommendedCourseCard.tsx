@@ -9,6 +9,7 @@ import Link from "next/link";
 
 export interface RecommendedCourse {
   id: string;
+  slug: string;
   title: string;
   instructor: string;
   thumbnailUrl: string;
@@ -23,7 +24,7 @@ interface RecommendedCourseCardProps {
 
 export function RecommendedCourseCard({ course }: RecommendedCourseCardProps) {
   return (
-    <Link href={`/courses/${course.id}`} className="block h-full group">
+    <Link href={`/courses/${course.slug}`} className="block h-full group">
         <Card className="overflow-hidden flex flex-col h-full hover:shadow-lg transition-shadow">
         <div className="relative h-40 w-full overflow-hidden">
             <div className="h-full w-full transition-transform duration-300 group-hover:scale-105">
