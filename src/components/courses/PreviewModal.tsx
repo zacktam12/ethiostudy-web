@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic';
 import { Loader2, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { getFileUrl } from "@/lib/utils";
+import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 
 // Dynamically import ReactPlayer to avoid hydration mismatch
 const ReactPlayer = dynamic(() => import("react-player"), { 
@@ -22,10 +23,14 @@ interface PreviewModalProps {
   onClose: () => void;
   videoUrl: string;
   title: string;
+  courseId?: string;
+  price?: number;
 }
 
-export function PreviewModal({ isOpen, onClose, videoUrl, title }: PreviewModalProps) {
+export function PreviewModal({ isOpen, onClose, videoUrl, title, courseId, price = 0 }: PreviewModalProps) {
   const [mounted, setMounted] = useState(false);
+  const { data: enrollmentData } = useEnrollmentStatus(courseId || "");
+  const isEnrolled = enrollmentData?.success && enrollmentData?.data?.isEnrolled;
 
   useEffect(() => {
     setMounted(true);
@@ -61,11 +66,15 @@ export function PreviewModal({ isOpen, onClose, videoUrl, title }: PreviewModalP
                 } as any} />
         </div>
         
-        <div className="p-4 bg-background border-t border-border">
-            <p className="text-sm text-muted-foreground text-center">
-                This is a free preview. <span className="text-primary font-bold cursor-pointer">Enroll in the course</span> to access full content.
-            </p>
-        </div>
+        {!isEnrolled && (
+          <div className="p-4 bg-background border-t border-border">
+              <p className="text-sm text-muted-foreground text-center">
+                  This is a free preview. <span className="text-primary font-bold cursor-pointer">
+                    {price > 0 ? "Buy Course" : "Enroll for Free"}
+                  </span> to access full content.
+              </p>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

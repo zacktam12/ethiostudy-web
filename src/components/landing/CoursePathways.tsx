@@ -14,7 +14,9 @@ export default function CoursePathways() {
       instructor: "Dr. Abebe Kebede",
       rating: 4.8,
       students: 420,
-      price: "500 ETB",
+      price: 500,
+      discountPrice: 200,
+      currency: "ETB",
       type: "Certified",
       image: "/course1.jpg", 
       color: "bg-course-tech/10"
@@ -24,7 +26,9 @@ export default function CoursePathways() {
       instructor: "Tigist Haile",
       rating: 4.9,
       students: 1200,
-      price: "450 ETB",
+      price: 450,
+      discountPrice: 250,
+      currency: "ETB",
       type: "Professional Dev",
       image: "/course2.jpg",
       color: "bg-course-business/10"
@@ -34,7 +38,7 @@ export default function CoursePathways() {
       instructor: "Dawit M.",
       rating: 4.7,
       students: 950,
-      price: "Free",
+      price: 0,
       type: "Skill Building",
       image: "/course3.jpg",
       color: "bg-course-skill/10"
@@ -44,7 +48,9 @@ export default function CoursePathways() {
       instructor: "Sara Tadesse",
       rating: 4.5,
       students: 2100,
-      price: "300 ETB",
+      price: 300,
+      discountPrice: 150,
+      currency: "ETB",
       type: "Language Mastery",
       image: "/course4.jpg",
       color: "bg-course-lang/10" 
@@ -102,7 +108,21 @@ export default function CoursePathways() {
                                 <span className="font-medium text-foreground">{course.rating}</span>
                                 <span className="text-muted-foreground">({course.students})</span>
                             </div>
-                            <div className="text-primary font-bold">{course.price}</div>
+                            <div className="flex flex-col items-end">
+                                <div className="text-primary font-bold">
+                                    {course.price === 0 ? "Free" : `${course.currency || "ETB"} ${course.discountPrice ? course.discountPrice.toLocaleString() : course.price.toLocaleString()}`}
+                                </div>
+                                {course.discountPrice && course.discountPrice < course.price && (
+                                    <div className="flex items-center gap-1">
+                                        <span className="text-[10px] text-muted-foreground line-through opacity-70">
+                                            {course.currency} {course.price.toLocaleString()}
+                                        </span>
+                                        <span className="text-[8px] font-bold text-destructive px-1 py-0.5 bg-destructive/10 rounded">
+                                            {Math.round(((course.price - course.discountPrice) / course.price) * 100)}% off
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
                         </CardFooter>
                     </Card>
                 ))}

@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { Search, Loader2, Heart, Bell } from 'lucide-react';
+import { Search, Loader2, Heart, Bell, ShoppingCart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Logo from './Logo';
 import { SearchInput } from './SearchInput';
@@ -14,12 +14,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useViewMode } from '@/features/auth/context/ViewModeContext';
 import { NotificationDropdown } from './NotificationDropdown';
+import { useCart } from '@/features/cart/hooks/useCart';
 
 
 export default function Header() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { viewMode, setViewMode, getHomeRoute } = useViewMode();
   const { unreadCount } = useNotifications();
+  const { cartCount } = useCart();
   const pathname = usePathname();
   // isInstructorView logic uses viewMode context to persist mode across pages
   const isInstructorView = viewMode === 'teacher' || viewMode === 'admin'; 
@@ -94,12 +96,26 @@ export default function Header() {
                              <ModeToggle />
 
                              {!isInstructorView && !isAdmin && (
-                                <Button variant="ghost" size="icon" asChild className="relative">
-                                    <Link href="/wishlist">
-                                        <Heart className="h-5 w-5" />
-                                        <span className="sr-only">Wishlist</span>
-                                    </Link>
-                                </Button>
+                                <div className="flex items-center gap-1">
+                                    <Button variant="ghost" size="icon" asChild className="relative">
+                                        <Link href="/wishlist">
+                                            <Heart className="h-5 w-5" />
+                                            <span className="sr-only">Wishlist</span>
+                                        </Link>
+                                    </Button>
+
+                                    <Button variant="ghost" size="icon" asChild className="relative">
+                                        <Link href="/cart">
+                                            <ShoppingCart className="h-5 w-5" />
+                                            {cartCount > 0 && (
+                                                <Badge className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 text-[10px]" variant="destructive">
+                                                    {cartCount}
+                                                </Badge>
+                                            )}
+                                            <span className="sr-only">Shopping Cart</span>
+                                        </Link>
+                                    </Button>
+                                </div>
                              )}
 
                              <NotificationDropdown />

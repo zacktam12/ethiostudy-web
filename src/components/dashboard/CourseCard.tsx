@@ -19,6 +19,7 @@ export interface CourseCardProps {
   students?: number;
   price: number;
   discountPrice?: number;
+  currency?: string;
   isPremium?: boolean;
   isBestseller?: boolean;
   category?: string;
@@ -29,6 +30,10 @@ export interface CourseCardProps {
 export function CourseCard({ course }: { course: CourseCardProps }) {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const isWishlisted = isInWishlist(course.id);
+
+  const currency = course.currency || "ETB";
+  const hasDiscount = !!course.discountPrice && course.discountPrice < course.price;
+  const mainPrice = hasDiscount ? course.discountPrice! : course.price;
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -82,7 +87,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
         </div>
 
         {/* Content */}
-        <CardContent className="p-4">
+        <CardContent className="flex flex-col flex-1 p-3 gap-2 h-full">
           {/* Title */}
           <h3 className="mb-2 line-clamp-2 text-sm font-semibold leading-tight text-card-foreground">
             {course.title}
@@ -132,22 +137,25 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
           </div>
 
           {/* Price */}
-          <div className="flex items-center gap-2 border-t border-border/50 pt-3">
-            {!course.price || course.price === 0 ? (
+          <div className="flex items-center gap-x-2 gap-y-1 border-t border-border/50 pt-3 flex-wrap mt-auto">
+            {mainPrice === 0 ? (
               <span className="text-lg font-bold text-green-600 dark:text-green-500">
                 Free
               </span>
             ) : (
               <>
-                <span className="text-lg font-bold text-card-foreground">
-                  ETB {course.discountPrice 
-                    ? (course.discountPrice || 0).toLocaleString() 
-                    : (course.price || 0).toLocaleString()}
+                <span className="text-lg font-bold text-card-foreground tracking-tight">
+                  {currency} {mainPrice.toLocaleString()}
                 </span>
-                {course.discountPrice && course.discountPrice < course.price && (
-                  <span className="text-sm text-red-600 line-through ">
-                    ETB {(course.price || 0).toLocaleString()}
-                  </span>
+                {hasDiscount && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/50">
+                      {currency} {course.price.toLocaleString()}
+                    </span>
+                    <span className="text-[10px] font-bold text-destructive px-1.5 py-0.5 bg-destructive/10 rounded">
+                      {Math.round(((course.price - course.discountPrice!) / course.price) * 100)}% off
+                    </span>
+                  </div>
                 )}
               </>
             )}
