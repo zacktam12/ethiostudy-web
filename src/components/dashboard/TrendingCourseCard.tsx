@@ -8,6 +8,7 @@ import Link from "next/link";
 
 export interface TrendingCourse {
   id: string;
+  slug: string;
   title: string;
   instructor: string;
   thumbnailUrl: string;
@@ -29,7 +30,7 @@ export function TrendingCourseCard({ course }: TrendingCourseCardProps) {
   const hasDiscount = course.discountPrice && course.discountPrice < course.price;
 
   return (
-    <Link href={`/courses/${course.id}`} className="block h-full cursor-pointer group">
+    <Link href={`/courses/${course.slug}`} className="block h-full cursor-pointer group">
         <Card className="overflow-hidden flex flex-col h-full border-none shadow-none hover:shadow-lg transition-shadow bg-transparent">
         <div className="relative h-40 w-full rounded-lg overflow-hidden mb-2">
             <div className="h-full w-full transition-transform duration-300 group-hover:scale-105">

@@ -13,7 +13,7 @@ import { PreviewModal } from "@/components/courses/PreviewModal";
 import CourseRatingsSection from "@/features/ratings/components/CourseRatingsSection";
 
 export default function CourseDetailPage() {
-  const { courseId } = useParams() as { courseId: string };
+  const { slug } = useParams() as { slug: string };
   const [previewVideo, setPreviewVideo] = useState<{url: string, title: string} | null>(null);
 
   const handlePreview = (url: string, title: string) => {
@@ -21,7 +21,7 @@ export default function CourseDetailPage() {
   };
 
   // Assuming slug acts as ID in this context as per user request
-  const { data: course, isLoading, isError } = useCourse(courseId);
+  const { data: course, isLoading, isError } = useCourse(slug);
 
   if (isLoading) {
     return (
@@ -101,7 +101,7 @@ export default function CourseDetailPage() {
 
             {/* Student Feedback */}
             <div id="reviews">
-              <CourseRatingsSection courseId={courseId} />
+              <CourseRatingsSection courseId={course.id} />
             </div>
 
           </div>

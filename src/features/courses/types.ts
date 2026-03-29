@@ -70,6 +70,7 @@ export interface Category {
 
 export interface Course {
   id: string;
+  slug: string;
   title: string;
   description: string;
   shortDescription: string;
