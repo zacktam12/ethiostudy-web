@@ -60,8 +60,9 @@ export default function CoursesListContainer() {
     thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
     rating: course.rating || 0,
     ratingCount: course.ratingCount || 0,
-    price: typeof course.price === 'number' ? course.price : 0,
-    discountPrice: course.discountPrice,
+    price: typeof course.price === 'number' ? course.price : (course.price ? Number(course.price) : 0),
+    discountPrice: course.discountPrice !== undefined ? (course.discountPrice === null ? undefined : Number(course.discountPrice)) : (course.discount_price ? Number(course.discount_price) : undefined),
+    currency: course.currency,
     // Derived or existing flags
     isPremium: course.isPremium ?? (course.price > 0),
     isBestseller: course.isBestseller ?? (course.rating >= 4.0 && (course.enrollments || course.students || 0) > 10),

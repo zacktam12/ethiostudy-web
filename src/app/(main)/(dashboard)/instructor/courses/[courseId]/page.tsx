@@ -186,6 +186,8 @@ export default function InstructorCourseDetailPage() {
         onClose={() => setPreviewVideo(null)} 
         videoUrl={previewVideo?.url || ""} 
         title={previewVideo?.title || ""} 
+        courseId={course.id}
+        price={course.price}
       />
     </div>
   );

@@ -16,6 +16,7 @@ export interface TrendingCourse {
   ratingCount: number;
   price: number;
   discountPrice: number;
+  currency?: string;
   isPremium?: boolean;
   isBestseller?: boolean;
 }
@@ -25,9 +26,9 @@ interface TrendingCourseCardProps {
 }
 
 export function TrendingCourseCard({ course }: TrendingCourseCardProps) {
-  const displayPrice = course.discountPrice || course.price;
-  const originalPrice = course.price;
-  const hasDiscount = course.discountPrice && course.discountPrice < course.price;
+  const currency = course.currency || "ETB";
+  const hasDiscount = !!course.discountPrice && course.discountPrice < course.price;
+  const mainPrice = hasDiscount ? course.discountPrice! : course.price;
 
   return (
     <Link href={`/courses/${course.slug}`} className="block h-full cursor-pointer group">
@@ -43,7 +44,7 @@ export function TrendingCourseCard({ course }: TrendingCourseCardProps) {
                 />
             </div>
         </div>
-        <CardContent className="flex flex-col flex-1 p-1 gap-1">
+        <CardContent className="flex flex-col flex-1 p-1 gap-1 h-full">
             <h3 className="font-bold text-base leading-tight text-gray-900 line-clamp-2 group-hover:text-primary transition-colors">{course.title}</h3>
             <p className="text-xs text-muted-foreground line-clamp-1">{course.instructor}</p>
             
@@ -60,10 +61,19 @@ export function TrendingCourseCard({ course }: TrendingCourseCardProps) {
                 <span className="text-xs text-muted-foreground">({course.ratingCount.toLocaleString()})</span>
             </div>
             
-            <div className="flex items-center gap-2 mt-1">
-                <span className="font-bold text-base">${displayPrice}</span>
+            <div className="flex items-center gap-x-2 gap-y-1 mt-1 flex-wrap">
+                <span className="font-bold text-base">
+                  {mainPrice === 0 ? "Free" : `${currency} ${mainPrice.toLocaleString()}`}
+                </span>
                 {hasDiscount && (
-                    <span className="text-sm text-muted-foreground line-through">${originalPrice}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/50">
+                      {currency} {course.price.toLocaleString()}
+                    </span>
+                    <span className="text-[10px] font-bold text-destructive px-1.5 py-0.5 bg-destructive/10 rounded">
+                      {Math.round(((course.price - course.discountPrice!) / course.price) * 100)}% off
+                    </span>
+                  </div>
                 )}
             </div>
         </CardContent>

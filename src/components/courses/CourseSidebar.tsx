@@ -2,21 +2,41 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlayCircle, Download, FileText, Smartphone, Award, Infinity, Link as LinkIcon, HelpCircle, Loader2, ArrowRight } from "lucide-react";
+import { 
+  PlayCircle, 
+  Download, 
+  FileText, 
+  Smartphone, 
+  Award, 
+  Infinity, 
+  Link as LinkIcon, 
+  HelpCircle, 
+  Loader2, 
+  ArrowRight,
+  Trash2
+} from "lucide-react";
 
 import { CourseImage } from "@/components/ui/course-image";
 import { Course } from "@/features/courses/types";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import dynamic from 'next/dynamic';
 
-import ReactPlayer from 'react-player';
 import { getFileUrl } from "@/lib/utils";
+// Dynamically import ReactPlayer to avoid hydration mismatch
+const ReactPlayer = dynamic(() => import("react-player"), { 
+    ssr: false,
+    loading: () => <div className="h-full w-full flex items-center justify-center bg-black/10"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+});
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useInitializePayment } from "@/features/payments/hooks/useInitializePayment";
 import { useEnrollCourse } from "@/features/courses/hooks/useEnrollCourse";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 import { EnrollmentConfirmationModal } from "./EnrollmentConfirmationModal";
+import { useCart } from "@/features/cart/hooks/useCart";
+import { useAddToCart } from "@/features/cart/hooks/useAddToCart";
+import { useRemoveFromCart } from "@/features/cart/hooks/useRemoveFromCart";
 
 export function CourseSidebar({ course, shouldPause }: { course: Course; shouldPause?: boolean }) {
   const [mounted, setMounted] = useState(false);
@@ -29,7 +49,17 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
   const initializePayment = useInitializePayment();
   const enrollMutation = useEnrollCourse();
   const { data: enrollmentData, isLoading: isCheckingEnrollment } = useEnrollmentStatus(course.id);
+  const { isInCart } = useCart();
+  const addToCartMutation = useAddToCart();
+  const removeFromCartMutation = useRemoveFromCart();
+  // Cast to any to avoid React 19 type conflicts
+  const Player = ReactPlayer as any;
   
+  const hasDiscount = !!course.discountPrice && course.discountPrice < course.price;
+  const discountPercentage = hasDiscount 
+    ? Math.round(((course.price - course.discountPrice!) / course.price) * 100)
+    : 0;
+
   // Check if user is already enrolled
   const isEnrolled = enrollmentData?.data?.isEnrolled || false;
 
@@ -117,24 +147,29 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
         )}
       </div>
 
-      {/* Sticky Card Container */}
       <div className="sticky top-24">
         <Card className="overflow-hidden border shadow-lg">
           <CardContent className="p-6 space-y-6">
             <div className="space-y-1">
-              <h3 className="text-3xl font-bold">
-                {course.currency} {course.price > 0 ? course.price.toLocaleString() : 'Free'}
-              </h3>
-              {course.discountPrice && course.discountPrice > course.price && (
-                <p className="text-muted-foreground line-through text-sm">
-                  {course.currency} {course.discountPrice.toLocaleString()}
-                </p>
-              )}
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="text-3xl font-bold">
+                  {course.currency} {hasDiscount ? course.discountPrice?.toLocaleString() : (course.price > 0 ? course.price.toLocaleString() : 'Free')}
+                </span>
+                {hasDiscount && (
+                  <span className="text-muted-foreground line-through text-lg">
+                    {course.currency} {course.price.toLocaleString()}
+                  </span>
+                )}
+                {hasDiscount && (
+                  <span className="text-destructive font-bold text-sm bg-destructive/10 px-2 py-0.5 rounded">
+                    {discountPercentage}% off
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* Enrollment Button Logic */}
             {!isAuthenticated ? (
-              // Not logged in - show login button
               <Button 
                 className="w-full h-12 text-md font-bold" 
                 size="lg"
@@ -145,7 +180,6 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 </Link>
               </Button>
             ) : isCheckingEnrollment ? (
-              // Loading enrollment status
               <Button 
                 className="w-full h-12 text-md font-bold" 
                 size="lg"
@@ -155,7 +189,6 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 Checking...
               </Button>
             ) : isEnrolled ? (
-              // Already enrolled - show start learning button
               <Button 
                 className="w-full h-12 text-md font-bold" 
                 size="lg"
@@ -167,22 +200,50 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 </Link>
               </Button>
             ) : course.price > 0 ? (
-              // Paid course - initialize payment
-              <Button 
-                className="w-full h-12 text-md font-bold" 
-                size="lg"
-                onClick={() => initializePayment.mutate({ courseId: course.id })}
-                disabled={initializePayment.isPending}
-              >
-                {initializePayment.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  `Enroll Now - ${course.currency} ${course.price.toLocaleString()}`
+              // Paid course - Add to/Remove from Cart
+              <div className="flex flex-col gap-3">
+                <Button 
+                  className="w-full h-12 text-md font-bold" 
+                  size="lg"
+                  variant={isInCart(course.id) ? "destructive" : "default"}
+                  onClick={() => {
+                    if (isInCart(course.id)) {
+                      removeFromCartMutation.mutate(course.id);
+                    } else {
+                      addToCartMutation.mutate(course.id);
+                    }
+                  }}
+                  disabled={addToCartMutation.isPending || removeFromCartMutation.isPending}
+                >
+                  {addToCartMutation.isPending || removeFromCartMutation.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : isInCart(course.id) ? (
+                    <>
+                      Remove from Cart
+                      <Trash2 className="ml-2 h-4 w-4" />
+                    </>
+                  ) : (
+                    "Add to Cart"
+                  )}
+                </Button>
+
+                {isInCart(course.id) && (
+                   <Button 
+                    variant="secondary" 
+                    size="lg" 
+                    className="w-full h-12 text-md font-bold shadow-sm"
+                    asChild
+                  >
+                    <Link href="/cart">
+                      Go to Cart
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
                 )}
-              </Button>
+              </div>
             ) : (
               // Free course - show enroll button with modal
               <Button 
@@ -241,7 +302,6 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
         </Card>
       </div>
 
-      {/* Enrollment Confirmation Modal for Free Courses */}
       <EnrollmentConfirmationModal
         course={course}
         isOpen={showModal}

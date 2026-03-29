@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
-import { AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
+import { CartCheckoutResponse } from "@/features/cart/types";
 
 export interface InitializePaymentRequest {
   courseId: string;
@@ -59,6 +60,22 @@ export const PaymentService = {
       if (error instanceof AxiosError && error.response) {
         throw new Error(
           error.response.data?.message || "Failed to verify payment"
+        );
+      }
+      throw new Error("Network error. Please try again.");
+    }
+  },
+
+  checkoutCart: async (): Promise<CartCheckoutResponse> => {
+    try {
+      const response = await api.post<CartCheckoutResponse>(
+        "/payments/checkout-cart"
+      );
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response) {
+        throw new Error(
+          error.response.data?.message || "Failed to initialize cart checkout"
         );
       }
       throw new Error("Network error. Please try again.");
