@@ -2,18 +2,18 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { 
-  PlayCircle, 
-  Download, 
-  FileText, 
-  Smartphone, 
-  Award, 
-  Infinity, 
-  Link as LinkIcon, 
-  HelpCircle, 
-  Loader2, 
+import {
+  PlayCircle,
+  Download,
+  FileText,
+  Smartphone,
+  Award,
+  Infinity,
+  Link as LinkIcon,
+  HelpCircle,
+  Loader2,
   ArrowRight,
-  Trash2
+  Trash2,
 } from "lucide-react";
 
 import { CourseImage } from "@/components/ui/course-image";
@@ -21,13 +21,17 @@ import { Course } from "@/features/courses/types";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import dynamic from 'next/dynamic';
+import dynamic from "next/dynamic";
 
 import { getFileUrl } from "@/lib/utils";
 // Dynamically import ReactPlayer to avoid hydration mismatch
-const ReactPlayer = dynamic(() => import("react-player"), { 
-    ssr: false,
-    loading: () => <div className="h-full w-full flex items-center justify-center bg-black/10"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+const ReactPlayer = dynamic(() => import("react-player"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-full w-full flex items-center justify-center bg-black/10">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
+  ),
 });
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useInitializePayment } from "@/features/payments/hooks/useInitializePayment";
@@ -38,25 +42,33 @@ import { useCart } from "@/features/cart/hooks/useCart";
 import { useAddToCart } from "@/features/cart/hooks/useAddToCart";
 import { useRemoveFromCart } from "@/features/cart/hooks/useRemoveFromCart";
 
-export function CourseSidebar({ course, shouldPause }: { course: Course; shouldPause?: boolean }) {
+export function CourseSidebar({
+  course,
+  shouldPause,
+}: {
+  course: Course;
+  shouldPause?: boolean;
+}) {
   const [mounted, setMounted] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const router = useRouter();
-  
+
   const { isAuthenticated } = useAuth();
   const initializePayment = useInitializePayment();
   const enrollMutation = useEnrollCourse();
-  const { data: enrollmentData, isLoading: isCheckingEnrollment } = useEnrollmentStatus(course.id);
+  const { data: enrollmentData, isLoading: isCheckingEnrollment } =
+    useEnrollmentStatus(course.id);
   const { isInCart } = useCart();
   const addToCartMutation = useAddToCart();
   const removeFromCartMutation = useRemoveFromCart();
   // Cast to any to avoid React 19 type conflicts
   const Player = ReactPlayer as any;
-  
-  const hasDiscount = !!course.discountPrice && course.discountPrice < course.price;
-  const discountPercentage = hasDiscount 
+
+  const hasDiscount =
+    !!course.discountPrice && course.discountPrice < course.price;
+  const discountPercentage = hasDiscount
     ? Math.round(((course.price - course.discountPrice!) / course.price) * 100)
     : 0;
 
@@ -80,9 +92,13 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
     section.lessons?.forEach((lesson: any) => {
       if (lesson.resources && Array.isArray(lesson.resources)) {
         lesson.resources.forEach((res: any) => {
-          const rType = (res.type || res.fileType || '').toUpperCase();
-          const rUrl = res.url || res.fileUrl || '';
-          const isFile = rType === 'FILE' || rType === 'PDF' || rType === 'DOCUMENT' || rUrl.startsWith('/');
+          const rType = (res.type || res.fileType || "").toUpperCase();
+          const rUrl = res.url || res.fileUrl || "";
+          const isFile =
+            rType === "FILE" ||
+            rType === "PDF" ||
+            rType === "DOCUMENT" ||
+            rUrl.startsWith("/");
           if (isFile) {
             downloadableCount++;
           } else {
@@ -103,15 +119,18 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
             width="100%"
             height="100%"
             controls
-            config={{
-              file: {
-                attributes: {
-                  controlsList: 'nodownload',
-                  controlslist: 'nodownload',
-                  onContextMenu: (e: React.SyntheticEvent) => e.preventDefault()
-                }
-              }
-            } as any}
+            config={
+              {
+                file: {
+                  attributes: {
+                    controlsList: "nodownload",
+                    controlslist: "nodownload",
+                    onContextMenu: (e: React.SyntheticEvent) =>
+                      e.preventDefault(),
+                  },
+                },
+              } as any
+            }
             playing={isPlaying}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
@@ -153,7 +172,12 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
             <div className="space-y-1">
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="text-3xl font-bold">
-                  {course.currency} {hasDiscount ? course.discountPrice?.toLocaleString() : (course.price > 0 ? course.price.toLocaleString() : 'Free')}
+                  {course.currency}{" "}
+                  {hasDiscount
+                    ? course.discountPrice?.toLocaleString()
+                    : course.price > 0
+                      ? course.price.toLocaleString()
+                      : "Free"}
                 </span>
                 {hasDiscount && (
                   <span className="text-muted-foreground line-through text-lg">
@@ -170,8 +194,8 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
 
             {/* Enrollment Button Logic */}
             {!isAuthenticated ? (
-              <Button 
-                className="w-full h-12 text-md font-bold" 
+              <Button
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 asChild
               >
@@ -180,8 +204,8 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 </Link>
               </Button>
             ) : isCheckingEnrollment ? (
-              <Button 
-                className="w-full h-12 text-md font-bold" 
+              <Button
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 disabled
               >
@@ -189,8 +213,8 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 Checking...
               </Button>
             ) : isEnrolled ? (
-              <Button 
-                className="w-full h-12 text-md font-bold" 
+              <Button
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 asChild
               >
@@ -202,10 +226,28 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
             ) : course.price > 0 ? (
               // Paid course - Add to/Remove from Cart
               <div className="flex flex-col gap-3">
-                <Button 
-                  className="w-full h-12 text-md font-bold" 
+                <Button
+                  className="w-full h-12 text-md font-bold"
                   size="lg"
-                  variant={isInCart(course.id) ? "destructive" : "default"}
+                  onClick={() =>
+                    initializePayment.mutate({ courseId: course.id })
+                  }
+                  disabled={initializePayment.isPending}
+                >
+                  {initializePayment.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    "Buy Now"
+                  )}
+                </Button>
+
+                <Button
+                  className="w-full h-12 text-md font-bold"
+                  size="lg"
+                  variant={isInCart(course.id) ? "destructive" : "outline"}
                   onClick={() => {
                     if (isInCart(course.id)) {
                       removeFromCartMutation.mutate(course.id);
@@ -213,9 +255,13 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                       addToCartMutation.mutate(course.id);
                     }
                   }}
-                  disabled={addToCartMutation.isPending || removeFromCartMutation.isPending}
+                  disabled={
+                    addToCartMutation.isPending ||
+                    removeFromCartMutation.isPending
+                  }
                 >
-                  {addToCartMutation.isPending || removeFromCartMutation.isPending ? (
+                  {addToCartMutation.isPending ||
+                  removeFromCartMutation.isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Processing...
@@ -231,9 +277,9 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 </Button>
 
                 {isInCart(course.id) && (
-                   <Button 
-                    variant="secondary" 
-                    size="lg" 
+                  <Button
+                    variant="secondary"
+                    size="lg"
                     className="w-full h-12 text-md font-bold shadow-sm"
                     asChild
                   >
@@ -246,8 +292,8 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
               </div>
             ) : (
               // Free course - show enroll button with modal
-              <Button 
-                className="w-full h-12 text-md font-bold" 
+              <Button
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 onClick={() => setShowModal(true)}
               >
@@ -260,7 +306,9 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-3">
                   <PlayCircle className="h-4 w-4 shrink-0" />
-                  <span>{course.totalDuration || 'Hours of'} on-demand video</span>
+                  <span>
+                    {course.totalDuration || "Hours of"} on-demand video
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <FileText className="h-4 w-4 shrink-0" />
@@ -269,19 +317,27 @@ export function CourseSidebar({ course, shouldPause }: { course: Course; shouldP
                 {(course.totalQuizzes || 0) > 0 && (
                   <li className="flex items-center gap-3">
                     <HelpCircle className="h-4 w-4 shrink-0" />
-                    <span>{course.totalQuizzes} {course.totalQuizzes === 1 ? 'quiz' : 'quizzes'}</span>
+                    <span>
+                      {course.totalQuizzes}{" "}
+                      {course.totalQuizzes === 1 ? "quiz" : "quizzes"}
+                    </span>
                   </li>
                 )}
                 {downloadableCount > 0 && (
                   <li className="flex items-center gap-3">
                     <Download className="h-4 w-4 shrink-0" />
-                    <span>{downloadableCount} downloadable {downloadableCount === 1 ? 'resource' : 'resources'}</span>
+                    <span>
+                      {downloadableCount} downloadable{" "}
+                      {downloadableCount === 1 ? "resource" : "resources"}
+                    </span>
                   </li>
                 )}
                 {linkCount > 0 && (
                   <li className="flex items-center gap-3">
                     <LinkIcon className="h-4 w-4 shrink-0" />
-                    <span>{linkCount} external {linkCount === 1 ? 'link' : 'links'}</span>
+                    <span>
+                      {linkCount} external {linkCount === 1 ? "link" : "links"}
+                    </span>
                   </li>
                 )}
                 <li className="flex items-center gap-3">
