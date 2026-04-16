@@ -2,10 +2,13 @@
 
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { Search, Loader2, Heart, Bell, ShoppingCart } from 'lucide-react';
+import { Loader2, Heart, Bell, ShoppingCart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Logo from './Logo';
-import { SearchInput } from './SearchInput';
+import { EnhancedSearchInput } from './EnhancedSearchInput';
+import { ExploreDropdown } from './ExploreDropdown';
+import { TeachDropdown } from './TeachDropdown';
+import { ProgramsDropdown } from './ProgramsDropdown';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import ProfileMenu from './ProfileMenu';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
@@ -33,18 +36,24 @@ export default function Header() {
 
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white shadow-sm">
       <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         
-        {/* Left Section: Logo & Search */}
-        <div className="flex items-center gap-8 md:gap-10 flex-1">
+        {/* Left Section: Logo, Explore & Search */}
+        <div className="flex items-center gap-4 md:gap-6 flex-1">
           <Link href={logoHref} className="flex items-center space-x-2 shrink-0 transition-opacity hover:opacity-90">
             {!isInstructorView && <Logo />}
           </Link>
 
-          <div className={`hidden md:flex relative max-w-sm w-full ${isInstructorView ? 'invisible' : ''}`}>
+          {!isInstructorView && (
+            <div className="hidden lg:block">
+              <ExploreDropdown />
+            </div>
+          )}
+
+          <div className={`hidden md:flex relative max-w-md w-full ${isInstructorView ? 'invisible' : ''}`}>
              <Suspense fallback={<div className="w-full h-10 bg-muted/50 rounded-md animate-pulse" />}>
-                <SearchInput />
+                <EnhancedSearchInput />
              </Suspense>
           </div>
         </div>
@@ -54,13 +63,9 @@ export default function Header() {
             {/* Desktop Navigation Links */}
             {!isInstructorView && (
                 <div className="hidden md:flex items-center gap-1 mr-2">
-                    <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-                        <Link href="/courses">Programs</Link>
-                    </Button>
+                    <ProgramsDropdown />
                     {!isLoading && !isAuthenticated && (
-                        <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-                            <Link href="/teacher-apply">Teach on EthioStudy</Link>
-                        </Button>
+                        <TeachDropdown />
                     )}
                 </div>
             )}
