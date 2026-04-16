@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 
 export default function InstructorCTA() {
   return (
-    <section className="py-16 md:py-24 bg-white border-t border-b border-gray-100">
+    <section className="py-16 md:py-24 bg-background border-t border-b border-gray-100">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="relative aspect-square md:aspect-[4/3] w-full max-w-md mx-auto md:max-w-none">
@@ -17,10 +17,10 @@ export default function InstructorCTA() {
             />
           </div>
           <div className="max-w-lg md:pr-12 md:order-first lg:order-last">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-black font-serif mb-4">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground font-serif mb-4">
               Become an instructor
             </h2>
-            <p className="text-lg text-gray-800 mb-8">
+            <p className="text-lg text-muted-foreground mb-8">
               Instructors from around the world teach millions of learners on EthioStudy. We provide the tools and skills to teach what you love.
             </p>
             <Link href="/teacher-apply" className="inline-block">

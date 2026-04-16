@@ -41,18 +41,18 @@ export default function CoursePathways() {
   });
 
   return (
-    <div className="py-16 md:py-24 bg-white">
+    <div className="py-16 md:py-24 bg-background">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-black font-serif mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground font-serif mb-8">
                 A broad selection of courses
             </h2>
 
-            <div className="flex flex-wrap gap-6 mb-8 border-b border-gray-200 pb-2">
+            <div className="flex flex-wrap gap-6 mb-8 border-b border-border pb-2">
                 {categories.map((cat) => (
                     <button 
                         key={cat.id} 
                         onClick={() => setActiveCategory(cat.slug)}
-                        className={`pb-2 text-[15px] font-bold transition-colors ${activeCategory === cat.slug ? "text-black border-b-2 border-black" : "text-gray-500 hover:text-black"}`}
+                        className={`pb-2 text-[15px] font-bold transition-colors ${activeCategory === cat.slug ? "text-foreground border-b-2 border-black" : "text-gray-500 hover:text-foreground"}`}
                     >
                         {cat.name}
                     </button>
@@ -62,7 +62,7 @@ export default function CoursePathways() {
             {isLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {[...Array(4)].map((_, i) => (
-                        <div key={i} className="aspect-square bg-gray-100 animate-pulse w-full border border-gray-200"></div>
+                        <div key={i} className="aspect-square bg-muted animate-pulse w-full border border-border"></div>
                     ))}
                 </div>
             ) : (
@@ -72,7 +72,7 @@ export default function CoursePathways() {
             )}
             
             <div className="flex justify-start">
-                <Link href="/courses" className="inline-flex items-center justify-center border border-gray-800 text-black bg-white hover:bg-gray-100 h-12 px-6 font-bold">
+                <Link href="/courses" className="inline-flex items-center justify-center border border-gray-800 text-foreground bg-background hover:bg-muted h-12 px-6 font-bold">
                     Explore all courses
                 </Link>
             </div>

@@ -40,7 +40,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
 
   return (
     <Link href={`/courses/${course.slug}`} className="block h-full cursor-pointer group flex flex-col">
-      <div className="relative w-full aspect-video border border-gray-200 overflow-hidden mb-2">
+      <div className="relative w-full aspect-video border border-border overflow-hidden mb-2">
         <CourseImage
           src={course.thumbnailUrl}
           alt={course.title}
@@ -65,7 +65,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
 
         {/* Wishlist Button */}
         <button
-          className={`absolute right-2 top-2 h-8 w-8 rounded-full flex items-center justify-center bg-white border border-gray-200 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100 ${isWishlisted ? 'opacity-100' : ''}`}
+          className={`absolute right-2 top-2 h-8 w-8 rounded-full flex items-center justify-center bg-background border border-border opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100 ${isWishlisted ? 'opacity-100' : ''}`}
           onClick={handleWishlistToggle}
         >
           <Heart
@@ -80,13 +80,13 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
       </div>
 
       <div className="pt-2 flex flex-col flex-1">
-        <h3 className="text-[15px] font-bold text-black line-clamp-2 leading-tight mb-1 group-hover:text-primary">
+        <h3 className="text-[15px] font-bold text-foreground line-clamp-2 leading-tight mb-1 group-hover:text-primary">
           {course.title}
         </h3>
-        <p className="text-xs text-gray-600 mb-1 line-clamp-1">{course.instructor}</p>
+        <p className="text-xs text-muted-foreground mb-1 line-clamp-1">{course.instructor}</p>
         
         <div className="flex items-center gap-1 text-sm text-[#b4690e] mb-1">
-          <span className="font-bold text-black text-sm">{course.rating?.toFixed(1) || "0.0"}</span>
+          <span className="font-bold text-foreground text-sm">{course.rating?.toFixed(1) || "0.0"}</span>
           <div className="flex">
              {[1, 2, 3, 4, 5].map((star) => (
                 <Star
@@ -99,22 +99,22 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
                 />
             ))}
           </div>
-          <span className="text-xs text-gray-500 hidden sm:inline-block">({course.ratingCount?.toLocaleString() || 0})</span>
+          <span className="text-xs text-muted-foreground hidden sm:inline-block">({course.ratingCount?.toLocaleString() || 0})</span>
         </div>
 
         <div className="mt-auto flex items-center gap-2 pt-1">
           {mainPrice === 0 ? (
-            <span className="text-base font-bold text-black">
+            <span className="text-amber-500ase font-bold text-foreground">
               Free
             </span>
           ) : (
             <>
-              <span className="text-base font-bold text-black tracking-tight">
+              <span className="text-amber-500ase font-bold text-foreground tracking-tight">
                 {currency} {mainPrice.toLocaleString()}
               </span>
               {hasDiscount && (
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 line-through">
+                  <span className="text-sm text-muted-foreground line-through">
                     {currency} {course.price.toLocaleString()}
                   </span>
                 </div>

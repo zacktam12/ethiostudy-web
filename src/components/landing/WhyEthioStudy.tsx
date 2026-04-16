@@ -25,7 +25,7 @@ export default function WhyEthioStudy() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-black sm:text-4xl font-serif mb-6">
+            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl font-serif mb-6">
               Why EthioStudy for Your Career Growth?
             </h2>
             <p className="text-lg text-gray-700 mb-10">
@@ -34,9 +34,9 @@ export default function WhyEthioStudy() {
             <dl className="mt-10 space-y-8">
               {features.map((feature) => (
                 <div key={feature.name} className="relative pl-12">
-                  <dt className="text-lg font-bold leading-7 text-black mb-1">
+                  <dt className="text-lg font-bold leading-7 text-foreground mb-1">
                     <div className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
-                      <feature.icon className="h-5 w-5 text-gray-800" aria-hidden="true" />
+                      <feature.icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                     </div>
                     {feature.name}
                   </dt>
