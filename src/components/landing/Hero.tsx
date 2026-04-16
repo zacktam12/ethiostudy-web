@@ -1,28 +1,30 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Hero() {
   return (
-    <div className="relative isolate px-6 lg:px-8 bg-muted/30">
-      <div className="mx-auto max-w-3xl py-24 sm:py-32 lg:py-40">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
-            Upskill for <span className="text-primary">Career Advancement</span> with Industry-Recognized Certifications
+    <div className="relative w-full h-[400px] md:h-[500px]">
+      <Image 
+        src="/images/hero.png" 
+        alt="Students learning"
+        fill
+        className="object-cover object-center"
+        priority
+      />
+      <div className="absolute inset-0 flex items-center px-4 md:px-12 lg:px-24">
+        <div className="max-w-[450px] bg-white p-6 md:p-8 shadow-lg border border-gray-100">
+          <h1 className="text-3xl md:text-[40px] font-bold leading-[1.2] text-black mb-4 font-serif">
+            Upskill for Career Advancement
           </h1>
-          <p className="mt-6 text-lg leading-8 text-muted-foreground">
-            Access expert-led courses and certifications designed to equip university students and professionals with essential skills for employment and growth in Ethiopia's dynamic industries.
+          <p className="text-md text-gray-800 mb-6">
+            Access expert-led courses and certifications designed to equip university students and professionals with essential skills for employment and growth in Ethiopia.
           </p>
-          <div className="mt-10 flex items-center justify-center gap-x-6">
+          <div className="flex flex-col gap-3">
             <Link
               href="/courses"
-              className="rounded-md bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex w-full justify-center rounded-none bg-primary px-6 py-4 font-bold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Explore Learning Paths
-            </Link>
-            <Link 
-              href="/programs" 
-              className="rounded-md border border-input bg-background px-5 py-3 text-sm font-semibold text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground"
-            >
-              View All Programs
             </Link>
           </div>
         </div>

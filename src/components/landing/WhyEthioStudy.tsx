@@ -1,69 +1,63 @@
+import Image from 'next/image';
 import { BadgeCheck, Layout, Users } from 'lucide-react';
 
 export default function WhyEthioStudy() {
-    const features = [
-        {
-          name: 'Industry-Recognized Certifications',
-          description:
-            'Earn credentials that validate your skills and boost your employability in the competitive job market.',
-          icon: BadgeCheck,
-        },
-        {
-          name: 'Flexible Learning Paths',
-          description:
-            'Access online courses anytime, anywhere, designed to fit the busy schedules of working professionals.',
-          icon: Layout,
-        },
-        {
-          name: 'Expert-Led Instruction',
-          description:
-            'Learn from top industry experts and educators with practical experience and local relevance.',
-          icon: Users,
-        },
-      ]
+  const features = [
+    {
+      name: 'Industry-Recognized Certifications',
+      description: 'Earn credentials that validate your skills and boost your employability in the competitive job market.',
+      icon: BadgeCheck,
+    },
+    {
+      name: 'Flexible Learning Paths',
+      description: 'Access online courses anytime, anywhere, designed to fit the busy schedules of working professionals.',
+      icon: Layout,
+    },
+    {
+      name: 'Expert-Led Instruction',
+      description: 'Learn from top industry experts and educators with practical experience and local relevance.',
+      icon: Users,
+    },
+  ];
 
   return (
-  <div className="bg-background py-20 sm:py-28">
-    <div className="mx-auto max-w-7xl px-6 lg:px-8">
-      
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Why EthioStudy for Your Career Growth?
-        </h2>
-        <p className="mt-6 text-lg leading-8 text-muted-foreground">
-          We provide a clear pathway for skill acquisition and career advancement,
-          tailored for the Ethiopian professional landscape.
-        </p>
+    <div className="bg-white py-16 md:py-24">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight text-black sm:text-4xl font-serif mb-6">
+              Why EthioStudy for Your Career Growth?
+            </h2>
+            <p className="text-lg text-gray-700 mb-10">
+              We provide a clear pathway for skill acquisition and career advancement, tailored for the Ethiopian professional landscape.
+            </p>
+            <dl className="mt-10 space-y-8">
+              {features.map((feature) => (
+                <div key={feature.name} className="relative pl-12">
+                  <dt className="text-lg font-bold leading-7 text-black mb-1">
+                    <div className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
+                      <feature.icon className="h-5 w-5 text-gray-800" aria-hidden="true" />
+                    </div>
+                    {feature.name}
+                  </dt>
+                  <dd className="text-base leading-7 text-gray-700">
+                    {feature.description}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="relative aspect-square md:aspect-[4/3] w-full">
+             <Image
+                src="/images/why_ethiostudy.png"
+                alt="Students studying"
+                fill
+                className="object-cover object-center"
+                sizes="(max-width: 1024px) 100vw, 600px"
+              />
+          </div>
+        </div>
       </div>
-
-      <div className="mx-auto mt-16 sm:mt-20 lg:mt-24">
-        <dl className="grid grid-cols-1 gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => (
-            <div
-              key={feature.name}
-              className="flex flex-col items-center text-center px-6"
-            >
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted">
-                <feature.icon
-                  className="h-7 w-7 text-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <dt className="text-lg font-semibold text-foreground">
-                {feature.name}
-              </dt>
-
-              <dd className="mt-3 text-sm leading-6 text-muted-foreground max-w-sm">
-                {feature.description}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
     </div>
-  </div>
-);
-
+  );
 }
