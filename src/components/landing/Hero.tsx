@@ -12,11 +12,11 @@ export default function Hero() {
         priority
       />
       <div className="absolute inset-0 flex items-center px-4 md:px-12 lg:px-24">
-        <div className="max-w-[450px] bg-white p-6 md:p-8 shadow-lg border border-gray-100">
-          <h1 className="text-3xl md:text-[40px] font-bold leading-[1.2] text-black mb-4 font-serif">
+        <div className="max-w-[450px] bg-background p-6 md:p-8 shadow-lg border border-gray-100">
+          <h1 className="text-3xl md:text-[40px] font-bold leading-[1.2] text-foreground mb-4 font-serif">
             Upskill for Career Advancement
           </h1>
-          <p className="text-md text-gray-800 mb-6">
+          <p className="text-md text-muted-foreground mb-6">
             Access expert-led courses and certifications designed to equip university students and professionals with essential skills for employment and growth in Ethiopia.
           </p>
           <div className="flex flex-col gap-3">

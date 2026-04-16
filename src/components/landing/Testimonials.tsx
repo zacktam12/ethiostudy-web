@@ -20,21 +20,21 @@ export default function Testimonials() {
   ];
 
   return (
-    <section className="py-16 bg-gray-50 border-y border-gray-200">
+    <section className="py-16 bg-muted/50 border-y border-border">
       <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-        <h2 className="text-2xl md:text-3xl font-bold mb-10 text-black font-serif">
+        <h2 className="text-2xl md:text-3xl font-bold mb-10 text-foreground font-serif">
           How learners like you are achieving their goals
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {testimonials.map((testimonial, index) => (
-            <div key={index} className="bg-white border border-gray-200 p-6 flex flex-col h-full">
+            <div key={index} className="bg-background border border-border p-6 flex flex-col h-full">
               <div className="flex items-center gap-4 mb-4">
                 <Avatar className="h-10 w-10 flex items-center justify-center font-bold">
                   <AvatarFallback className="bg-[#2d2f31] text-white">{testimonial.initial}</AvatarFallback>
                 </Avatar>
-                <span className="font-bold text-black">{testimonial.name}</span>
+                <span className="font-bold text-foreground">{testimonial.name}</span>
               </div>
-              <p className="text-gray-800 leading-relaxed text-base flex-1">
+              <p className="text-muted-foreground leading-relaxed text-base flex-1">
                 "{testimonial.quote}"
               </p>
             </div>
