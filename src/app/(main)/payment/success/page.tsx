@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,30 @@ import { CheckCircle, XCircle, Loader2, ArrowRight, BookOpen, RefreshCw } from "
 import { useVerifyPayment } from "@/features/payments/hooks/useVerifyPayment";
 import { toast } from "sonner";
 
-export default function PaymentSuccessPage() {
+// Loading fallback for Suspense
+function PaymentLoadingFallback() {
+  return (
+    <div className="min-h-screen bg-muted/30 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md text-center">
+        <CardContent className="pt-12 pb-12">
+          <div className="flex flex-col items-center gap-6">
+            <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center">
+              <Loader2 className="h-10 w-10 text-blue-600 animate-spin" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold">Loading...</h2>
+              <p className="text-muted-foreground">
+                Please wait while we load your payment details.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [verificationAttempted, setVerificationAttempted] = useState(false);
@@ -212,5 +235,14 @@ export default function PaymentSuccessPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+// Main export with Suspense wrapper
+export default function PaymentSuccessPage() {
+  return (
+    <Suspense fallback={<PaymentLoadingFallback />}>
+      <PaymentSuccessContent />
+    </Suspense>
   );
 }

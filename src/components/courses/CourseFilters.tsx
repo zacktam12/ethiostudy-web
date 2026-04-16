@@ -108,7 +108,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Categories */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
+                    <Button variant="outline" className="rounded-none border-black border h-12 px-4 font-bold hover:bg-gray-100 bg-white text-black">
                         Explore Topics <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -130,7 +130,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Level */}
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
+                    <Button variant="outline" className="rounded-none border-black border h-12 px-4 font-bold hover:bg-gray-100 bg-white text-black">
                         Learning Journey <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -152,7 +152,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Ratings */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
+                    <Button variant="outline" className="rounded-none border-black border h-12 px-4 font-bold hover:bg-gray-100 bg-white text-black">
                         Star Ratings <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -174,7 +174,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
              {/* Price */}
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-full border-border h-10 px-4 font-normal hover:bg-muted bg-background text-foreground">
+                    <Button variant="outline" className="rounded-none border-black border h-12 px-4 font-bold hover:bg-gray-100 bg-white text-black">
                         Price Range <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
