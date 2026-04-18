@@ -172,10 +172,10 @@ export default function AdminDashboard() {
                        <div key={verification.id} className="flex items-center justify-between px-6 py-3 hover:bg-muted/50 transition-colors">
                          <div className="flex items-center gap-3">
                            <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-[10px]">
-                             {verification.teacher.user.firstName[0]}{verification.teacher.user.lastName[0]}
+                             {verification.teacher?.user?.firstName?.[0] || '?'}{verification.teacher?.user?.lastName?.[0] || ''}
                            </div>
                            <div>
-                             <p className="text-xs font-bold text-foreground">{verification.teacher.user.firstName} {verification.teacher.user.lastName}</p>
+                             <p className="text-xs font-bold text-foreground">{verification.teacher?.user?.firstName || 'Unknown'} {verification.teacher?.user?.lastName || 'User'}</p>
                              <p className="text-[10px] text-muted-foreground capitalize">{verification.documentType.replace(/_/g, ' ')}</p>
                            </div>
                          </div>
