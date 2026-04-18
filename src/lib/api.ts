@@ -157,6 +157,7 @@ api.interceptors.response.use(
 function logoutUser() {
   if (typeof window !== "undefined") {
     clearTokens();
-    window.location.href = "/auth/login";
+    // Only redirect if we are not on a public page or specifically need a login
+    // For now, we clear tokens and let the UI/AuthGuard handle the UX
   }
 }
