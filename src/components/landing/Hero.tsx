@@ -12,8 +12,8 @@ export default function Hero() {
         priority
       />
       <div className="absolute inset-0 flex items-center px-4 md:px-12 lg:px-24">
-        <div className="max-w-[450px] bg-background p-6 md:p-8 shadow-lg border border-gray-100">
-          <h1 className="text-3xl md:text-[40px] font-bold leading-[1.2] text-foreground mb-4 font-serif">
+        <div className="max-w-[450px] bg-background p-6 md:p-8 shadow-lg border border-border">
+          <h1 className="text-3xl md:text-4xl font-bold leading-tight text-foreground mb-4">
             Upskill for Career Advancement
           </h1>
           <p className="text-md text-muted-foreground mb-6">

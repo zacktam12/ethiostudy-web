@@ -9,7 +9,7 @@ export default function Stats() {
   return (
   <div className="bg-muted/50 border-y border-border py-10">
     <div className="mx-auto max-w-7xl px-6 lg:px-8">
-      <dl className="grid grid-cols-2 lg:grid-cols-4 text-center divide-x divide-gray-200 gap-y-8 lg:gap-y-0">
+      <dl className="grid grid-cols-2 lg:grid-cols-4 text-center divide-x divide-border gap-y-8 lg:gap-y-0">
         {stats.map((stat) => (
           <div
             key={stat.label}

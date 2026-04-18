@@ -43,7 +43,7 @@ export default function CoursePathways() {
   return (
     <div className="py-16 md:py-24 bg-background">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground font-serif mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-8">
                 A broad selection of courses
             </h2>
 
@@ -52,7 +52,7 @@ export default function CoursePathways() {
                     <button 
                         key={cat.id} 
                         onClick={() => setActiveCategory(cat.slug)}
-                        className={`pb-2 text-[15px] font-bold transition-colors ${activeCategory === cat.slug ? "text-foreground border-b-2 border-black" : "text-gray-500 hover:text-foreground"}`}
+                        className={`pb-2 text-base font-bold transition-colors ${activeCategory === cat.slug ? "text-foreground border-b-2 border-black" : "text-gray-500 hover:text-foreground"}`}
                     >
                         {cat.name}
                     </button>
