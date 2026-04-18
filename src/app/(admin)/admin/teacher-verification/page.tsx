@@ -12,9 +12,8 @@ import Link from "next/link";
 import { format } from "date-fns";
 
 const columns: ColumnDef<AdminTeacherVerification>[] = [
-  {
     accessorKey: "teacher.user.firstName",
-    header: "TEACHER",
+    header: () => <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">Teacher</div>,
     cell: ({ row }) => {
       const teacher = row.original.teacher;
       // Handle both old and new data structure for resiliency
@@ -40,7 +39,7 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     accessorKey: "documentType",
-    header: "DOCUMENT",
+    header: () => <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">Document</div>,
     cell: ({ row }) => (
       <div className="flex items-center gap-2">
         <FileText className="h-4 w-4 text-muted-foreground/60" />
@@ -50,7 +49,7 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     accessorKey: "createdAt",
-    header: "SUBMITTED",
+    header: () => <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">Submitted</div>,
     cell: ({ row }) => {
       const date = row.original.createdAt || (row.original as any).submittedAt;
       return (
@@ -63,7 +62,7 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     accessorKey: "status",
-    header: "STATUS",
+    header: () => <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">Status</div>,
     cell: ({ row }) => {
       const status = row.original.status.toLowerCase();
       const config: Record<string, { label: string, color: string }> = {
@@ -80,9 +79,8 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
       );
     },
   },
-  {
     id: "actions",
-    header: () => <div>ACTIONS</div>,
+    header: () => <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">Actions</div>,
     cell: ({ row }) => (
       
         <Link href={`/admin/teacher-verification/${row.original.id}`}>
@@ -102,32 +100,32 @@ export default function TeacherVerificationPage() {
     <div className="container mx-auto space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Teacher Verification</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Teacher Verification</h1>
+          <p className="text-muted-foreground mt-2 font-medium">
             Review and approve instructor applications to ensure platform quality.
           </p>
         </div>
         <div className="w-72">
-          <Card className="pt-4 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+          <Card className="pt-4 w-full border-border/50 shadow-sm rounded-2xl overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card text-card-foreground">
+            <CardHeader pb-2>
+              <CardTitle className="text-xs font-extrabold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
                 Pending Requests
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2">
                 <UserCheck className="h-6 w-6 text-primary" />
-                <span className="text-3xl font-bold text-foreground">
+                <span className="text-3xl font-extrabold text-foreground tracking-tight tabular-nums">
                   {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : data?.pagination.total || 0}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">Requiring action</p>
+              <p className="text-xs text-amber-600 dark:text-amber-400 font-bold mt-1">Requiring action</p>
             </CardContent>
           </Card>
         </div>
       </div>
 
-      <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border/50 hover:shadow-md transition-shadow px-3">
+      <div className="bg-card rounded-2xl shadow-xl overflow-hidden border border-border/50 transition-all hover:shadow-2xl">
         {isLoading ? (
           <div className="flex items-center justify-center p-20">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />

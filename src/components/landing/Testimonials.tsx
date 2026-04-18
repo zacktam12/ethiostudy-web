@@ -20,21 +20,26 @@ export default function Testimonials() {
   ];
 
   return (
-    <section className="py-16 bg-muted/50 border-y border-border">
-      <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-        <h2 className="text-2xl md:text-3xl font-bold mb-10 text-foreground">
-          How learners like you are achieving their goals
+    <section className="py-24 bg-background overflow-hidden">
+      <div className="container mx-auto px-6 max-w-7xl">
+        <h2 className="text-3xl md:text-5xl font-extrabold tracking-tighter mb-16 text-foreground text-center">
+          How learners like you are <span className="text-primary">achieving</span> their goals
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {testimonials.map((testimonial, index) => (
-            <div key={index} className="bg-background border border-border p-6 flex flex-col h-full">
-              <div className="flex items-center gap-4 mb-4">
-                <Avatar className="h-10 w-10 flex items-center justify-center font-bold">
-                  <AvatarFallback className="bg-[#2d2f31] text-white">{testimonial.initial}</AvatarFallback>
+            <div key={index} className="bg-card border border-border/50 p-8 rounded-3xl flex flex-col h-full shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group">
+              <div className="flex items-center gap-4 mb-6">
+                <Avatar className="h-14 w-14 border-4 border-muted/50 shadow-inner">
+                  <AvatarFallback className="bg-primary text-primary-foreground font-extrabold text-lg uppercase">
+                    {testimonial.initial}
+                  </AvatarFallback>
                 </Avatar>
-                <span className="font-bold text-foreground">{testimonial.name}</span>
+                <div>
+                    <span className="block font-extrabold text-foreground text-lg group-hover:text-primary transition-colors">{testimonial.name}</span>
+                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Verified Learner</span>
+                </div>
               </div>
-              <p className="text-muted-foreground leading-relaxed text-base flex-1">
+              <p className="text-muted-foreground leading-relaxed text-lg italic font-medium flex-1">
                 "{testimonial.quote}"
               </p>
             </div>

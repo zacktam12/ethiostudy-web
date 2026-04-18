@@ -43,16 +43,20 @@ export default function CoursePathways() {
   return (
     <div className="py-16 md:py-24 bg-background">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-8">
+            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tighter text-foreground mb-12">
                 A broad selection of courses
             </h2>
 
-            <div className="flex flex-wrap gap-6 mb-8 border-b border-border pb-2">
+            <div className="flex flex-wrap gap-3 mb-12 overflow-x-auto pb-4 scrollbar-hide">
                 {categories.map((cat) => (
                     <button 
                         key={cat.id} 
                         onClick={() => setActiveCategory(cat.slug)}
-                        className={`pb-2 text-base font-bold transition-colors ${activeCategory === cat.slug ? "text-foreground border-b-2 border-black" : "text-gray-500 hover:text-foreground"}`}
+                        className={`px-8 py-3.5 rounded-full text-sm font-extrabold transition-all border whitespace-nowrap ${
+                            activeCategory === cat.slug 
+                                ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 scale-105" 
+                                : "bg-muted/50 text-muted-foreground border-border/50 hover:bg-muted hover:text-foreground hover:border-primary/30"
+                        }`}
                     >
                         {cat.name}
                     </button>
@@ -71,8 +75,8 @@ export default function CoursePathways() {
                 </div>
             )}
             
-            <div className="flex justify-start">
-                <Link href="/courses" className="inline-flex items-center justify-center border border-gray-800 text-foreground bg-background hover:bg-muted h-12 px-6 font-bold">
+            <div className="flex justify-start mt-8">
+                <Link href="/courses" className="inline-flex items-center justify-center border-2 border-border/50 text-foreground bg-background hover:bg-muted hover:border-primary/30 h-14 px-10 rounded-2xl font-extrabold transition-all shadow-sm hover:shadow-md">
                     Explore all courses
                 </Link>
             </div>
