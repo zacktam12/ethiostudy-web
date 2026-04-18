@@ -127,10 +127,10 @@ export default function QuizReview({
                               {optText}
                             </span>
                             {isUserPick && (
-                              <span className="ml-auto text-[10px] uppercase font-bold text-muted-foreground">Your Answer</span>
+                              <span className="ml-auto text-xs uppercase font-bold text-muted-foreground">Your Answer</span>
                             )}
                             {isCorrect && !isUserPick && (
-                              <span className="ml-auto text-[10px] uppercase font-bold text-green-600/50">Correct Answer</span>
+                              <span className="ml-auto text-xs uppercase font-bold text-green-600/50">Correct Answer</span>
                             )}
                           </div>
                         );
