@@ -166,7 +166,7 @@ export function CourseSidebar({
         )}
       </div>
 
-      <div className="sticky top-24">
+      <div className="w-full">
         <Card className="overflow-hidden border-border/50 shadow-xl rounded-3xl bg-card">
           <CardContent className="p-8 space-y-6">
             <div className="space-y-1">
@@ -261,7 +261,7 @@ export function CourseSidebar({
                   }
                 >
                   {addToCartMutation.isPending ||
-                  removeFromCartMutation.isPending ? (
+                    removeFromCartMutation.isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Processing...

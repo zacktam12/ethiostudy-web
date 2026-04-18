@@ -40,7 +40,7 @@ export default function DashboardLayout({
     <div className="flex min-h-screen flex-col">
         <Header />
         <div className="flex flex-1 bg-muted/40">
-          <main className="flex-1 overflow-y-auto">{children}</main>
+          <main className="flex-1 overflow-visible">{children}</main>
         </div>
         <Footer/>
       </div>
