@@ -23,15 +23,15 @@ export default function WalletPage() {
   if (!showBanner === undefined) return null;
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 pb-8 space-y-8 animate-in fade-in duration-300">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Wallet & Payouts</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Securely manage your earnings and withdraw funds to your bank account.</p>
+          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">Wallet & Payouts</h1>
+          <p className="text-muted-foreground mt-1 text-sm font-medium">Securely manage your earnings and withdraw funds to your bank account.</p>
         </div>
       </div>
         {showBanner && (
-          <Card className="border-0 bg-gradient-to-r from-blue-500/10 via-primary/5 to-transparent shadow-sm overflow-hidden relative">
+          <Card className="border border-blue-500/10 bg-gradient-to-r from-blue-500/10 via-primary/5 to-transparent shadow-sm overflow-hidden relative rounded-2xl">
             <Button 
               variant="ghost" 
               size="icon" 

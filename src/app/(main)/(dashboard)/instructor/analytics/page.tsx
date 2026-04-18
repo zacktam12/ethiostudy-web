@@ -119,14 +119,14 @@ export default function PerformanceAnalysisPage() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 pb-8 space-y-8 animate-in fade-in duration-300">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in duration-300">
       
       {/* 1️⃣ Page Header with Enhanced Actions */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Performance Analysis</h1>
-            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+            <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">Performance Analysis</h1>
+            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 uppercase tracking-widest font-bold text-[10px]">
               <Activity className="h-3 w-3 mr-1" />
               Live Data
             </Badge>
