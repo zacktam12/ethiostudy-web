@@ -143,7 +143,7 @@ export function BadgesTab() {
                     <p className="text-sm text-muted-foreground mb-4">Completed: {cert.completedAt}</p>
                     
                     <div className="flex items-center gap-3 mb-6">
-                      <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200 uppercase text-[10px] tracking-wider font-bold px-2 py-0.5">
+                      <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200 uppercase text-xs tracking-wider font-bold px-2 py-0.5">
                         Verified
                       </Badge>
                       <span className="text-xs text-muted-foreground uppercase tracking-wider">

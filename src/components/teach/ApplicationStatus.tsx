@@ -304,7 +304,7 @@ export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusPr
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <p className="font-medium text-sm leading-none pt-1">Application Submitted</p>
-              <Badge variant="outline" className="text-[10px] py-0 h-5">
+              <Badge variant="outline" className="text-xs py-0 h-5">
                 Completed
               </Badge>
             </div>
@@ -377,7 +377,7 @@ export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusPr
                 </p>
                 <Badge 
                   variant={isApproved ? "default" : "destructive"}
-                  className="text-[10px] py-0 h-5"
+                  className="text-xs py-0 h-5"
                 >
                   {isApproved ? "Approved" : "Rejected"}
                 </Badge>
@@ -403,7 +403,7 @@ export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusPr
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <p className="font-medium text-sm leading-none pt-1">Instructor Account Activated</p>
-                <Badge variant="outline" className="text-[10px] py-0 h-5 bg-green-500/10 text-green-600 border-green-200">
+                <Badge variant="outline" className="text-xs py-0 h-5 bg-green-500/10 text-green-600 border-green-200">
                   Active
                 </Badge>
               </div>
@@ -432,7 +432,7 @@ export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusPr
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <p className="font-medium text-sm leading-none pt-1">Decision</p>
-                <Badge variant="secondary" className="text-[10px] py-0 h-5">
+                <Badge variant="secondary" className="text-xs py-0 h-5">
                   Pending
                 </Badge>
               </div>

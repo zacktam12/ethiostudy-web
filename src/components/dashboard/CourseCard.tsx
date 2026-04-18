@@ -80,7 +80,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
       </div>
 
       <div className="pt-2 flex flex-col flex-1">
-        <h3 className="text-[15px] font-bold text-foreground line-clamp-2 leading-tight mb-1 group-hover:text-primary">
+        <h3 className="text-base font-bold text-foreground line-clamp-2 leading-tight mb-1 group-hover:text-primary">
           {course.title}
         </h3>
         <p className="text-xs text-muted-foreground mb-1 line-clamp-1">{course.instructor}</p>
