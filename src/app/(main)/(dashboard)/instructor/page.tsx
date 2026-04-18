@@ -119,13 +119,13 @@ export default function InstructorDashboard() {
 
   return (
     <RoleGuard allowedRoles={["TEACHER", "INSTRUCTOR"]}>
-      <div className="space-y-6 pb-12 w-full mx-auto px-2 animate-in fade-in">
+      <div className="space-y-10 pb-16 pt-8 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-in fade-in">
         
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard Overview</h1>
-            <p className="text-muted-foreground mt-1">Here is an overview of your performance and courses.</p>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">Dashboard Overview</h1>
+            <p className="text-muted-foreground mt-1 font-medium">Here is an overview of your performance and courses.</p>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3">
             {/* Period Dropdown Selector */}
@@ -176,70 +176,80 @@ export default function InstructorDashboard() {
 
         {/* Overview Stats Cards */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className=" pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+          <Card className="pt-6 border-border/50 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md hover:border-primary/30 transition-all duration-300 bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
+              <CardTitle className="text-sm font-bold text-muted-foreground">Total Revenue</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalRevenue)}</div>
-              <p className={`text-xs ${comparison.revenueGrowthRate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-medium mt-1 flex items-center`}>
-                <TrendingUpIcon className={`h-3 w-3 mr-1 ${comparison.revenueGrowthRate < 0 && 'rotate-180'}`} />
-                {comparison.revenueGrowthRate > 0 ? '+' : ''}{comparison.revenueGrowthRate}% vs last period
-              </p>
+              <div className="text-3xl font-extrabold text-foreground tracking-tight">{formatCurrency(stats.totalRevenue)}</div>
+              <div className="flex items-center mt-2.5">
+                <Badge variant="outline" className={`${comparison.revenueGrowthRate >= 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'} text-[10px] font-bold tracking-widest uppercase`}>
+                  <TrendingUpIcon className={`h-3 w-3 mr-1.5 ${comparison.revenueGrowthRate < 0 && 'rotate-180'}`} />
+                  {comparison.revenueGrowthRate > 0 ? '+' : ''}{comparison.revenueGrowthRate}% vs last period
+                </Badge>
+              </div>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-green-500 rounded-lg flex items-center justify-center">
-              <DollarSign className="h-5 w-5" />
+            <div className="absolute right-6 top-6 p-3 text-emerald-600 bg-emerald-500/10 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3">
+              <DollarSign className="h-6 w-6" />
             </div>
           </Card> 
 
-          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+          <Card className="pt-6 border-border/50 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md hover:border-primary/30 transition-all duration-300 bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Enrollments</CardTitle>
+              <CardTitle className="text-sm font-bold text-muted-foreground">Total Enrollments</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">{formatNumber(stats.totalEnrollments)}</div>
-              <p className={`text-xs ${comparison.enrollmentGrowthRate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-medium mt-1 flex items-center`}>
-                 <TrendingUpIcon className={`h-3 w-3 mr-1 ${comparison.enrollmentGrowthRate < 0 && 'rotate-180'}`} />
-                 {comparison.enrollmentGrowthRate > 0 ? '+' : ''}{comparison.enrollmentGrowthRate}% vs last period
-              </p>
+              <div className="text-3xl font-extrabold text-foreground tracking-tight">{formatNumber(stats.totalEnrollments)}</div>
+              <div className="flex items-center mt-2.5">
+                <Badge variant="outline" className={`${comparison.enrollmentGrowthRate >= 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'} text-[10px] font-bold tracking-widest uppercase`}>
+                  <TrendingUpIcon className={`h-3 w-3 mr-1.5 ${comparison.enrollmentGrowthRate < 0 && 'rotate-180'}`} />
+                  {comparison.enrollmentGrowthRate > 0 ? '+' : ''}{comparison.enrollmentGrowthRate}% vs last period
+                </Badge>
+              </div>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-blue-500 rounded-lg flex items-center justify-center">
-              <TrendingUp className="h-5 w-5" />
+            <div className="absolute right-6 top-6 p-3 text-blue-600 bg-blue-500/10 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3">
+              <TrendingUp className="h-6 w-6" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+          <Card className="pt-6 border-border/50 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md hover:border-primary/30 transition-all duration-300 bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Active Students</CardTitle>
+              <CardTitle className="text-sm font-bold text-muted-foreground">Active Students</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">{formatNumber(stats.totalStudents)}</div>
-              <p className="text-xs text-muted-foreground font-medium mt-1 flex items-center">
-                  Total unique students
-              </p>
+              <div className="text-3xl font-extrabold text-foreground tracking-tight">{formatNumber(stats.totalStudents)}</div>
+              <div className="flex items-center mt-2.5">
+                  <Badge variant="outline" className="bg-muted text-muted-foreground border-border/50 text-[10px] font-bold tracking-widest uppercase">
+                    Total unique students
+                  </Badge>
+              </div>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-purple-500 rounded-lg flex items-center justify-center">
-              <Users className="h-5 w-5" />
+            <div className="absolute right-6 top-6 p-3 text-purple-600 bg-purple-500/10 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3">
+              <Users className="h-6 w-6" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+          <Card className="pt-6 border-border/50 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md hover:border-primary/30 transition-all duration-300 bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Avg. Rating</CardTitle>
+              <CardTitle className="text-sm font-bold text-muted-foreground">Avg. Rating</CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <div className="text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-3">
                 {stats.averageRating.toFixed(1)} 
-                <span className="flex gap-0.5">
+                <span className="flex gap-1 mt-0.5">
                   {Array(5).fill(0).map((_, i) => (
-                    <Star key={i} className={`h-3.5 w-3.5 ${i < Math.floor(stats.averageRating) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/20'}`} />
+                    <Star key={i} className={`h-4 w-4 ${i < Math.floor(stats.averageRating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/20'}`} />
                   ))}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1 font-medium">Across all courses</p>
+              <div className="flex items-center mt-2.5">
+                  <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-[10px] font-bold tracking-widest uppercase">
+                    Across all courses
+                  </Badge>
+              </div>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-amber-600 bg-amber-500/10 rounded-xl flex items-center justify-center border border-amber-500/10 group-hover:scale-110 transition-transform duration-300">
-              <Star className="h-5 w-5 fill-amber-500" />
+            <div className="absolute right-6 top-6 p-3 text-amber-600 bg-amber-500/10 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3">
+              <Star className="h-6 w-6 fill-amber-500/20" />
             </div>
           </Card>
         </div>
@@ -248,14 +258,14 @@ export default function InstructorDashboard() {
         <div className="grid gap-6 md:grid-cols-7 lg:grid-cols-8">
           
           {/* Earnings Chart */}
-<Card className="pt-6 md:col-span-4 lg:col-span-5 border-border/50 shadow-sm bg-card text-card-foreground hover:shadow-md transition-shadow">
+<Card className="pt-6 md:col-span-4 lg:col-span-5 border-border/50 rounded-2xl shadow-sm bg-card text-card-foreground hover:shadow-md transition-shadow">
   <CardHeader className="flex flex-row items-center justify-between pb-2">
     <div className="space-y-1">
       <div className="flex items-center gap-2">
-        <div className="p-1.5 rounded-md bg-primary/10">
+        <div className="p-2 rounded-xl bg-primary/10">
           <TrendingUp className="h-4 w-4 text-primary" />
         </div>
-        <CardTitle className="text-lg font-semibold text-foreground">Earnings Overview</CardTitle>
+        <CardTitle className="text-lg font-extrabold text-foreground">Earnings Overview</CardTitle>
       </div>
       <p className="text-sm text-muted-foreground/80 ml-8">
         Income from the last {chartPeriod.toLowerCase()}
@@ -366,39 +376,39 @@ export default function InstructorDashboard() {
 </Card>
 
           {/* Recent Feedback List */}
-          <Card className="pt-6 md:col-span-3 lg:col-span-3 border-border shadow-sm flex flex-col bg-card text-card-foreground">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg font-semibold text-foreground">Recent Feedback</CardTitle>
-              <Button variant="ghost" size="sm" className="text-xs text-primary hover:text-primary/80 hover:bg-primary/5 h-8 px-2 font-medium">
+          <Card className="pt-6 md:col-span-3 lg:col-span-3 border-border/50 rounded-2xl shadow-sm flex flex-col bg-card text-card-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-border/30 mx-6 px-0 mb-4">
+              <CardTitle className="text-lg font-extrabold text-foreground">Recent Feedback</CardTitle>
+              <Button variant="ghost" size="sm" className="text-xs text-primary hover:text-primary/80 hover:bg-primary/5 h-8 px-3 rounded-full font-bold">
                 View All
               </Button>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto px-6 pb-6">
-              <div className="space-y-6 mt-2">
+              <div className="space-y-5">
                 {recentFeedback.length > 0 ? (
                   recentFeedback.map((feedback) => (
-                    <div key={feedback.id} className="flex gap-4 group">
-                      <Avatar className="h-10 w-10 border border-border/50 shadow-sm shrink-0">
+                    <div key={feedback.id} className="flex gap-4 group p-3 -mx-3 rounded-xl hover:bg-muted/30 transition-colors cursor-pointer">
+                      <Avatar className="h-10 w-10 border border-border/50 shadow-sm shrink-0 rounded-xl">
                         <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${feedback.student}`} alt={feedback.student} />
-                        <AvatarFallback className="bg-primary/10 text-primary font-medium">
+                        <AvatarFallback className="bg-primary/10 text-primary font-bold rounded-xl">
                           {feedback.student.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <div className="space-y-1 w-full min-w-0">
                         <div className="flex items-center justify-between">
-                          <p className="text-sm font-semibold leading-none text-foreground truncate group-hover:text-primary transition-colors">
+                          <p className="text-sm font-bold leading-none text-foreground truncate group-hover:text-primary transition-colors">
                             {feedback.student}
                           </p>
                           <div className="flex gap-0.5 ml-2 shrink-0">
                              {Array(5).fill(0).map((_, i) => (
-                               <Star key={i} className={`h-3 w-3 ${i < feedback.rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/20'}`} />
+                               <Star key={i} className={`h-3 w-3 ${i < feedback.rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/20'}`} />
                              ))}
                           </div>
                         </div>
-                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed italic">
-                          "{feedback.comment}"
+                        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed font-medium">
+                          &ldquo;{feedback.comment}&rdquo;
                         </p>
-                        <p className="text-[10px] text-muted-foreground/70 mt-1 truncate font-medium">
+                        <p className="text-[10px] text-muted-foreground/70 mt-1 truncate font-bold uppercase tracking-widest">
                           {feedback.course} • {feedback.time}
                         </p>
                       </div>
@@ -416,18 +426,15 @@ export default function InstructorDashboard() {
         </div>
 
         {/* Course Table Section */}
-<Card className="pt-6 border-border/50 shadow-sm bg-card text-card-foreground hover:shadow-md transition-all duration-300">
-  <CardHeader className="flex flex-row items-center justify-between px-6 pb-4">
+<Card className="pt-6 border-border/50 rounded-2xl shadow-sm bg-card text-card-foreground hover:shadow-md transition-all duration-300">
+  <CardHeader className="flex flex-row items-center justify-between px-6 pb-6 border-b border-border/30 mb-2">
     <div className="space-y-1">
       <div className="flex items-center gap-2">
-        <div className="p-1.5 rounded-md bg-blue-500/10">
-          <BookOpen className="h-4 w-4 text-blue-500" />
+        <div className="p-2 rounded-xl bg-blue-500/10">
+          <BookOpen className="h-4 w-4 text-blue-600" />
         </div>
-        <CardTitle className="text-lg font-semibold text-foreground">Your Recent Courses</CardTitle>
+        <CardTitle className="text-lg font-extrabold text-foreground">Your Recent Courses</CardTitle>
       </div>
-      <p className="text-xs text-muted-foreground/80 ml-8">
-        Manage and track your course performance
-      </p>
     </div>
 
     <div className="flex items-center gap-3">
@@ -456,8 +463,8 @@ export default function InstructorDashboard() {
 
       <div className="flex items-center gap-1">
         <Link href="/instructor/courses/create">
-        <Button size="sm" className="h-8 gap-1 bg-primary hover:bg-primary/90 text-xs font-medium">
-          <Plus className="h-3.5 w-3.5" />
+        <Button size="sm" className="h-9 gap-2 bg-primary hover:bg-primary/90 rounded-full px-5 text-sm font-bold shadow-sm">
+          <Plus className="h-4 w-4" />
           New Course
         </Button>
         </Link>
