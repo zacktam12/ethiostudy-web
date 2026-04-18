@@ -159,7 +159,7 @@ export function DashboardHero() {
   const activeSlide = visibleSlides[currentSlide] || visibleSlides[0];
 
   return (
-    <div className="relative overflow-hidden rounded-2xl h-[380px] bg-background border border-border shadow-sm">
+    <div className="relative overflow-hidden rounded-sm h-[380px] bg-background border border-border shadow-none">
       <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={activeSlide.id}
@@ -210,7 +210,7 @@ export function DashboardHero() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <Button 
                   size="default" 
-                  className="bg-white text-indigo-950 hover:bg-white/90 font-semibold shadow-lg border-0"
+                  className="bg-white text-indigo-950 hover:bg-white/90 font-semibold shadow-none border-0 rounded-sm"
                   asChild
                 >
                   <Link href={activeSlide.ctaLink || '/courses'}>
@@ -223,7 +223,7 @@ export function DashboardHero() {
                 <Button 
                   size="default" 
                   variant="outline" 
-                  className="bg-transparent border-white/30 text-white hover:bg-white/10 hover:border-white/50"
+                  className="bg-transparent border-white/30 text-white hover:bg-white/10 hover:border-white/50 rounded-sm"
                   asChild
                 >
                   <Link href="/courses">
@@ -246,7 +246,7 @@ export function DashboardHero() {
               key={index}
               onClick={() => handleDotClick(index)}
               className={cn(
-                "h-1.5 rounded-full transition-all duration-300",
+                "h-1.5 rounded-sm transition-all duration-300",
                 index === currentSlide 
                   ? "w-8 bg-white" 
                   : "w-2 bg-white/40 hover:bg-white/60"
@@ -264,7 +264,7 @@ export function DashboardHero() {
               setDirection(-1);
               setCurrentSlide((prev) => (prev - 1 + visibleSlides.length) % visibleSlides.length);
             }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 h-10 w-10 rounded-full bg-black/10 backdrop-blur-sm flex items-center justify-center text-white/70 hover:bg-black/20 hover:text-white transition-all"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 h-10 w-10 rounded-sm bg-black/10 backdrop-blur-sm flex items-center justify-center text-white/70 hover:bg-black/20 hover:text-white transition-all"
           >
             <ChevronRight className="h-5 w-5 rotate-180" />
           </button>
@@ -274,7 +274,7 @@ export function DashboardHero() {
               setDirection(1);
               setCurrentSlide((prev) => (prev + 1) % visibleSlides.length);
             }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 h-10 w-10 rounded-full bg-black/10 backdrop-blur-sm flex items-center justify-center text-white/70 hover:bg-black/20 hover:text-white transition-all"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 h-10 w-10 rounded-sm bg-black/10 backdrop-blur-sm flex items-center justify-center text-white/70 hover:bg-black/20 hover:text-white transition-all"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
