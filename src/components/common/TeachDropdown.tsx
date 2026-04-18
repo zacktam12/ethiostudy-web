@@ -28,7 +28,11 @@ const BENEFITS = [
   },
 ];
 
-export function TeachDropdown() {
+interface TeachDropdownProps {
+  label?: string;
+}
+
+export function TeachDropdown({ label = "Teach on EthioStudy" }: TeachDropdownProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -50,7 +54,7 @@ export function TeachDropdown() {
         onMouseEnter={() => setIsOpen(true)}
         className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
       >
-        Teach on EthioStudy
+        {label}
         <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 

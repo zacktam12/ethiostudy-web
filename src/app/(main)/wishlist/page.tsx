@@ -148,7 +148,7 @@ function WishlistContent() {
           </div>
           
           {wishlistCount > 0 && (
-            <Button variant="outline" asChild className="gap-2">
+            <Button variant="outline" asChild className="gap-2 rounded-sm">
               <Link href="/courses">
                 <Plus className="h-4 w-4" />
                 Add More
@@ -162,7 +162,7 @@ function WishlistContent() {
       {wishlistCount > 0 ? (
         <>
           <div className="mb-8">
-            <Card className="p-6 bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+            <Card className="p-6 rounded-sm shadow-none bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
                   <h3 className="font-semibold mb-1">Ready to learn?</h3>
@@ -170,7 +170,7 @@ function WishlistContent() {
                     Start your learning journey with courses you're interested in
                   </p>
                 </div>
-                <Button asChild>
+                <Button asChild className="rounded-sm">
                   <Link href="/courses">
                     <ShoppingBag className="h-4 w-4 mr-2" />
                     Browse All Courses
@@ -201,7 +201,7 @@ function WishlistContent() {
         </>
       ) : (
         <div className="text-center py-16">
-          <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center mx-auto mb-6">
+          <div className="h-20 w-20 rounded-sm border border-border bg-muted flex items-center justify-center mx-auto mb-6">
             <Heart className="h-10 w-10 text-muted-foreground" />
           </div>
           <h2 className="text-2xl font-bold mb-3">Your wishlist is empty</h2>
@@ -209,10 +209,10 @@ function WishlistContent() {
             Save courses you're interested in to find them easily later
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="rounded-sm">
               <Link href="/courses">Browse Courses</Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild className="rounded-sm">
               <Link href="/courses?filter=popular">View Popular</Link>
             </Button>
           </div>

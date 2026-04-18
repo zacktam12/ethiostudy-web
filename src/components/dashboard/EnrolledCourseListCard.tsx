@@ -35,15 +35,15 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
     : "bg-gray-200";
 
   return (
-    <Card className="p-4 hover:border-primary/50 transition-colors group">
-      <div className="flex flex-col sm:flex-row gap-4">
+    <div className="bg-card p-4 rounded-2xl border border-border/50 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300 group">
+      <div className="flex flex-col sm:flex-row gap-5">
         {/* Image */}
-        <div className="relative w-full sm:w-48 aspect-video rounded-lg overflow-hidden bg-muted">
+        <div className="relative w-full sm:w-56 lg:w-64 aspect-video rounded-xl overflow-hidden bg-muted/30">
           <CourseImage
             src={course.thumbnailUrl}
             alt={course.title}
             fill
-            className="object-cover"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, 300px"
           />
           <div className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors flex items-center justify-center">
@@ -54,12 +54,12 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
            <Button
             variant="secondary"
             size="icon"
-            className="absolute top-2 right-2 h-7 w-7 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-all opacity-0 group-hover:opacity-100 scale-90 hover:scale-100"
+            className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/90 backdrop-blur-md shadow-sm hover:bg-background transition-all opacity-0 group-hover:opacity-100 border border-border/50"
             onClick={handleWishlistToggle}
           >
             <Heart
-              className={`h-3.5 w-3.5 ${
-                isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"
+              className={`h-4 w-4 transition-colors ${
+                isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground hover:text-red-500"
               }`}
             />
             <span className="sr-only">Toggle Wishlist</span>
@@ -68,21 +68,21 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
 
         {/* Content */}
         <div className="flex-1 flex flex-col gap-4">
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className={`text-xs font-medium px-2 py-1 rounded-full ${course.categoryColor || 'bg-primary/10 text-primary'}`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full ${course.categoryColor || 'bg-primary/10 text-primary'}`}>
                     {course.category}
                   </span>
                   {course.progress === 100 && (
-                    <span className="text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700">
+                    <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400">
                       Completed
                     </span>
                   )}
                 </div>
                 <Link href={`/courses/${course.id}`}>
-                  <h3 className="font-semibold text-lg hover:text-primary transition-colors">
+                  <h3 className="font-extrabold text-xl leading-snug group-hover:text-primary transition-colors line-clamp-2">
                     {course.title}
                   </h3>
                 </Link>
@@ -118,7 +118,7 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
                 </>
               )}
             </div>
-            <Button asChild className="w-full sm:w-auto">
+            <Button asChild className="w-full sm:w-auto rounded-xl font-bold transition-all hover:-translate-y-0.5 shadow-sm">
               <Link href={learnUrl}>
                 {course.progress === 100 ? (
                   <>
@@ -138,6 +138,6 @@ export function EnrolledCourseListCard({ course }: EnrolledCourseListCardProps) 
           </div>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

@@ -167,25 +167,23 @@ export default function StudentDashboardPage() {
 
   return (
     <RoleGuard allowedRoles={['STUDENT', 'TEACHER', 'INSTRUCTOR']}>
-    <div className="space-y-10 px-8 max-w-7xl mx-auto pb-10">
+    <div className="space-y-12 px-8 max-w-7xl mx-auto pb-16 pt-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2 text-foreground">
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight flex items-center gap-2 text-foreground">
              Welcome back, {user?.name}!
           </h1>
         </div>
-        <Card className="border-none shadow-sm bg-card pt-6">
-            <CardContent className="flex items-center space-x-4 px-4">
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <CheckCircle2 className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                    <p className="text-xs font-semibold text-primary uppercase tracking-wider">Completed</p>
-                    <p className="text-lg font-bold text-foreground">{completedCount} Courses</p>
-                </div>
-            </CardContent>
-        </Card>
+        <div className="bg-card border border-border/50 rounded-2xl shadow-sm px-6 py-4 flex items-center gap-5 hover:border-primary/30 transition-colors">
+            <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <CheckCircle2 className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+                <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-0.5">Completed</p>
+                <p className="text-xl font-extrabold text-foreground leading-none">{completedCount} <span className="text-muted-foreground text-sm font-semibold">Courses</span></p>
+            </div>
+        </div>
       </div>
 
       {/* Hero Section / Onboarding */}
@@ -217,17 +215,17 @@ export default function StudentDashboardPage() {
         </div>
       )}
       
-       <div className="text-xl font-bold text-foreground pt-6">What to learn next</div>
+
       
 
-       <div className="space-y-4">
-        <h2 className="text-xl font-bold text-foreground">Topics recommended for you</h2>
+        <div className="space-y-6 pt-10 border-t border-border/50">
+        <h2 className="text-2xl font-extrabold text-foreground tracking-tight">Topics recommended for you</h2>
         <div className="flex flex-wrap gap-3">
             {categories.slice(0, 10).map((category) => (
                 <Button 
                     key={category.id} 
                     variant="outline" 
-                    className="h-12 px-6 text-base font-semibold border-border hover:border-foreground hover:bg-accent/50 text-foreground"
+                    className="h-11 px-6 text-sm font-bold border-border/50 hover:border-primary/50 hover:bg-primary/5 hover:text-primary text-foreground rounded-full transition-all"
                     onClick={() => router.push(`/courses?category=${category.slug}`)}
                 >
                     {category.name}
@@ -235,8 +233,8 @@ export default function StudentDashboardPage() {
             ))}
             {categories.length > 10 && (
                 <Button 
-                    variant="ghost" 
-                    className="h-12 w-12 rounded-full border border-border p-0 text-muted-foreground hover:text-foreground"
+                    variant="outline" 
+                    className="h-11 w-11 rounded-full border-border/50 p-0 text-muted-foreground hover:text-primary hover:border-primary/50 hover:bg-primary/5 transition-all"
                     onClick={() => router.push('/courses')}
                 >
                     <ChevronRight className="h-6 w-6" />
@@ -247,8 +245,8 @@ export default function StudentDashboardPage() {
 
 
       {recommendedCourses.length > 0 && (
-        <div className="space-y-4">
-            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+        <div className="space-y-6 pt-10 border-t border-border/50">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
                 Recommended For you
             </h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -262,8 +260,8 @@ export default function StudentDashboardPage() {
 
 
        {trendingCourses.length > 0 && (
-        <div className="space-y-4">
-            <h2 className="text-xl font-bold text-foreground">Trending courses</h2>
+        <div className="space-y-6 pt-10 border-t border-border/50">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground">Trending courses</h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {trendingCourses.map((course: Course) => (
                 <CourseCard key={course.id} course={mapToCardProps(course)} />
