@@ -25,34 +25,34 @@ export default function WhyEthioStudy() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl font-serif mb-6">
-              Why EthioStudy for Your Career Growth?
+            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground mb-8">
+              Why EthioStudy for <span className="text-primary">Your</span> Career Growth?
             </h2>
-            <p className="text-lg text-gray-700 mb-10">
+            <p className="text-lg text-muted-foreground mb-12 font-medium leading-relaxed">
               We provide a clear pathway for skill acquisition and career advancement, tailored for the Ethiopian professional landscape.
             </p>
             <dl className="mt-10 space-y-8">
               {features.map((feature) => (
-                <div key={feature.name} className="relative pl-12">
-                  <dt className="text-lg font-bold leading-7 text-foreground mb-1">
-                    <div className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
-                      <feature.icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                <div key={feature.name} className="relative pl-14">
+                  <dt className="text-xl font-extrabold leading-7 text-foreground mb-2">
+                    <div className="absolute left-0 top-1 flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/5 shadow-sm border border-primary/10">
+                      <feature.icon className="h-5 w-5 text-primary" aria-hidden="true" />
                     </div>
                     {feature.name}
                   </dt>
-                  <dd className="text-base leading-7 text-gray-700">
+                  <dd className="text-base font-medium leading-7 text-muted-foreground">
                     {feature.description}
                   </dd>
                 </div>
               ))}
             </dl>
           </div>
-          <div className="relative aspect-square md:aspect-[4/3] w-full">
+          <div className="relative aspect-square md:aspect-[4/3] w-full shadow-2xl rounded-[40px] overflow-hidden border-8 border-muted/30">
              <Image
                 src="/images/why_ethiostudy.png"
                 alt="Students studying"
                 fill
-                className="object-cover object-center"
+                className="object-cover object-center transition-transform duration-700 hover:scale-110"
                 sizes="(max-width: 1024px) 100vw, 600px"
               />
           </div>
