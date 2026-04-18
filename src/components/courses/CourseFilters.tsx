@@ -64,7 +64,7 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-foreground">
+        <h2 className="text-xl lg:text-2xl font-extrabold text-foreground tracking-tight">
             {totalResults} Courses Found
         </h2>
 
@@ -108,11 +108,11 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Categories */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-none border-foreground border h-12 px-4 font-bold hover:bg-gray-100 bg-background text-foreground">
+                    <Button variant="outline" className="rounded-full border-border/50 border h-11 px-6 font-bold hover:bg-muted/50 bg-card text-foreground shadow-sm">
                         Explore Topics <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-56 max-h-[300px] overflow-y-auto">
+                <DropdownMenuContent align="start" className="w-56 max-h-[300px] overflow-y-auto rounded-2xl">
                     <DropdownMenuLabel>Categories</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {categories?.map((cat) => (
@@ -130,11 +130,11 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Level */}
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-none border-foreground border h-12 px-4 font-bold hover:bg-gray-100 bg-background text-foreground">
+                    <Button variant="outline" className="rounded-full border-border/50 border h-11 px-6 font-bold hover:bg-muted/50 bg-card text-foreground shadow-sm">
                         Learning Journey <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuContent align="start" className="w-56 rounded-2xl">
                     <DropdownMenuLabel>Level</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {LEVELS.map((lvl) => (
@@ -152,11 +152,11 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
             {/* Ratings */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-none border-foreground border h-12 px-4 font-bold hover:bg-gray-100 bg-background text-foreground">
+                    <Button variant="outline" className="rounded-full border-border/50 border h-11 px-6 font-bold hover:bg-muted/50 bg-card text-foreground shadow-sm">
                         Star Ratings <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuContent align="start" className="w-56 rounded-2xl">
                     <DropdownMenuLabel>Ratings</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {RATINGS.map((rating) => (
@@ -174,11 +174,11 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
              {/* Price */}
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="rounded-none border-foreground border h-12 px-4 font-bold hover:bg-gray-100 bg-background text-foreground">
+                    <Button variant="outline" className="rounded-full border-border/50 border h-11 px-6 font-bold hover:bg-muted/50 bg-card text-foreground shadow-sm">
                         Price Range <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuContent align="start" className="w-56 rounded-2xl">
                     <DropdownMenuLabel>Price</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {PRICE_RANGES.map((p) => (
