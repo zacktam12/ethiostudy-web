@@ -9,6 +9,7 @@ import { EnhancedSearchInput } from './EnhancedSearchInput';
 import { ExploreDropdown } from './ExploreDropdown';
 import { TeachDropdown } from './TeachDropdown';
 import { ProgramsDropdown } from './ProgramsDropdown';
+import { MyLearningDropdown } from './MyLearningDropdown';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import ProfileMenu from './ProfileMenu';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
@@ -84,16 +85,16 @@ export default function Header() {
                                         <Link href="/student">Student</Link>
                                       </Button>
                                    ) : (
-                                      <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground" onClick={() => setViewMode('teacher')}>
-                                        <Link href={isInstructor ? "/instructor" : "/teacher-apply"}>
-                                            {isInstructor ? "Instructor" : "Become an Expert"}
-                                        </Link>
-                                      </Button>
+                                      isInstructor ? (
+                                        <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground" onClick={() => setViewMode('teacher')}>
+                                          <Link href="/instructor">Instructor</Link>
+                                        </Button>
+                                      ) : (
+                                        <TeachDropdown label="Become an Expert" />
+                                      )
                                    )}
                                    {!isInstructorView && (
-                                     <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-                                        <Link href="/my-learning">My Learning</Link>
-                                     </Button>
+                                     <MyLearningDropdown />
                                    )}
                                 </>
                              )}
