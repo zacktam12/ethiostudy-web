@@ -96,7 +96,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
           name={`sections.${sectionIndex}.lessons.${lessonIndex}.title`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">Title</FormLabel>
+              <FormLabel className="text-xs uppercase tracking-wider font-bold text-muted-foreground">Title</FormLabel>
               <FormControl>
                 <Input 
                   placeholder="Lecture title" 
@@ -120,7 +120,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
           name={`sections.${sectionIndex}.lessons.${lessonIndex}.description`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">Short Description (Optional)</FormLabel>
+              <FormLabel className="text-xs uppercase tracking-wider font-bold text-muted-foreground">Short Description (Optional)</FormLabel>
               <FormControl>
                 <Textarea 
                   placeholder="Brief summary of this lesson..." 
@@ -147,7 +147,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                 <FormLabel className="text-sm font-medium flex items-center gap-2 mb-0">
                    <Eye className="w-4 h-4 text-primary" /> Free Preview
                 </FormLabel>
-                <p className="text-[10px] text-muted-foreground">Allow students to watch for free</p>
+                <p className="text-xs text-muted-foreground">Allow students to watch for free</p>
               </div>
               <FormControl>
                 <Switch
