@@ -33,7 +33,7 @@ export default function TeacherProfilePage() {
 
   return (
     <AuthGuard>
-    <div className="space-y-6">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in duration-300">
       <ProfileHero user={user} />
       
       <Tabs defaultValue="profile" className="space-y-6">
