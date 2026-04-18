@@ -127,11 +127,11 @@ function WishlistContent() {
   const wishlistCount = wishlist.length;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in duration-300">
       {/* Header */}
       <div className="mb-8">
-        <div className="flex items-center gap-2 mb-4">
-          <Button variant="ghost" size="sm" asChild className="gap-2">
+        <div className="flex items-center gap-2 mb-6">
+          <Button variant="ghost" size="sm" asChild className="gap-2 rounded-full font-bold hover:bg-muted/50">
             <Link href="/courses">
               <ArrowLeft className="h-4 w-4" />
               Back to Courses
@@ -139,16 +139,16 @@ function WishlistContent() {
           </Button>
         </div>
         
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Wishlist</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight mb-2">Wishlist</h1>
+            <p className="text-muted-foreground font-medium">
               {wishlistCount} {wishlistCount === 1 ? 'course' : 'courses'} saved for later
             </p>
           </div>
           
           {wishlistCount > 0 && (
-            <Button variant="outline" asChild className="gap-2 rounded-sm">
+            <Button variant="outline" asChild className="gap-2 rounded-full px-6 font-bold shadow-sm border-border/50 hover:bg-muted/30">
               <Link href="/courses">
                 <Plus className="h-4 w-4" />
                 Add More
@@ -162,15 +162,15 @@ function WishlistContent() {
       {wishlistCount > 0 ? (
         <>
           <div className="mb-8">
-            <Card className="p-6 rounded-sm shadow-none bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+            <Card className="p-6 rounded-2xl shadow-sm bg-gradient-to-r from-primary/5 via-primary/10 to-transparent border border-primary/20">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
-                  <h3 className="font-semibold mb-1">Ready to learn?</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Start your learning journey with courses you're interested in
+                  <h3 className="text-lg font-extrabold tracking-tight mb-1">Ready to learn?</h3>
+                  <p className="text-sm text-foreground/80 font-medium leading-relaxed max-w-xl">
+                    Start your learning journey by dropping these courses into your active learning rotation.
                   </p>
                 </div>
-                <Button asChild className="rounded-sm">
+                <Button asChild className="rounded-full px-6 font-bold shadow-sm hover:-translate-y-0.5 transition-transform bg-primary hover:bg-primary/90 text-primary-foreground">
                   <Link href="/courses">
                     <ShoppingBag className="h-4 w-4 mr-2" />
                     Browse All Courses
@@ -185,34 +185,34 @@ function WishlistContent() {
           </div>
 
           {/* Clear Wishlist Option */}
-          <div className="mt-12 pt-8 border-t">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="mt-12 pt-8 border-t border-border/50">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-muted/20 p-6 rounded-2xl border border-dashed border-border/50">
               <div>
-                <h3 className="font-semibold mb-1">Manage your wishlist</h3>
-                <p className="text-sm text-muted-foreground">
+                <h3 className="font-bold mb-1">Manage your wishlist</h3>
+                <p className="text-sm text-muted-foreground font-medium">
                   Courses are automatically removed when you enroll
                 </p>
               </div>
-              <Button variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50">
+              <Button variant="outline" className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-border/50 rounded-full px-6 font-bold">
                 Clear All
               </Button>
             </div>
           </div>
         </>
       ) : (
-        <div className="text-center py-16">
-          <div className="h-20 w-20 rounded-sm border border-border bg-muted flex items-center justify-center mx-auto mb-6">
-            <Heart className="h-10 w-10 text-muted-foreground" />
+        <div className="text-center py-20 bg-muted/10 border border-dashed border-border rounded-3xl mt-8">
+          <div className="h-24 w-24 rounded-3xl border border-border/50 bg-background flex items-center justify-center mx-auto mb-8 shadow-sm">
+            <Heart className="h-12 w-12 text-muted-foreground/40" />
           </div>
-          <h2 className="text-2xl font-bold mb-3">Your wishlist is empty</h2>
-          <p className="text-muted-foreground max-w-md mx-auto mb-8">
-            Save courses you're interested in to find them easily later
+          <h2 className="text-3xl font-extrabold tracking-tight mb-3">Your wishlist is empty</h2>
+          <p className="text-muted-foreground font-medium max-w-md mx-auto mb-10 leading-relaxed">
+            Save courses you're interested in to easily find and start learning them later!
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button asChild size="lg" className="rounded-sm">
+            <Button asChild size="lg" className="rounded-full px-8 font-bold shadow-sm hover:-translate-y-0.5 transition-all">
               <Link href="/courses">Browse Courses</Link>
             </Button>
-            <Button variant="outline" asChild className="rounded-sm">
+            <Button variant="outline" asChild size="lg" className="rounded-full px-8 font-bold border-border/50 shadow-sm hover:bg-muted/30">
               <Link href="/courses?filter=popular">View Popular</Link>
             </Button>
           </div>
@@ -221,13 +221,13 @@ function WishlistContent() {
 
       {/* Recommendations */}
       {recommendedCourses.length > 0 && (
-        <div className="mt-16 pt-12 border-t">
-          <div className="flex items-center justify-between mb-6">
+        <div className="mt-16 pt-12 border-t border-border/50">
+          <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-bold">You Might Also Like</h2>
-              <p className="text-muted-foreground">Based on your interests</p>
+              <h2 className="text-2xl lg:text-3xl font-extrabold tracking-tight">You Might Also Like</h2>
+              <p className="text-muted-foreground font-medium mt-1">Based on your interests</p>
             </div>
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" size="sm" asChild className="rounded-full font-bold hover:bg-muted/50">
               <Link href="/courses">View all</Link>
             </Button>
           </div>
