@@ -52,12 +52,12 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
         {/* Badges */}
         <div className="absolute left-3 top-3 flex flex-col gap-1.5 items-start">
           {course.isBestseller && (
-            <div className="bg-yellow-400 text-yellow-950 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest shadow-sm">
+            <div className="bg-yellow-400 text-yellow-950 px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-widest shadow-sm">
               Bestseller
             </div>
           )}
           {course.isPremium && (
-            <div className="bg-primary px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-primary-foreground uppercase tracking-widest shadow-sm">
+            <div className="bg-primary px-2.5 py-0.5 rounded-full text-xs font-extrabold text-primary-foreground uppercase tracking-widest shadow-sm">
               Premium
             </div>
           )}
@@ -105,7 +105,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
         <div className="mt-auto flex items-end justify-between pt-2">
           <div className="flex items-center gap-2">
             {mainPrice === 0 ? (
-              <span className="text-emerald-600 uppercase tracking-widest font-extrabold text-[15px]">
+              <span className="text-emerald-600 uppercase tracking-widest font-extrabold text-base">
                 Free
               </span>
             ) : (
@@ -123,7 +123,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
           </div>
           
           {course.isBestseller && hasDiscount && (
-               <span className="text-[10px] font-extrabold text-rose-700 uppercase tracking-wider px-2 py-1 bg-rose-100 rounded-lg">
+               <span className="text-xs font-extrabold text-rose-700 uppercase tracking-wider px-2 py-1 bg-rose-100 rounded-lg">
                   {Math.round(((course.price - course.discountPrice!) / course.price) * 100)}% off
                </span>
           )}

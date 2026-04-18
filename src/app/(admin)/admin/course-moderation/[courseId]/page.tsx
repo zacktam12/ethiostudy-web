@@ -96,10 +96,10 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
             </div>
             <div className="flex-1 min-w-0 py-4">
                <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <Badge variant="secondary" className="bg-primary/10 text-primary border border-primary/20 uppercase text-[9px] font-bold tracking-widest px-2">
+                  <Badge variant="secondary" className="bg-primary/10 text-primary border border-primary/20 uppercase text-xs font-bold tracking-widest px-2">
                     {course.category.name}
                   </Badge>
-                  <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-200/50 dark:border-amber-800/50 uppercase text-[9px] font-bold tracking-widest px-2 flex items-center gap-1.5">
+                  <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-200/50 dark:border-amber-800/50 uppercase text-xs font-bold tracking-widest px-2 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                     {course.status === 'PENDING' ? 'Pending Review' : course.status}
                   </Badge>
@@ -107,7 +107,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
                <h1 className="text-2xl font-bold text-foreground mb-3 leading-tight tracking-tight">{course.title}</h1>
                <div className="flex flex-wrap items-center gap-5 text-sm text-muted-foreground font-medium">
                   <div className="flex items-center gap-2 group/author cursor-pointer">
-                    <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary">
+                    <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-xs font-bold text-primary">
                        {course.teacher.name.charAt(0)}
                     </div>
                     <span className="group-hover:text-foreground transition-colors">{course.teacher.name}</span>
@@ -162,10 +162,10 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
             <div className="bg-card rounded-2xl p-8 shadow-sm border border-border/50 animate-in fade-in slide-in-from-bottom-2 duration-500">
                <div className="flex items-center justify-between mb-6">
                   <div className="space-y-1">
-                    <h3 className="text-[11px] font-bold text-primary uppercase tracking-[0.2em]">Selected Lesson</h3>
+                    <h3 className="text-xs font-bold text-primary uppercase tracking-[0.2em]">Selected Lesson</h3>
                     <h2 className="text-xl font-bold text-foreground">{activeLesson.title}</h2>
                   </div>
-                  <Badge variant="outline" className={`${activeLesson.videoUrl ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'} text-[10px] font-bold px-2.5 h-6`}>
+                  <Badge variant="outline" className={`${activeLesson.videoUrl ? 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'} text-xs font-bold px-2.5 h-6`}>
                     {activeLesson.videoUrl ? 'VIDEO LESSON' : 'ARTICLE LESSON'}
                   </Badge>
                </div>
@@ -180,7 +180,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
 
                {activeLesson.resources && activeLesson.resources.length > 0 && (
                  <div className="mt-8 pt-8 border-t border-border/50">
-                    <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
                        <Download className="h-3.5 w-3.5" />
                        Lesson Resources ({activeLesson.resources.length})
                     </h4>
@@ -198,7 +198,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
                              </div>
                              <div className="ml-3 min-w-0">
                                 <p className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">{res.title}</p>
-                                <p className="text-[9px] text-muted-foreground uppercase font-medium">{res.fileType || res.type || 'Resource'}</p>
+                                <p className="text-xs text-muted-foreground uppercase font-medium">{res.fileType || res.type || 'Resource'}</p>
                              </div>
                           </a>
                        ))}
@@ -224,7 +224,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
               </TabsContent>
               <TabsContent value="details" className="p-8 space-y-10">
                  <div className="space-y-4">
-                    <h3 className="text-[11px] font-bold text-primary uppercase tracking-[0.2em]">About this course</h3>
+                    <h3 className="text-xs font-bold text-primary uppercase tracking-[0.2em]">About this course</h3>
                     <p className="text-foreground/80 leading-relaxed text-sm whitespace-pre-line max-w-3xl">
                        {course.description || course.shortDescription}
                     </p>
@@ -232,7 +232,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
 
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                     <div className="space-y-4">
-                       <h3 className="text-[11px] font-bold text-primary uppercase tracking-[0.2em]">What you'll learn</h3>
+                       <h3 className="text-xs font-bold text-primary uppercase tracking-[0.2em]">What you'll learn</h3>
                        <div className="grid grid-cols-1 gap-3">
                           {course.learningOutcomes?.map((obj, i) => (
                              <div key={i} className="flex items-start gap-3">
@@ -246,7 +246,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
                     </div>
                     
                     <div className="space-y-4">
-                       <h3 className="text-[11px] font-bold text-primary uppercase tracking-[0.2em]">Requirements</h3>
+                       <h3 className="text-xs font-bold text-primary uppercase tracking-[0.2em]">Requirements</h3>
                        <div className="grid grid-cols-1 gap-3">
                           {course.requirements?.map((req, i) => (
                              <div key={i} className="flex items-start gap-3">
@@ -260,24 +260,24 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
                  
                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-10 border-t border-border/50">
                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Skill Level</p>
+                       <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Skill Level</p>
                        <p className="text-sm font-bold text-foreground">{course.educationalLevel}</p>
                     </div>
                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Grade</p>
+                       <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Grade</p>
                        <p className="text-sm font-bold text-foreground">{course.gradeLevel}</p>
                     </div>
                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Enrolled</p>
+                       <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Enrolled</p>
                        <p className="text-sm font-bold text-foreground">{course.totalEnrollments?.toLocaleString()} students</p>
                     </div>
                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Price</p>
+                       <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Price</p>
                        <div className="text-sm font-bold text-primary">
                           {course.discountPrice && course.discountPrice < course.price ? (
                              <div className="flex flex-col">
                                 <span>{course.discountPrice} ETB</span>
-                                <span className="text-[10px] text-muted-foreground line-through font-normal">{course.price} ETB</span>
+                                <span className="text-xs text-muted-foreground line-through font-normal">{course.price} ETB</span>
                              </div>
                           ) : (
                              course.price === 0 ? 'Free' : `${course.price} ETB`
@@ -285,7 +285,7 @@ export default function CourseReviewPage({ params }: { params: Promise<{ courseI
                        </div>
                     </div>
                     <div className="space-y-1">
-                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Last Updated</p>
+                       <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Last Updated</p>
                        <p className="text-sm font-bold text-foreground text-xs">{new Date(course.publishedAt).toLocaleDateString()}</p>
                     </div>
                  </div>

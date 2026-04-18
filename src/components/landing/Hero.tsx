@@ -13,7 +13,7 @@ export default function Hero() {
       />
       <div className="absolute inset-0 flex items-center px-4 md:px-12 lg:px-32">
         <div className="max-w-[500px] bg-background/90 backdrop-blur-md p-10 md:p-12 shadow-2xl rounded-[40px] border border-white/20">
-          <h1 className="text-4xl md:text-[52px] font-extrabold leading-[1.1] text-foreground mb-6 tracking-tighter">
+          <h1 className="text-4xl md:text-5xl font-extrabold leading-tight text-foreground mb-6 tracking-tighter">
             Upskill for <span className="text-primary">Career</span> Advancement
           </h1>
           <p className="text-lg text-muted-foreground mb-8 font-medium leading-relaxed">

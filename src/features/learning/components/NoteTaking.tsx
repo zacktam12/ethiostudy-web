@@ -228,7 +228,7 @@ export default function NoteTaking({ lessonId, currentTimestamp }: NoteTakingPro
                           {formatDate(note.createdAt)}
                         </span>
                         {isEditing && (
-                          <span className="text-[10px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                             Editing
                           </span>
                         )}

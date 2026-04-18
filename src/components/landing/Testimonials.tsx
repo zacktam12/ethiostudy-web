@@ -36,7 +36,7 @@ export default function Testimonials() {
                 </Avatar>
                 <div>
                     <span className="block font-extrabold text-foreground text-lg group-hover:text-primary transition-colors">{testimonial.name}</span>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Verified Learner</span>
+                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Verified Learner</span>
                 </div>
               </div>
               <p className="text-muted-foreground leading-relaxed text-lg italic font-medium flex-1">

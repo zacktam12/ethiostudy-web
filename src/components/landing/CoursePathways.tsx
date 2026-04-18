@@ -52,7 +52,7 @@ export default function CoursePathways() {
                     <button 
                         key={cat.id} 
                         onClick={() => setActiveCategory(cat.slug)}
-                        className={`px-8 py-3.5 rounded-full text-[14px] font-extrabold transition-all border whitespace-nowrap ${
+                        className={`px-8 py-3.5 rounded-full text-sm font-extrabold transition-all border whitespace-nowrap ${
                             activeCategory === cat.slug 
                                 ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 scale-105" 
                                 : "bg-muted/50 text-muted-foreground border-border/50 hover:bg-muted hover:text-foreground hover:border-primary/30"
