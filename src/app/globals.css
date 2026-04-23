@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../styles/accessibility.css";
 
 @custom-variant dark (&:where(.dark, .dark *, .emerald, .emerald *));
 
@@ -93,6 +94,12 @@
   --course-hero-bg: #0F2926;
   --course-hero-text: oklch(0.985 0 0);
   --course-hero-subtext: #d1fae5;
+}
+
+@layer base {
+  *:focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+  }
 }
 
 .dark {
