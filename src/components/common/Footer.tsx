@@ -43,7 +43,17 @@ export default function Footer() {
             <h3 className="font-semibold mb-4">Support</h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li><Link href="#" className="hover:text-primary">Help Center</Link></li>
-              <li><Link href="#" className="hover:text-primary">Contact Us</Link></li>
+              <li>
+                <button 
+                  onClick={() => {
+                    const event = new KeyboardEvent('keydown', { key: '/', code: 'Slash', shiftKey: false });
+                    window.dispatchEvent(event);
+                  }} 
+                  className="hover:text-primary text-left"
+                >
+                  Keyboard Shortcuts
+                </button>
+              </li>
               <li><Link href="#" className="hover:text-primary">Terms of Service</Link></li>
               <li><Link href="#" className="hover:text-primary">Privacy Policy</Link></li>
             </ul>
