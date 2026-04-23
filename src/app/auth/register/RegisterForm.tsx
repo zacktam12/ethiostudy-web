@@ -205,11 +205,12 @@ export default function RegisterForm() {
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
                           className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                            aria-label={showPassword ? "Hide password" : "Show password"}
                         >
                           {showPassword ? (
-                            <EyeOff className="h-5 w-5" />
+                            <EyeOff className="h-5 w-5" aria-hidden="true" />
                           ) : (
-                            <Eye className="h-5 w-5" />
+                            <Eye className="h-5 w-5" aria-hidden="true" />
                           )}
                         </button>
                       </div>
@@ -240,11 +241,12 @@ export default function RegisterForm() {
                             setShowConfirmPassword(!showConfirmPassword)
                           }
                           className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                          aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                         >
                           {showConfirmPassword ? (
-                            <EyeOff className="h-5 w-5" />
+                            <EyeOff className="h-5 w-5" aria-hidden="true" />
                           ) : (
-                            <Eye className="h-5 w-5" />
+                            <Eye className="h-5 w-5" aria-hidden="true" />
                           )}
                         </button>
                       </div>

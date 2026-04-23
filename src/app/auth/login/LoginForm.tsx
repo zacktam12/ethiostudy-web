@@ -198,12 +198,9 @@ export default function LoginForm() {
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
                                 className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                                aria-label={showPassword ? "Hide password" : "Show password"}
                             >
-                                {showPassword ? (
-                                <EyeOff className="h-5 w-5" />
-                                ) : (
-                                <Eye className="h-5 w-5" />
-                                )}
+                                {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
                             </button>
                         </div>
                     </FormControl>
@@ -266,17 +263,22 @@ export default function LoginForm() {
                           }}
                           type="text"
                           inputMode="numeric"
-                          maxLength={6}
+                          maxLength={1}
                           value={digit}
                           onChange={(e) => handleOtpChange(e.target.value, index)}
                           onKeyDown={(e) => handleOtpKeyDown(e, index)}
                           className="w-12 h-14 text-center text-2xl font-semibold bg-muted/50 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all shadow-sm"
+                          aria-label={`Digit ${index + 1} of verification code`}
+                          autoFocus={index === 0}
                         />
                       ))}
                     </div>
                   </FormControl>
                   {loginError && (
-                    <p className="text-sm text-destructive font-medium text-center animate-in fade-in slide-in-from-top-1">
+                    <p 
+                      role="alert"
+                      className="text-sm text-destructive font-medium text-center animate-in fade-in slide-in-from-top-1"
+                    >
                       {loginError.message}
                     </p>
                   )}
