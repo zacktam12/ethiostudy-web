@@ -42,17 +42,24 @@ export default function Header() {
         
         {/* Left Section: Logo, Explore & Search */}
         <div className="flex items-center gap-4 md:gap-6 flex-1">
-          <Link href={logoHref} className="flex items-center space-x-2 shrink-0 transition-opacity hover:opacity-90">
+          <Link 
+            href={logoHref} 
+            className="flex items-center space-x-2 shrink-0 transition-opacity hover:opacity-90"
+            aria-label="EthioStudy Home"
+          >
             {!isInstructorView && <Logo />}
           </Link>
 
           {!isInstructorView && (
-            <div className="hidden lg:block">
+            <nav className="hidden lg:block" aria-label="Main navigation">
               <ExploreDropdown />
-            </div>
+            </nav>
           )}
 
-          <div className={`hidden md:flex relative max-w-md w-full ${isInstructorView ? 'invisible' : ''}`}>
+          <div 
+            className={`hidden md:flex relative max-w-md w-full ${isInstructorView ? 'invisible' : ''}`}
+            role="search"
+          >
              <Suspense fallback={<div className="w-full h-10 bg-muted/50 rounded-md animate-pulse" />}>
                 <EnhancedSearchInput />
              </Suspense>
@@ -63,31 +70,31 @@ export default function Header() {
         <div className="flex items-center gap-2 md:gap-4">
             {/* Desktop Navigation Links */}
             {!isInstructorView && (
-                <div className="hidden md:flex items-center gap-1 mr-2">
+                <nav className="hidden md:flex items-center gap-1 mr-2" aria-label="Secondary navigation">
                     <ProgramsDropdown />
                     {!isLoading && !isAuthenticated && (
                         <TeachDropdown />
                     )}
-                </div>
+                </nav>
             )}
 
             {/* User Actions */}
             <div className="flex items-center gap-1">
                 {isLoading ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
                 ) : isAuthenticated && user ? (
-                    <>
+                    <nav className="flex items-center gap-1" aria-label="User navigation">
                         <div className="hidden md:flex items-center gap-1">
                              {!isAdmin && (
                                 <>
                                    {isInstructorView ? (
                                       <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground" onClick={() => setViewMode('student')}>
-                                        <Link href="/student">Student</Link>
+                                        <Link href="/student" aria-label="Switch to Student View">Student</Link>
                                       </Button>
                                    ) : (
                                       isInstructor ? (
                                         <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground" onClick={() => setViewMode('teacher')}>
-                                          <Link href="/instructor">Instructor</Link>
+                                          <Link href="/instructor" aria-label="Switch to Instructor View">Instructor</Link>
                                         </Button>
                                       ) : (
                                         <TeachDropdown label="Become an Expert" />
@@ -105,16 +112,20 @@ export default function Header() {
                                 <div className="flex items-center gap-1">
                                     <Button variant="ghost" size="icon" asChild className="relative">
                                         <Link href="/wishlist">
-                                            <Heart className="h-5 w-5" />
+                                            <Heart className="h-5 w-5" aria-hidden="true" />
                                             <span className="sr-only">Wishlist</span>
                                         </Link>
                                     </Button>
 
                                     <Button variant="ghost" size="icon" asChild className="relative">
                                         <Link href="/cart">
-                                            <ShoppingCart className="h-5 w-5" />
+                                            <ShoppingCart className="h-5 w-5" aria-hidden="true" />
                                             {cartCount > 0 && (
-                                                <Badge className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 text-[10px]" variant="destructive">
+                                                <Badge 
+                                                    className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 text-[10px]" 
+                                                    variant="destructive"
+                                                    aria-label={`${cartCount} items in cart`}
+                                                >
                                                     {cartCount}
                                                 </Badge>
                                             )}
@@ -135,7 +146,7 @@ export default function Header() {
                         <div className="pl-2 border-l ml-1">
                             <ProfileMenu user={user} logout={logout} />
                         </div>
-                    </>
+                    </nav>
                 ) : (
                     <div className="flex items-center gap-2">
                         <ModeToggle />

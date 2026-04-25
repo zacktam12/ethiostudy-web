@@ -1,0 +1,30 @@
+@media (prefers-contrast: more) {
+  :root {
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 0 0% 0%;
+  }
+
+  .dark {
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
+    --ring: 0 0% 100%;
+  }
+
+  /* Enhanced focus indicators for high contrast */
+  :focus-visible {
+    outline: 3px solid currentColor !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Ensure text stands out more */
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Borders for better element separation */
+  .border {
+    border-width: 2px !important;
+  }
+}

@@ -253,33 +253,37 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6" role="form" aria-label="Quiz Taking Area">
       {/* Header */}
       <div className="bg-card border rounded-lg p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <BookOpen className="h-4 w-4" />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
               <span>Question {currentQuestionIndex + 1} of {questionsToUse.length}</span>
             </div>
             {(quiz.timeLimit ?? 0) > 0 && (
-              <div className="flex items-center gap-2 text-sm text-foreground">
-                <Timer className={cn("h-4 w-4", timeLeft < 60 ? "text-destructive" : "text-muted-foreground")} />
+              <div className="flex items-center gap-2 text-sm text-foreground" role="timer" aria-label={`Time remaining: ${formatTime(timeLeft)}`}>
+                <Timer className={cn("h-4 w-4", timeLeft < 60 ? "text-destructive" : "text-muted-foreground")} aria-hidden="true" />
                 <span className={cn("font-mono", timeLeft < 60 && "text-destructive font-bold")}>
                   {formatTime(timeLeft)}
                 </span>
               </div>
             )}
           </div>
-          <Progress value={((currentQuestionIndex + 1) / questionsToUse.length) * 100} className="w-32 h-2" />
+          <Progress 
+            value={((currentQuestionIndex + 1) / questionsToUse.length) * 100} 
+            className="w-32 h-2" 
+            aria-label="Quiz progress"
+          />
         </div>
       </div>
 
       {/* Question */}
-      <div className="bg-card border rounded-lg p-6">
-        <h3 className="text-lg font-medium mb-6 text-foreground">{currentQuestion.question}</h3>
+      <div className="bg-card border rounded-lg p-6" role="group" aria-labelledby="question-text">
+        <h3 id="question-text" className="text-lg font-medium mb-6 text-foreground">{currentQuestion.question}</h3>
         
-        <div className="space-y-3">
+        <div className="space-y-3" role="radiogroup" aria-label="Answer options">
           {(currentQuestion.choices || currentQuestion.options || []).map((opt: string | LearningQuizChoice, idx: number) => {
             const isSelected = selectedAnswers[currentQuestion.id] === idx;
             const optText = typeof opt === 'string' ? opt : opt.text;
@@ -288,6 +292,8 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
               <button
                 key={idx}
                 onClick={() => handleOptionSelect(idx)}
+                role="radio"
+                aria-checked={isSelected}
                 className={cn(
                   "w-full text-left p-4 rounded-lg border transition-all",
                   isSelected 
@@ -299,7 +305,7 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
                   <span className={cn(
                     "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold",
                     isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                  )}>
+                  )} aria-hidden="true">
                     {String.fromCharCode(65 + idx)}
                   </span>
                   <span className={cn("text-sm", isSelected ? "text-primary font-medium" : "text-foreground/90")}>{optText}</span>
