@@ -25,7 +25,7 @@ export default function CertificateVerificationPage() {
   useEffect(() => {
     const verify = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/certificates/${id}/verify`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002/api/v1'}/certificates/${id}/verify`);
         if (!response.ok) {
           throw new Error("Certificate not found or invalid");
         }
@@ -124,7 +124,7 @@ export default function CertificateVerificationPage() {
 
                 <div className="mt-8 pt-8 border-t border-gray-100 flex flex-col sm:flex-row gap-4 justify-center">
                   <Button asChild className="gap-2">
-                    <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}${data.certificateUrl}`} target="_blank" rel="noopener noreferrer">
+                    <a href={data.certificateUrl} target="_blank" rel="noopener noreferrer">
                       <Download className="h-4 w-4" />
                       Download Certificate
                     </a>
