@@ -418,7 +418,7 @@ export default function AdminDashboard() {
                               variant="outline"
                               className="bg-muted/50 text-muted-foreground border-border/50 px-2 py-0.5 font-bold text-[9px] tracking-widest uppercase"
                             >
-                              {displayCategory || "UNSPECIFIED"}
+                              {course.category || "UNSPECIFIED"}
                             </Badge>
                           </TableCell>
                           <TableCell className="px-6 py-4">

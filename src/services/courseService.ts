@@ -124,14 +124,53 @@ export const CourseService = {
 
   getAll: async (params?: Record<string, any>) => {
     const query = new URLSearchParams();
+
+    const appendIfPresent = (key: string, value: unknown) => {
+      if (value !== undefined && value !== null && value !== "") {
+        query.append(key, String(value));
+      }
+    };
+
     if (params) {
+      const normalizedSearch = params.search || params.query || params.q;
+      const normalizedCategory = params.category || params.categorySlug;
+      const normalizedCategoryId = params.categoryId;
+      const normalizedLevel = params.level || params.educationalLevel;
+      const normalizedRating = params.rating || params.minRating;
+      const normalizedSort = params.sort || params.sortBy;
+
+      appendIfPresent("search", normalizedSearch);
+      appendIfPresent("query", normalizedSearch);
+      appendIfPresent("q", normalizedSearch);
+
+      appendIfPresent("categoryId", normalizedCategoryId);
+      appendIfPresent("category", normalizedCategory);
+      appendIfPresent("categorySlug", normalizedCategory);
+
+      appendIfPresent("level", normalizedLevel);
+      appendIfPresent("educationalLevel", normalizedLevel);
+
+      appendIfPresent("rating", normalizedRating);
+      appendIfPresent("minRating", normalizedRating);
+
+      appendIfPresent("sort", normalizedSort);
+      appendIfPresent("sortBy", normalizedSort);
+
+      appendIfPresent("minPrice", params.minPrice);
+      appendIfPresent("maxPrice", params.maxPrice);
+      appendIfPresent("price", params.price);
+      appendIfPresent("page", params.page);
+      appendIfPresent("limit", params.limit);
+
       Object.keys(params).forEach((key) => {
         if (
           params[key] !== undefined &&
           params[key] !== null &&
           params[key] !== ""
         ) {
-          query.append(key, String(params[key]));
+          if (!query.has(key)) {
+            query.append(key, String(params[key]));
+          }
         }
       });
     }

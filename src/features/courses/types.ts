@@ -107,13 +107,20 @@ export interface CourseQueryParams {
   page?: number;
   limit?: number;
   sort?: string;
+  sortBy?: string;
   search?: string;
+  query?: string;
+  q?: string;
   categoryId?: string;
+  category?: string;
+  categorySlug?: string;
   level?: string;
+  educationalLevel?: string;
   price?: string;
   minPrice?: number;
   maxPrice?: number;
   rating?: number;
+  minRating?: number;
 }
 
 export interface CoursesResponse {
