@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
+import Link from "next/link";
 
 interface BadgeItem {
   id: string;
@@ -39,80 +40,9 @@ interface CertificateItem {
   status: "verified";
 }
 
-const MOCK_BADGES: BadgeItem[] = [
-  {
-    id: "1",
-    name: "Quick Learner",
-    description: "Finished first module within 24 hours",
-    icon: <Zap className="h-8 w-8 text-yellow-500" />,
-    status: "earned",
-    color: "bg-yellow-50",
-  },
-  {
-    id: "2",
-    name: "Physics Whiz",
-    description: "100% on Physics final assessment",
-    icon: <FlaskConical className="h-8 w-8 text-amber-600" />,
-    status: "earned",
-    color: "bg-amber-50",
-  },
-  {
-    id: "3",
-    name: "Top 10%",
-    description: "Overall cohort performance rank",
-    icon: <TrendingUp className="h-8 w-8 text-green-500" />,
-    status: "earned",
-    color: "bg-green-50",
-  },
-  {
-    id: "4",
-    name: "Civic Leader",
-    description: "Completed 'Governance' with honors",
-    icon: <Users className="h-8 w-8 text-blue-500" />,
-    status: "earned",
-    color: "bg-blue-50",
-  },
-  {
-    id: "5",
-    name: "Master Grad",
-    description: "Complete 10 courses to unlock",
-    icon: <Trophy className="h-8 w-8 text-gray-300" />,
-    status: "locked",
-    color: "bg-gray-50",
-  },
-  {
-    id: "6",
-    name: "30 Day Streak",
-    description: "Study for 30 consecutive days",
-    icon: <Star className="h-8 w-8 text-gray-300" />,
-    status: "locked",
-    color: "bg-gray-50",
-  },
-];
-
-const MOCK_CERTIFICATES: CertificateItem[] = [
-  {
-    id: "c1",
-    courseName: "Introduction to Ethiopian Civics",
-    completedAt: "Oct 24, 2023",
-    certificateId: "ES-948271",
-    status: "verified",
-  },
-  {
-    id: "c2",
-    courseName: "Governance in Ethiopia",
-    completedAt: "Nov 12, 2023",
-    certificateId: "ES-338102",
-    status: "verified",
-  },
-];
-
 export function BadgesTab() {
   const [certificates, setCertificates] = useState<CertificateItem[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const earnedBadges = MOCK_BADGES.filter((b) => b.status === "earned");
-  const lockedBadges = MOCK_BADGES.filter((b) => b.status === "locked");
 
   useEffect(() => {
     const fetchCertificates = async () => {
@@ -142,10 +72,24 @@ export function BadgesTab() {
   }, []);
 
   const handleDownload = (url: string, name: string) => {
-    const apiUrl =
+    if (!url) return;
+
+    const baseUrl =
       process.env.NEXT_PUBLIC_API_URL?.replace("/api/v1", "") ||
       "http://localhost:3002";
-    const fullUrl = `${apiUrl}${url}`;
+
+    let fullUrl = url.trim();
+
+    // Fix malformed URLs like "http//..."
+    if (fullUrl.startsWith("http//")) {
+      fullUrl = fullUrl.replace("http//", "http://");
+    }
+
+    // If it's NOT absolute, prepend base URL
+    if (!/^https?:\/\//i.test(fullUrl)) {
+      fullUrl = `${baseUrl}${fullUrl}`;
+    }
+
     window.open(fullUrl, "_blank");
   };
 
@@ -282,94 +226,11 @@ export function BadgesTab() {
                 completion.
               </p>
               <Button asChild className="mt-6" variant="outline">
-                <a href="/courses">Start Learning</a>
+                <Link href="/courses">Start Learning</Link>
               </Button>
             </CardContent>
           </Card>
         )}
-      </section>
-
-      {/* Achievement Badges Section */}
-      <section>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <Medal className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-            Achievement Badges
-          </h2>
-          <div className="flex items-center gap-4 text-sm font-medium">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-yellow-500"></span>
-              {earnedBadges.length} Earned
-            </span>
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-slate-300"></span>
-              {lockedBadges.length} Locked
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8">
-          {MOCK_BADGES.map((badge) => {
-            const isLocked = badge.status === "locked";
-            return (
-              <div
-                key={badge.id}
-                className={`group flex flex-col items-center text-center p-4 rounded-xl transition-all duration-300 ${
-                  isLocked
-                    ? "opacity-50 grayscale"
-                    : "hover:bg-muted/50 cursor-default"
-                }`}
-              >
-                <div
-                  className={`relative mb-3 transition-transform duration-300 group-hover:scale-110 ${isLocked ? "" : "drop-shadow-sm"}`}
-                >
-                  <div
-                    className={`h-16 w-16 rounded-full flex items-center justify-center ${badge.color} ${isLocked ? "bg-muted" : "ring-2 ring-background shadow-md"}`}
-                  >
-                    {badge.icon}
-                  </div>
-                  {!isLocked && (
-                    <div className="absolute -bottom-1 -right-1 bg-yellow-400 text-[8px] font-bold px-1.5 py-px rounded-full border-2 border-background shadow-sm text-yellow-900">
-                      EARNED
-                    </div>
-                  )}
-                </div>
-
-                <h3 className="font-bold text-sm mb-1 group-hover:text-primary transition-colors">
-                  {badge.name}
-                </h3>
-
-                <p className="text-[10px] text-muted-foreground leading-tight max-w-[120px]">
-                  {badge.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-        <div className="p-8 rounded-2xl bg-gradient-to-r from-primary/5 to-primary/10 border border-primary/20 mt-20">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div>
-              <h3 className="text-xl font-bold mb-2">Continue Your Journey</h3>
-              <p className="text-muted-foreground">
-                Unlock more achievements as you learn
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button asChild className="gap-2">
-                <a href="/courses">
-                  <Target className="h-4 w-4" />
-                  Browse Courses
-                </a>
-              </Button>
-              <Button variant="outline" asChild className="gap-2">
-                <a href="/my-learning">
-                  <BookOpen className="h-4 w-4" />
-                  My Learning
-                </a>
-              </Button>
-            </div>
-          </div>
-        </div>
       </section>
     </div>
   );

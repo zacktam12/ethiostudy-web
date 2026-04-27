@@ -22,6 +22,8 @@ import { useCreateRating } from "@/features/ratings/hooks/useCreateRating";
 import { useUpdateRating } from "@/features/ratings/hooks/useUpdateRating";
 import { useDeleteRating } from "@/features/ratings/hooks/useDeleteRating";
 import { useMyRating } from "@/features/ratings/hooks/useMyRating";
+import { LearningService } from "@/services/learning.service";
+import { useQuizAttemptsByQuizIds } from "@/features/learning/hooks/useQuizAttemptsByQuizIds";
 import CourseRatingModal from "@/features/learning/components/CourseRatingModal";
 import {
   AlertDialog,
@@ -33,6 +35,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 import { Loader2, Trash2, AlertTriangle } from "lucide-react";
 import { cn, getFileUrl } from "@/lib/utils";
 
@@ -89,9 +92,14 @@ export default function LearnPage() {
   const [lessonProgress, setLessonProgress] = useState<Record<string, number>>(
     {},
   );
+  const [optimisticProgress, setOptimisticProgress] = useState<number | null>(
+    null,
+  );
+  const [isGeneratingCertificate, setIsGeneratingCertificate] = useState(false);
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [ratingToDeleteId, setRatingToDeleteId] = useState<string | null>(null);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const handleDeleteRating = (ratingId: string) => {
     setRatingToDeleteId(ratingId);
@@ -200,6 +208,7 @@ export default function LearnPage() {
               }) || [],
             timeLimit: section.quiz.timeLimit,
             passScore: section.quiz.passScore || 70,
+            type: section.quiz.type,
           },
         });
       }
@@ -212,6 +221,22 @@ export default function LearnPage() {
       };
     });
   }, [rawSections]);
+
+  const quizIds = useMemo(
+    () =>
+      sections
+        .map((section) => {
+          const quiz = section.lectures.find(
+            (lecture) => lecture.type === "quiz",
+          )?.quiz;
+          if (!quiz || quiz.type === "PRACTICE") return undefined;
+          return quiz.id;
+        })
+        .filter((quizId): quizId is string => !!quizId),
+    [sections],
+  );
+
+  const quizAttemptStates = useQuizAttemptsByQuizIds(quizIds);
 
   const activeLesson = useMemo(() => {
     if (!activeLessonId || sections.length === 0) return null;
@@ -235,17 +260,54 @@ export default function LearnPage() {
   }, [activeLessonId, sections]);
 
   const totalLessons = useMemo(() => {
-    return sections.reduce((acc, section) => acc + section.lectures.length, 0);
+    return sections.reduce(
+      (acc, section) =>
+        acc +
+        section.lectures.filter((lecture) => lecture.type !== "quiz").length,
+      0,
+    );
   }, [sections]);
 
-  const progress = useMemo(() => {
-    return (
-      progressData?.data?.progress ??
-      (totalLessons > 0
-        ? Math.round((completedLessonIds.length / totalLessons) * 100)
-        : 0)
+  const totalQuizItems = useMemo(
+    () =>
+      sections.reduce((acc, section) => {
+        const quiz = section.lectures.find(
+          (lecture) => lecture.type === "quiz",
+        )?.quiz;
+        if (!quiz) return acc;
+        return quiz.type === "PRACTICE" ? acc : acc + 1;
+      }, 0),
+    [sections],
+  );
+
+  const completedQuizCount = useMemo(
+    () =>
+      Object.values(quizAttemptStates).filter((quizState) => quizState.passed)
+        .length,
+    [quizAttemptStates],
+  );
+
+  const computedProgress = useMemo(() => {
+    const totalRequiredItems = totalLessons + totalQuizItems;
+    if (totalRequiredItems === 0) return 0;
+    return Math.round(
+      ((completedLessonIds.length + completedQuizCount) / totalRequiredItems) *
+        100,
     );
-  }, [progressData, totalLessons, completedLessonIds]);
+  }, [
+    totalLessons,
+    totalQuizItems,
+    completedLessonIds.length,
+    completedQuizCount,
+  ]);
+
+  const progress = useMemo(() => {
+    if (optimisticProgress !== null) {
+      return Math.max(optimisticProgress, computedProgress);
+    }
+
+    return Math.max(progressData?.data?.progress ?? 0, computedProgress);
+  }, [optimisticProgress, progressData, computedProgress]);
 
   // 4. ALL EFFECT HOOKS
   // Auto-open modal on completion
@@ -283,6 +345,12 @@ export default function LearnPage() {
   }, [progressData]);
 
   useEffect(() => {
+    if (typeof progressData?.data?.progress === "number") {
+      setOptimisticProgress(progressData.data.progress);
+    }
+  }, [progressData?.data?.progress]);
+
+  useEffect(() => {
     if (Object.keys(lessonProgress).length > 0 && courseId) {
       localStorage.setItem(
         `course_timestamp_${courseId}`,
@@ -316,11 +384,21 @@ export default function LearnPage() {
   const handleLessonEnded = () => {
     if (activeLessonId && !completedLessonIds.includes(activeLessonId)) {
       setCompletedLessonIds([...completedLessonIds, activeLessonId]);
-      if (currentTimestamp / duration >= 0.9) {
-        markComplete({
-          lessonId: activeLessonId,
-          watchedDuration: Math.floor(duration),
-        });
+      if (duration > 0 && currentTimestamp / duration >= 0.9) {
+        markComplete(
+          {
+            lessonId: activeLessonId,
+            watchedDuration: Math.floor(duration),
+          },
+          {
+            onSuccess: (response: any) => {
+              const nextProgress = response?.data?.newProgress;
+              if (typeof nextProgress === "number") {
+                setOptimisticProgress(nextProgress);
+              }
+            },
+          },
+        );
       }
     }
   };
@@ -333,11 +411,21 @@ export default function LearnPage() {
       );
     } else {
       setCompletedLessonIds([...completedLessonIds, activeLessonId]);
-      if (currentTimestamp / duration >= 0.9) {
-        markComplete({
-          lessonId: activeLessonId,
-          watchedDuration: Math.round(currentTimestamp),
-        });
+      if (duration > 0 && currentTimestamp / duration >= 0.9) {
+        markComplete(
+          {
+            lessonId: activeLessonId,
+            watchedDuration: Math.round(currentTimestamp),
+          },
+          {
+            onSuccess: (response: any) => {
+              const nextProgress = response?.data?.newProgress;
+              if (typeof nextProgress === "number") {
+                setOptimisticProgress(nextProgress);
+              }
+            },
+          },
+        );
       }
     }
   };
@@ -360,13 +448,61 @@ export default function LearnPage() {
     }
   };
 
-  const handleQuizComplete = (score: number, passed: boolean) => {
+  const handleQuizComplete = (
+    score: number,
+    passed: boolean,
+    newProgress?: number,
+  ) => {
     if (
       passed &&
       activeLessonId &&
       !completedLessonIds.includes(activeLessonId)
     ) {
       setCompletedLessonIds([...completedLessonIds, activeLessonId]);
+    }
+
+    if (typeof newProgress === "number") {
+      setOptimisticProgress(newProgress);
+    }
+  };
+
+  const handleGetCertificate = async () => {
+    if (!enrollmentId) {
+      toast.error("Enrollment not found for this course.");
+      return;
+    }
+
+    try {
+      setIsGeneratingCertificate(true);
+      const response: any =
+        await LearningService.getCertificateByEnrollment(enrollmentId);
+      const certificateUrl =
+        response?.data?.certificateUrl ||
+        response?.data?.url ||
+        response?.certificateUrl ||
+        response?.url;
+
+      if (certificateUrl) {
+        window.open(certificateUrl, "_blank", "noopener,noreferrer");
+        toast.success("Certificate generated successfully.");
+      } else {
+        toast.success(response?.message || "Certificate request completed.");
+      }
+    } catch (error: any) {
+      if (error?.response?.status === 403) {
+        toast.error(
+          error?.response?.data?.message ||
+            "You must pass the final exam before getting your certificate.",
+        );
+        return;
+      }
+
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to generate certificate. Please try again.",
+      );
+    } finally {
+      setIsGeneratingCertificate(false);
     }
   };
 
@@ -463,12 +599,22 @@ export default function LearnPage() {
       progress={progress}
       hasRated={hasRated}
       onRatingClick={() => setIsRatingModalOpen(true)}
+      onCertificateClick={handleGetCertificate}
+      isGeneratingCertificate={isGeneratingCertificate}
+      isSidebarCollapsed={isSidebarCollapsed}
+      onToggleSidebarCollapse={() =>
+        setIsSidebarCollapsed((current) => !current)
+      }
       sidebar={
         <LessonSidebar
           sections={sections}
           activeLessonId={activeLessonId || ""}
           onLessonSelect={handleLessonSelect}
           completedLessonIds={completedLessonIds}
+          quizAttemptStates={quizAttemptStates}
+          overallProgress={progress}
+          collapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed((current) => !current)}
         />
       }
     >
@@ -479,6 +625,7 @@ export default function LearnPage() {
             quiz={activeLesson.quiz as any}
             onComplete={handleQuizComplete}
             onContinue={goToNextLesson}
+            onCertificateClick={handleGetCertificate}
           />
         ) : (
           <VideoPlayer

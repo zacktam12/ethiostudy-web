@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronLeft, Menu, X, Star } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X,
+  Star,
+  Award,
+  Loader2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
@@ -15,6 +23,10 @@ interface CoursePlayerLayoutProps {
   progress: number;
   hasRated?: boolean;
   onRatingClick?: () => void;
+  onCertificateClick?: () => void;
+  isGeneratingCertificate?: boolean;
+  isSidebarCollapsed?: boolean;
+  onToggleSidebarCollapse?: () => void;
 }
 
 export default function CoursePlayerLayout({
@@ -24,6 +36,10 @@ export default function CoursePlayerLayout({
   progress,
   hasRated = false,
   onRatingClick,
+  onCertificateClick,
+  isGeneratingCertificate = false,
+  isSidebarCollapsed = false,
+  onToggleSidebarCollapse,
 }: CoursePlayerLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -50,21 +66,48 @@ export default function CoursePlayerLayout({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {!hasRated && (
-             <Button
-                variant="ghost"
-                size="sm"
-                className="hidden md:flex items-center gap-2 text-primary hover:text-primary hover:bg-primary/5"
-                onClick={onRatingClick}
-                disabled={progress < 25}
-                title={
-                    progress < 25
-                    ? "Complete at least 25% of the course to rate"
-                    : ""
-                }
+          {progress >= 100 && onCertificateClick && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="hidden md:flex items-center gap-2"
+              onClick={onCertificateClick}
+              disabled={isGeneratingCertificate}
             >
-                <Star className={cn("h-4 w-4", progress >= 25 ? "fill-primary" : "text-muted-foreground")} />
-                Leave a Rating
+              {isGeneratingCertificate ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Award className="h-4 w-4" />
+                  Get Certificate
+                </>
+              )}
+            </Button>
+          )}
+
+          {!hasRated && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden md:flex items-center gap-2 text-primary hover:text-primary hover:bg-primary/5"
+              onClick={onRatingClick}
+              disabled={progress < 25}
+              title={
+                progress < 25
+                  ? "Complete at least 25% of the course to rate"
+                  : ""
+              }
+            >
+              <Star
+                className={cn(
+                  "h-4 w-4",
+                  progress >= 25 ? "fill-primary" : "text-muted-foreground",
+                )}
+              />
+              Leave a Rating
             </Button>
           )}
 
@@ -76,7 +119,11 @@ export default function CoursePlayerLayout({
             className="lg:hidden"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
           >
-            {isSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {isSidebarOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
           </Button>
         </div>
       </header>
@@ -86,7 +133,8 @@ export default function CoursePlayerLayout({
         {/* Course Sidebar - Desktop */}
         <aside
           className={`
-            fixed inset-y-0 right-0 z-50 w-full transform bg-background transition-transform duration-300 ease-in-out lg:static lg:block lg:w-80 lg:translate-x-0 lg:border-l
+            fixed inset-y-0 right-0 z-50 w-full transform bg-background transition-transform duration-300 ease-in-out lg:static lg:block lg:border-l
+            ${isSidebarCollapsed ? "lg:w-20" : "lg:w-80"}
             ${isSidebarOpen ? "translate-x-0" : "translate-x-full"}
           `}
         >
@@ -95,9 +143,7 @@ export default function CoursePlayerLayout({
 
         {/* Video Player & Lesson Content Area */}
         <main className="flex-1 overflow-y-auto bg-muted/10">
-          <div className="mx-auto max-w-5xl p-4 lg:p-8">
-            {children}
-          </div>
+          <div className="mx-auto max-w-5xl p-4 lg:p-8">{children}</div>
         </main>
       </div>
     </div>

@@ -26,6 +26,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CurriculumStep } from "./steps/CurriculumStep";
+import { FinalAssessmentStep } from "@/features/courses/components/wizard/steps/FinalAssessmentStep";
 import { PricingStep } from "./steps/PricingStep";
 import { PublishStep } from "./steps/PublishStep";
 import { useCreateCourse } from "@/features/courses/hooks/useCreateCourse";
@@ -57,6 +58,11 @@ const steps = [
     component: LearnerObjectivesStep,
   },
   { id: "curriculum", title: "Curriculum", component: CurriculumStep },
+  {
+    id: "final-assessment",
+    title: "Final Assessment",
+    component: FinalAssessmentStep,
+  },
   { id: "pricing", title: "Pricing", component: PricingStep },
   { id: "publish", title: "Publish", component: PublishStep },
 ];
@@ -143,7 +149,7 @@ export function CourseCreationWizard({
     if (step === 1) return ["description", "thumbnail", "promoVideo"];
     if (step === 2) return ["objectives", "requirements"];
     if (step === 3) return ["sections"];
-    if (step === 4) return ["price", "discountPrice"];
+    if (step === 5) return ["price", "discountPrice"];
     return [];
   };
 
@@ -332,8 +338,8 @@ export function CourseCreationWizard({
                     "opacity-50 cursor-not-allowed hover:bg-transparent",
                 )}
               >
-                <DollarSign className="h-4 w-4" />
-                Pricing
+                <List className="h-4 w-4" />
+                Final Assessment
               </button>
 
               <button
@@ -342,6 +348,22 @@ export function CourseCreationWizard({
                 className={cn(
                   "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
                   currentStep === 5
+                    ? "bg-sidebar-accent text-sidebar-primary"
+                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                  !activeCourseId &&
+                    "opacity-50 cursor-not-allowed hover:bg-transparent",
+                )}
+              >
+                <DollarSign className="h-4 w-4" />
+                Pricing
+              </button>
+
+              <button
+                onClick={() => goToStep(6)}
+                disabled={!activeCourseId}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                  currentStep === 6
                     ? "bg-sidebar-accent text-sidebar-primary"
                     : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
                   !activeCourseId &&

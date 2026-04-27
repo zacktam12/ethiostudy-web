@@ -36,6 +36,7 @@ export interface Quiz {
   id: string;
   title: string;
   description?: string;
+  type?: "PRACTICE" | "SECTION_QUIZ" | "FINAL_EXAM";
   questions: Question[];
   timeLimit?: number;
   passScore: number;
