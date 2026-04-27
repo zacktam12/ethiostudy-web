@@ -19,7 +19,7 @@ export default function TeacherIntroPage() {
         />
         <div className="absolute inset-0 flex items-center px-4 md:px-12 lg:px-24">
             <div className="max-w-[450px] bg-background p-8 md:p-10 shadow-lg border border-border">
-                <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight text-foreground">
+                <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4 leading-tight text-foreground">
                   Come teach <br/> with us
                 </h1>
                 <p className="text-lg text-muted-foreground mb-6">
@@ -37,7 +37,7 @@ export default function TeacherIntroPage() {
       {/* Why Teach Section */}
       <section className="py-20 md:py-24 bg-background">
         <div className="container mx-auto px-4 md:px-6">
-          <h2 className="text-3xl font-bold sm:text-4xl text-center mb-16">So many reasons to start</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl text-center mb-16 font-serif">So many reasons to start</h2>
           
           <div className="grid gap-12 md:gap-8 md:grid-cols-3 max-w-6xl mx-auto text-center">
             {[
@@ -74,7 +74,7 @@ export default function TeacherIntroPage() {
       {/* How It Works */}
       <section className="py-20 bg-muted/50 border-y border-border">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-            <h2 className="text-3xl font-bold sm:text-4xl text-center mb-16">How to begin</h2>
+            <h2 className="text-3xl font-bold sm:text-4xl text-center mb-16 font-serif">How to begin</h2>
           
             <div className="space-y-12">
               {[
@@ -92,7 +92,7 @@ export default function TeacherIntroPage() {
                 }
               ].map((item, i) => (
                 <div key={i} className="flex gap-6 md:gap-12 items-start border-b border-border pb-12 last:border-0 last:pb-0">
-                   <div className="text-3xl md:text-5xl font-bold text-muted-foreground/50">
+                   <div className="text-3xl md:text-5xl font-serif font-bold text-gray-300">
                      0{i + 1}
                    </div>
                    <div>
@@ -120,7 +120,7 @@ export default function TeacherIntroPage() {
                     />
                 </div>
                 <div className="max-w-lg md:pl-8">
-                    <p className="text-xl md:text-2xl leading-relaxed text-muted-foreground mb-6">
+                    <p className="text-xl md:text-2xl font-serif leading-relaxed text-muted-foreground mb-6">
                         "I'm proud to wake up knowing my work is helping people around the world improve their careers and build great things. While being a full-time instructor is hard work, it lets you work when, where, and how you want."
                     </p>
                     <div className="font-bold text-lg">Frank Kane</div>
@@ -134,7 +134,7 @@ export default function TeacherIntroPage() {
       <section className="py-20 bg-muted/50 border-y border-border">
         <div className="container mx-auto max-w-3xl px-4 md:px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Frequently Asked Questions</h2>
+            <h2 className="text-3xl font-bold font-serif mb-4">Frequently Asked Questions</h2>
           </div>
           
           <Accordion type="single" collapsible className="w-full">
@@ -163,7 +163,7 @@ export default function TeacherIntroPage() {
       {/* Final CTA */}
       <section className="py-24 bg-background text-center">
         <div className="container mx-auto px-4">
-            <h2 className="text-3xl md:text-5xl font-bold mb-8 text-foreground">
+            <h2 className="text-3xl md:text-5xl font-bold font-serif mb-8 text-foreground">
                 Become an instructor today
             </h2>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">

@@ -45,10 +45,59 @@ export interface LearningQuiz {
   sectionId: string;
   title: string;
   description: string;
+  type?: "PRACTICE" | "SECTION_QUIZ" | "FINAL_EXAM";
   timeLimit: number;
   passScore: number;
   isPublished: boolean;
   questions: LearningQuizQuestion[];
+}
+
+export interface QuizAttemptSummary {
+  id: string;
+  score: number;
+  percentage: number;
+  status: string;
+  passed: boolean;
+  createdAt: string;
+  completedAt?: string | null;
+  totalQuestions: number;
+  correctAnswers: number;
+}
+
+export interface QuizAttemptUserAnswer {
+  selectedChoiceId: string | null;
+  isCorrect: boolean | null;
+}
+
+export interface QuizAttemptChoice {
+  id: string;
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface QuizAttemptQuestionReview {
+  id: string;
+  question: string;
+  questionType: string;
+  choices: QuizAttemptChoice[];
+  userAnswer: QuizAttemptUserAnswer | null;
+}
+
+export interface QuizAttemptDetail {
+  id: string;
+  studentId: string;
+  quizId: string;
+  score: number;
+  status: string;
+  totalQuestions: number;
+  correctAnswers: number;
+  percentage: number;
+  timeSpent: number;
+  completedAt?: string | null;
+  createdAt: string;
+  passed: boolean;
+  passScore: number;
+  questions: QuizAttemptQuestionReview[];
 }
 
 export interface LearningSection {

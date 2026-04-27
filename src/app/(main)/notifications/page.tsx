@@ -127,14 +127,14 @@ export default function NotificationsPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         <div>
-          <h1 className="text-4xl font-extrabold text-foreground tracking-tight">Notifications</h1>
-          <p className="text-muted-foreground mt-2 font-medium">
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">Notifications</h1>
+          <p className="text-muted-foreground mt-1">
             You have {unreadCount} unread message{unreadCount !== 1 ? 's' : ''}.
           </p>
         </div>
         
         {unreadCount > 0 && (
-          <Button variant="outline" className="text-sm font-bold rounded-xl border-border/50 h-11 px-6 hover:bg-muted/50 transition-all" onClick={() => markAllAsRead()}>
+          <Button variant="outline" className="text-sm font-medium" onClick={() => markAllAsRead()}>
             Mark all as read
           </Button>
         )}
@@ -142,23 +142,23 @@ export default function NotificationsPage() {
 
       <Tabs defaultValue={isInstructorRole ? "instructor" : "student"} className="w-full">
           {isInstructorRole && (
-            <TabsList className="mb-8 bg-muted/40 p-1 rounded-2xl border border-border/50 backdrop-blur-sm h-auto inline-flex overflow-hidden">
+            <TabsList className="mb-6 bg-muted/40 p-1 rounded-xl border border-border/50">
               <TabsTrigger 
                 value="instructor" 
-                className="rounded-xl data-[state=active]:bg-card data-[state=active]:shadow-md px-8 py-2.5 font-bold transition-all data-[state=active]:text-primary border border-transparent data-[state=active]:border-border/50"
+                className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm px-6"
               >
                 Instructor {instructorUnreadCount > 0 && `(${instructorUnreadCount})`}
               </TabsTrigger>
               <TabsTrigger 
                 value="student"
-                className="rounded-xl data-[state=active]:bg-card data-[state=active]:shadow-md px-8 py-2.5 font-bold transition-all data-[state=active]:text-primary border border-transparent data-[state=active]:border-border/50"
+                className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm px-6"
               >
                 Student {studentUnreadCount > 0 && `(${studentUnreadCount})`}
               </TabsTrigger>
             </TabsList>
           )}
 
-          <div className="bg-card border border-border/50 rounded-3xl shadow-xl overflow-hidden mb-20">
+          <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
             {isInstructorRole ? (
               <>
                 <TabsContent value="instructor" className="m-0 border-0 outline-none">

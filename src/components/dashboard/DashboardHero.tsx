@@ -159,7 +159,7 @@ export function DashboardHero() {
   const activeSlide = visibleSlides[currentSlide] || visibleSlides[0];
 
   return (
-    <div className="relative overflow-hidden rounded-3xl h-[420px] bg-background border border-border/50 shadow-xl transition-all duration-500">
+    <div className="relative overflow-hidden rounded-sm h-[380px] bg-background border border-border shadow-none">
       <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={activeSlide.id}
@@ -193,10 +193,10 @@ export function DashboardHero() {
 
               {/* Title */}
               <div className="space-y-2">
-                <h2 className="text-xl font-bold text-white/80 uppercase tracking-widest text-[13px]">
+                <h2 className="text-xl font-medium text-white/80">
                   {activeSlide.title}
                 </h2>
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tighter">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
                   {activeSlide.titleHighlight}
                 </h1>
               </div>
@@ -207,23 +207,23 @@ export function DashboardHero() {
               </p>
 
               {/* CTA Buttons */}
-              <div className="flex flex-wrap gap-4 pt-4">
+              <div className="flex flex-wrap gap-3 pt-2">
                 <Button 
-                  size="lg" 
-                  className="bg-white text-indigo-950 hover:bg-white/90 font-extrabold shadow-lg shadow-white/10 border-0 rounded-xl h-14 px-8 text-md transition-all hover:-translate-y-0.5"
+                  size="default" 
+                  className="bg-white text-indigo-950 hover:bg-white/90 font-semibold shadow-none border-0 rounded-sm"
                   asChild
                 >
                   <Link href={activeSlide.ctaLink || '/courses'}>
                     {activeSlide.ctaIcon}
                     <span className="ml-2">{activeSlide.cta}</span>
-                    <ArrowRight className="ml-3 h-5 w-5" />
+                    <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
                 
                 <Button 
-                  size="lg" 
+                  size="default" 
                   variant="outline" 
-                  className="bg-transparent border-white/30 text-white hover:bg-white/10 hover:border-white/50 rounded-xl h-14 px-8 font-bold transition-all"
+                  className="bg-transparent border-white/30 text-white hover:bg-white/10 hover:border-white/50 rounded-sm"
                   asChild
                 >
                   <Link href="/courses">
@@ -240,15 +240,15 @@ export function DashboardHero() {
 
       {/* Progress Indicators */}
       {visibleSlides.length > 1 && (
-        <div className="absolute bottom-8 left-12 flex items-center gap-2 z-30">
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-30">
           {visibleSlides.map((_, index) => (
             <button
               key={index}
               onClick={() => handleDotClick(index)}
               className={cn(
-                "h-2 rounded-full transition-all duration-300",
+                "h-1.5 rounded-sm transition-all duration-300",
                 index === currentSlide 
-                  ? "w-10 bg-white" 
+                  ? "w-8 bg-white" 
                   : "w-2 bg-white/40 hover:bg-white/60"
               )}
             />

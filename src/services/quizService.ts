@@ -1,46 +1,52 @@
 import { api } from "@/lib/api";
 
+export type QuizType = "PRACTICE" | "SECTION_QUIZ" | "FINAL_EXAM";
+
 export interface GenerateQuizOptions {
-    sectionId: string;
-    numQuestions: number;
-    difficulty: "easy" | "medium" | "hard";
-    questionType: "MULTIPLE_CHOICE" | "TRUE_FALSE";
-    timeLimit?: number;
-    passScore?: number;
-    file?: File | null;
+  sectionId: string;
+  numQuestions: number;
+  difficulty: "easy" | "medium" | "hard";
+  questionType: "MULTIPLE_CHOICE" | "TRUE_FALSE";
+  type?: QuizType;
+  timeLimit?: number;
+  passScore?: number;
+  file?: File | null;
 }
 
 export interface QuizQuestion {
-    question: string;
-    type: "MULTIPLE_CHOICE" | "TRUE_FALSE";
-    explanation?: string;
-    choices: { text: string; isCorrect: boolean }[];
+  question: string;
+  type: "MULTIPLE_CHOICE" | "TRUE_FALSE";
+  explanation?: string;
+  choices: { text: string; isCorrect: boolean }[];
 }
 
 export interface CreateQuizOptions {
-    sectionId: string;
-    title: string;
-    difficulty: string;
-    passingScore?: number;
-    timeLimit?: number;
-    questions: QuizQuestion[];
+  sectionId: string;
+  title: string;
+  difficulty: string;
+  type?: QuizType;
+  passingScore?: number;
+  timeLimit?: number;
+  questions: QuizQuestion[];
 }
 
 export interface BulkImportOptions {
-    sectionId: string;
-    title: string;
-    file: File;
-    isPreview?: boolean;
+  sectionId: string;
+  title: string;
+  file: File;
+  type?: QuizType;
+  isPreview?: boolean;
 }
 
 export interface UpdateQuizOptions {
-    id: string;
-    title?: string;
-    description?: string;
-    timeLimit?: number;
-    passScore?: number;
-    isPublished?: boolean;
-    questions?: QuizQuestion[];
+  id: string;
+  title?: string;
+  description?: string;
+  type?: QuizType;
+  timeLimit?: number;
+  passScore?: number;
+  isPublished?: boolean;
+  questions?: QuizQuestion[];
 }
 
 export const QuizService = {
@@ -51,14 +57,15 @@ export const QuizService = {
     formData.append("numQuestions", options.numQuestions.toString());
     formData.append("difficulty", options.difficulty);
     formData.append("questionType", options.questionType);
-    
+    formData.append("type", options.type || "SECTION_QUIZ");
+
     if (options.timeLimit !== undefined) {
       formData.append("timeLimit", options.timeLimit.toString());
     }
     if (options.passScore !== undefined) {
       formData.append("passScore", options.passScore.toString());
     }
-    
+
     // File is optional. If omitted, backend uses section text logic
     if (options.file) {
       formData.append("file", options.file);
@@ -82,16 +89,17 @@ export const QuizService = {
   createQuiz: async (options: CreateQuizOptions) => {
     // The backend uses multipart/form-data for bulk (with a file), but for manual
     // creation it likely expects standard application/json with mode = manual
-    const response = await api.post('/quizzes', {
+    const response = await api.post("/quizzes", {
       mode: "manual",
       sectionId: options.sectionId,
       title: options.title,
       difficulty: options.difficulty,
+      type: options.type || "SECTION_QUIZ",
       passScore: options.passingScore,
       timeLimit: options.timeLimit,
-      questions: options.questions
+      questions: options.questions,
     });
-    
+
     return response.data;
   },
 
@@ -101,10 +109,11 @@ export const QuizService = {
     formData.append("isPreview", "true");
     formData.append("sectionId", options.sectionId);
     formData.append("title", options.title);
+    formData.append("type", options.type || "SECTION_QUIZ");
     formData.append("file", options.file);
-    
+
     // Always use multipart/form-data for bulk since it takes a file
-    const response = await api.post('/quizzes', formData, {
+    const response = await api.post("/quizzes", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -128,7 +137,9 @@ export const QuizService = {
   },
 
   addQuestionsToQuiz: async (quizId: string, questions: QuizQuestion[]) => {
-    const response = await api.post(`/quizzes/${quizId}/questions`, { questions });
+    const response = await api.post(`/quizzes/${quizId}/questions`, {
+      questions,
+    });
     return response.data;
-  }
+  },
 };

@@ -166,12 +166,12 @@ export function CourseSidebar({
         )}
       </div>
 
-      <div className="w-full">
-        <Card className="overflow-hidden border-border/50 shadow-xl rounded-3xl bg-card">
-          <CardContent className="p-8 space-y-6">
+      <div className="sticky top-24">
+        <Card className="overflow-hidden border shadow-lg">
+          <CardContent className="p-6 space-y-6">
             <div className="space-y-1">
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-3xl lg:text-4xl font-extrabold tracking-tight">
+                <span className="text-3xl font-bold">
                   {course.currency}{" "}
                   {hasDiscount
                     ? course.discountPrice?.toLocaleString()
@@ -180,12 +180,12 @@ export function CourseSidebar({
                       : "Free"}
                 </span>
                 {hasDiscount && (
-                  <span className="text-muted-foreground line-through text-xl font-medium">
+                  <span className="text-muted-foreground line-through text-lg">
                     {course.currency} {course.price.toLocaleString()}
                   </span>
                 )}
                 {hasDiscount && (
-                  <span className="text-rose-700 font-extrabold text-xs uppercase tracking-widest bg-rose-100 px-2 py-1 rounded-md">
+                  <span className="text-destructive font-bold text-sm bg-destructive/10 px-2 py-0.5 rounded">
                     {discountPercentage}% off
                   </span>
                 )}
@@ -195,7 +195,7 @@ export function CourseSidebar({
             {/* Enrollment Button Logic */}
             {!isAuthenticated ? (
               <Button
-                className="w-full h-14 text-lg font-bold rounded-full shadow-sm hover:scale-[1.02] transition-transform"
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 asChild
               >
@@ -205,29 +205,29 @@ export function CourseSidebar({
               </Button>
             ) : isCheckingEnrollment ? (
               <Button
-                className="w-full h-14 text-lg font-bold rounded-full shadow-sm hover:scale-[1.02] transition-transform"
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 disabled
               >
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Checking...
               </Button>
             ) : isEnrolled ? (
               <Button
-                className="w-full h-14 text-lg font-bold rounded-full shadow-sm hover:scale-[1.02] transition-transform"
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 asChild
               >
                 <Link href={`/learn/${course.id}`}>
                   Start Learning
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             ) : course.price > 0 ? (
               // Paid course - Add to/Remove from Cart
               <div className="flex flex-col gap-3">
                 <Button
-                  className="w-full h-14 text-lg font-bold rounded-full shadow-sm hover:scale-[1.02] transition-transform"
+                  className="w-full h-12 text-md font-bold"
                   size="lg"
                   onClick={() =>
                     initializePayment.mutate({ courseId: course.id })
@@ -245,7 +245,7 @@ export function CourseSidebar({
                 </Button>
 
                 <Button
-                  className="w-full h-14 text-lg font-bold rounded-full shadow-sm hover:-translate-y-0.5 transition-transform border-border/50"
+                  className="w-full h-12 text-md font-bold"
                   size="lg"
                   variant={isInCart(course.id) ? "destructive" : "outline"}
                   onClick={() => {
@@ -261,7 +261,7 @@ export function CourseSidebar({
                   }
                 >
                   {addToCartMutation.isPending ||
-                    removeFromCartMutation.isPending ? (
+                  removeFromCartMutation.isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Processing...
@@ -280,12 +280,12 @@ export function CourseSidebar({
                   <Button
                     variant="secondary"
                     size="lg"
-                    className="w-full h-14 text-lg font-bold shadow-sm rounded-full bg-muted/50 hover:bg-muted"
+                    className="w-full h-12 text-md font-bold shadow-sm"
                     asChild
                   >
                     <Link href="/cart">
                       Go to Cart
-                      <ArrowRight className="ml-2 h-5 w-5" />
+                      <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
                 )}
@@ -293,7 +293,7 @@ export function CourseSidebar({
             ) : (
               // Free course - show enroll button with modal
               <Button
-                className="w-full h-14 text-lg font-bold rounded-full shadow-sm hover:scale-[1.02] transition-transform"
+                className="w-full h-12 text-md font-bold"
                 size="lg"
                 onClick={() => setShowModal(true)}
               >

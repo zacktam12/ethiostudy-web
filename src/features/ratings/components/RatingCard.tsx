@@ -32,7 +32,7 @@ export default function RatingCard({ rating, onEdit, onDelete }: RatingCardProps
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm text-foreground">{rating.student.name}</span>
               {rating.isVerified && (
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-500/20">
+                <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-500/20">
                   Verified
                 </span>
               )}
@@ -60,17 +60,17 @@ export default function RatingCard({ rating, onEdit, onDelete }: RatingCardProps
         </p>
       )}
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
+      <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-1">
         <span>{format(new Date(rating.createdAt), "MMM d, yyyy")}</span>
         {rating.student.isCurrentUser && (
           <div className="flex gap-2">
             {onEdit && (
-              <Button size="sm" variant="ghost" className="h-7 text-xs px-2" onClick={() => onEdit(rating)}>
+              <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2" onClick={() => onEdit(rating)}>
                 Edit
               </Button>
             )}
             {onDelete && (
-              <Button size="sm" variant="ghost" className="h-7 text-xs px-2 text-destructive hover:text-destructive" onClick={() => onDelete(rating.id)}>
+              <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2 text-destructive hover:text-destructive" onClick={() => onDelete(rating.id)}>
                 Delete
               </Button>
             )}

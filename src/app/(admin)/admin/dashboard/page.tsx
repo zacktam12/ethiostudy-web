@@ -63,25 +63,25 @@ export default function AdminDashboard() {
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Admin Overview
             </h1>
-            <p className="text-muted-foreground mt-2 font-medium">
+            <p className="text-muted-foreground mt-1">
               Monitor system performance, moderation queues, and user growth.
             </p>
           </div>
-          <div className="flex gap-4">
+          <div className="flex gap-3">
             <Button
               variant="outline"
-              size="lg"
-              className="hidden md:flex gap-2 rounded-xl font-bold border-border/50 h-12"
+              size="sm"
+              className="hidden md:flex gap-2"
             >
-              <Activity className="h-5 w-5" /> System Logs
+              <Activity className="h-4 w-4" /> System Logs
             </Button>
             <Button
-              size="lg"
+              size="sm"
               variant="secondary"
-              className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 border rounded-xl h-12 font-bold px-6"
+              className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 border"
             >
               Generate Report
             </Button>
@@ -90,14 +90,14 @@ export default function AdminDashboard() {
 
         {/* Stats Grid */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="pt-6 border-border/50 shadow-sm rounded-2xl relative overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card text-card-foreground">
+          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-extrabold text-muted-foreground uppercase tracking-widest">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 Total Users
               </CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-3xl font-extrabold text-foreground tracking-tight">
+              <div className="text-2xl font-bold text-foreground">
                 {analyticsLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
@@ -109,84 +109,81 @@ export default function AdminDashboard() {
               </div>
               <p
                 className={cn(
-                  "text-xs font-bold mt-2 flex items-center",
+                  "text-xs font-medium mt-1 flex items-center",
                   (stats?.growth.users || 0) >= 0
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-red-600 dark:text-red-400",
                 )}
               >
                 {(stats?.growth.users || 0) >= 0 ? (
-                  <TrendingUp className="h-4 w-4 mr-1" />
+                  <TrendingUp className="h-3 w-3 mr-1" />
                 ) : (
-                  <TrendingDown className="h-4 w-4 mr-1" />
+                  <TrendingDown className="h-3 w-3 mr-1" />
                 )}
                 {(stats?.growth.users || 0) > 0 ? "+" : ""}
-                {stats?.growth.users || 0}%{" "}
-                <span className="text-muted-foreground ml-1 font-medium">
-                  vs last month
-                </span>
+                {stats?.growth.users || 0}% vs last month
               </p>
             </CardContent>
-            <div className="absolute right-6 top-8 p-3 text-white bg-blue-500 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-transform">
-              <Users className="h-6 w-6" />
+            <div className="absolute right-6 top-6 p-3 text-white bg-blue-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <Users className="h-5 w-5" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border/50 shadow-sm rounded-2xl relative overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card text-card-foreground">
+          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-extrabold text-muted-foreground uppercase tracking-widest">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 Active Instructors
               </CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-3xl font-extrabold text-foreground tracking-tight">
+              <div className="text-2xl font-bold text-foreground">
                 {analyticsLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   formatNumber(analyticsData?.platformStats.totalTeachers ?? 0)
                 )}
               </div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-2 flex items-center">
-                <TrendingUp className="h-4 w-4 mr-1" />
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
+                <TrendingUp className="h-3 w-3 mr-1" />
                 Verified Educators
               </p>
             </CardContent>
-            <div className="absolute right-6 top-8 p-3 text-white bg-purple-500 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:scale-110 transition-transform">
-              <UserCheck className="h-6 w-6" />
+            <div className="absolute right-6 top-6 p-3 text-white bg-purple-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <UserCheck className="h-5 w-5" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border/50 shadow-sm rounded-2xl relative overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card text-card-foreground">
+          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-extrabold text-muted-foreground uppercase tracking-widest">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 Pending Review
               </CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-3xl font-extrabold text-foreground tracking-tight">
+              <div className="text-2xl font-bold text-foreground">
                 {statsLoading || coursesLoading || verificationsLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   formatNumber(pendingCoursesCount + pendingVerificationsCount)
                 )}
               </div>
-              <p className="text-xs text-amber-600 dark:text-amber-400 font-bold mt-2 flex items-center">
+              <p className="text-xs text-amber-600 dark:text-amber-400 font-medium mt-1 flex items-center">
                 Actions Required
               </p>
             </CardContent>
-            <div className="absolute right-6 top-8 p-3 text-white bg-amber-500 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-110 transition-transform">
-              <FileClock className="h-6 w-6" />
+            <div className="absolute right-6 top-6 p-3 text-white bg-amber-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <FileClock className="h-5 w-5" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border/50 shadow-sm rounded-2xl relative overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card text-card-foreground">
+          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
             <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-extrabold text-muted-foreground uppercase tracking-widest">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 Total Revenue
               </CardTitle>
             </CardHeader>
             <CardContent className="z-10 relative">
-              <div className="text-3xl font-extrabold text-foreground tracking-tight">
+              <div className="text-2xl font-bold text-foreground">
                 {analyticsLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
@@ -195,26 +192,23 @@ export default function AdminDashboard() {
               </div>
               <p
                 className={cn(
-                  "text-xs font-bold mt-2 flex items-center",
+                  "text-xs font-medium mt-1 flex items-center",
                   (stats?.growth.revenue || 0) >= 0
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-red-600 dark:text-red-400",
                 )}
               >
                 {(stats?.growth.revenue || 0) >= 0 ? (
-                  <TrendingUp className="h-4 w-4 mr-1" />
+                  <TrendingUp className="h-3 w-3 mr-1" />
                 ) : (
-                  <TrendingDown className="h-4 w-4 mr-1" />
+                  <TrendingDown className="h-3 w-3 mr-1" />
                 )}
                 {(stats?.growth.revenue || 0) > 0 ? "+" : ""}
-                {stats?.growth.revenue || 0}%{" "}
-                <span className="text-muted-foreground ml-1 font-medium">
-                  vs last month
-                </span>
+                {stats?.growth.revenue || 0}% vs last month
               </p>
             </CardContent>
-            <div className="absolute right-6 top-8 p-3 text-white bg-green-500 rounded-2xl flex items-center justify-center shadow-lg shadow-green-500/20 group-hover:scale-110 transition-transform">
-              <DollarSign className="h-6 w-6" />
+            <div className="absolute right-6 top-6 p-3 text-white bg-green-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <DollarSign className="h-5 w-5" />
             </div>
           </Card>
         </div>
@@ -347,23 +341,18 @@ export default function AdminDashboard() {
         {/* Dashboard Sections */}
         <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
           {/* Recent Course Moderation */}
-          <Card className="border-border/50 shadow-xl rounded-2xl overflow-hidden bg-card transition-all hover:shadow-2xl">
-            <CardHeader className="flex flex-row items-center justify-between bg-card py-6 px-8 border-b border-border/50">
-              <CardTitle className="text-lg font-extrabold text-foreground tracking-tight uppercase tracking-wider">
+          <Card className="border-border/50 shadow-sm rounded-2xl overflow-hidden bg-card transition-all hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between bg-card py-5 px-6 border-b border-border/50">
+              <CardTitle className="text-base font-bold text-foreground">
                 Pending Course Moderation
               </CardTitle>
               <Button
                 variant="link"
                 size="sm"
                 asChild
-                className="text-primary font-extrabold p-0 h-auto"
+                className="text-primary font-bold p-0 h-auto"
               >
-                <Link
-                  href="/admin/course-moderation"
-                  className="flex items-center gap-1"
-                >
-                  View All <ArrowRight className="h-4 w-4" />
-                </Link>
+                <Link href="/admin/course-moderation">View All</Link>
               </Button>
             </CardHeader>
             <CardContent className="p-0 overflow-x-auto">
@@ -374,31 +363,26 @@ export default function AdminDashboard() {
               ) : (
                 <Table className="w-full text-left border-collapse min-w-[700px]">
                   <TableHeader>
-                    <TableRow className="bg-muted/30 border-b border-border/50">
-                      <TableHead className="px-8 py-5 text-[10px] font-extrabold text-primary uppercase tracking-widest whitespace-nowrap">
+                    <TableRow className="bg-muted/50 border-b border-border/50">
+                      <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
                         Course Title
                       </TableHead>
-                      <TableHead className="px-8 py-5 text-[10px] font-extrabold text-primary uppercase tracking-widest whitespace-nowrap">
+                      <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
                         Instructor
                       </TableHead>
-                      <TableHead className="px-8 py-5 text-[10px] font-extrabold text-primary uppercase tracking-widest whitespace-nowrap">
+                      <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
                         Category
                       </TableHead>
-                      <TableHead className="px-8 py-5 text-[10px] font-extrabold text-primary uppercase tracking-widest whitespace-nowrap">
-                        Submission
+                      <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
+                        Submission Date
                       </TableHead>
-                      <TableHead className="px-8 py-5 text-[10px] font-extrabold text-primary uppercase tracking-widest whitespace-nowrap">
+                      <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
                         Action
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="divide-y divide-border/50">
                     {pendingCoursesData?.courses.map((course, idx) => {
-                      const displayCategory =
-                        typeof course.category === "string"
-                          ? course.category
-                          : (course as any).category?.name;
-
                       return (
                         <TableRow
                           key={course.id}
@@ -434,7 +418,7 @@ export default function AdminDashboard() {
                               variant="outline"
                               className="bg-muted/50 text-muted-foreground border-border/50 px-2 py-0.5 font-bold text-[9px] tracking-widest uppercase"
                             >
-                              {displayCategory || "UNSPECIFIED"}
+                              {course.category || "UNSPECIFIED"}
                             </Badge>
                           </TableCell>
                           <TableCell className="px-6 py-4">

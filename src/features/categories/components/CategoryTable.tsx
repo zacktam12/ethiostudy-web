@@ -56,7 +56,7 @@ export function CategoryTable({ categories }: CategoryTableProps) {
         
         const parent = categories.find((c) => c.id === parentId);
         return (
-          <Badge variant="outline" className="bg-muted/50 text-muted-foreground border-border/50 px-2 py-0.5 font-bold text-xs tracking-widest uppercase">
+          <Badge variant="outline" className="bg-muted/50 text-muted-foreground border-border/50 px-2 py-0.5 font-bold text-[9px] tracking-widest uppercase">
             {parent?.name || "Sub-category"}
           </Badge>
         );
