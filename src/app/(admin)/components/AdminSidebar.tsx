@@ -99,10 +99,8 @@ export default function AdminSidebar() {
                 <Link
                   href={item.href}
                   className={cn(
-                    "flex items-center p-3 rounded-xl transition-all duration-300 whitespace-nowrap overflow-hidden relative group/link",
-                    isActive(item.href) 
-                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
-                      : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+                    "flex items-center p-2 rounded-lg transition-all duration-200 whitespace-nowrap overflow-hidden relative",
+                    isActive(item.href) ? "bg-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
                 >
                   <div className="flex-shrink-0 relative">
@@ -113,7 +111,7 @@ export default function AdminSidebar() {
                     )}
                   </div>
                   {isExpanded && (
-                    <div className="flex items-center justify-between w-full ml-4 text-sm font-extrabold tracking-tight">
+                    <div className="flex items-center justify-between w-full ml-4 text-sm font-medium">
                       <span>{item.title}</span>
                       {item.badge && (
                         <Badge className={cn("text-[10px] h-5 px-2 font-semibold", item.badgeColor)}>{item.badge}</Badge>
@@ -133,7 +131,7 @@ export default function AdminSidebar() {
             <Link key={item.href} href={item.href} className="flex items-center justify-between p-2 bg-sidebar-accent/10 hover:bg-sidebar-accent/20 rounded-lg">
               <div className="flex items-center gap-3">
                 <item.icon className="w-5 h-5" />
-                <span className="text-sm font-extrabold tracking-tight">{item.title}</span>
+                <span className="text-sm font-medium">{item.title}</span>
               </div>
               {item.badge && (
                 <Badge className="bg-primary text-primary-foreground text-[10px] h-5 px-2 rounded-full">{item.badge}</Badge>
@@ -150,8 +148,8 @@ export default function AdminSidebar() {
               </Avatar>
               {isExpanded && (
                 <div>
-                  <p className="text-sm font-extrabold tracking-tight truncate max-w-[120px]">{user?.name || "Admin User"}</p>
-                  <p className="text-[10px] uppercase font-bold text-muted-foreground truncate max-w-[120px] tracking-widest">{user?.email || "admin@ethiostudy.com"}</p>
+                  <p className="text-sm font-semibold truncate max-w-[120px]">{user?.name || "Admin User"}</p>
+                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">{user?.email || "admin@ethiostudy.com"}</p>
                 </div>
               )}
             </div>

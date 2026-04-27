@@ -14,11 +14,7 @@ import { format } from "date-fns";
 const columns: ColumnDef<AdminTeacherVerification>[] = [
   {
     accessorKey: "teacher.user.firstName",
-    header: () => (
-      <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">
-        Teacher
-      </div>
-    ),
+    header: "TEACHER",
     cell: ({ row }) => {
       const teacher = row.original.teacher;
       // Handle both old and new data structure for resiliency
@@ -51,11 +47,7 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     accessorKey: "documentType",
-    header: () => (
-      <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">
-        Document
-      </div>
-    ),
+    header: "DOCUMENT",
     cell: ({ row }) => (
       <div className="flex items-center gap-2">
         <FileText className="h-4 w-4 text-muted-foreground/60" />
@@ -65,11 +57,7 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     accessorKey: "createdAt",
-    header: () => (
-      <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">
-        Submitted
-      </div>
-    ),
+    header: "SUBMITTED",
     cell: ({ row }) => {
       const date = row.original.createdAt || (row.original as any).submittedAt;
       return (
@@ -84,11 +72,7 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     accessorKey: "status",
-    header: () => (
-      <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">
-        Status
-      </div>
-    ),
+    header: "STATUS",
     cell: ({ row }) => {
       const status = row.original.status.toLowerCase();
       const config: Record<string, { label: string; color: string }> = {
@@ -124,11 +108,7 @@ const columns: ColumnDef<AdminTeacherVerification>[] = [
   },
   {
     id: "actions",
-    header: () => (
-      <div className="text-[10px] font-extrabold text-primary uppercase tracking-widest">
-        Actions
-      </div>
-    ),
+    header: () => <div>ACTIONS</div>,
     cell: ({ row }) => (
       <Link href={`/admin/teacher-verification/${row.original.id}`}>
         <Button variant="ghost" className="text-primary hover:text-primary/80">
@@ -146,25 +126,25 @@ export default function TeacherVerificationPage() {
     <div className="container mx-auto space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
             Teacher Verification
           </h1>
-          <p className="text-muted-foreground mt-2 font-medium">
+          <p className="text-muted-foreground">
             Review and approve instructor applications to ensure platform
             quality.
           </p>
         </div>
         <div className="w-72">
-          <Card className="pt-4 w-full border-border/50 shadow-sm rounded-2xl overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-card text-card-foreground">
-            <CardHeader pb-2>
-              <CardTitle className="text-xs font-extrabold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
+          <Card className="pt-4 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+            <CardHeader>
+              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 Pending Requests
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2">
                 <UserCheck className="h-6 w-6 text-primary" />
-                <span className="text-3xl font-extrabold text-foreground tracking-tight tabular-nums">
+                <span className="text-3xl font-bold text-foreground">
                   {isLoading ? (
                     <Loader2 className="h-6 w-6 animate-spin" />
                   ) : (
@@ -172,7 +152,7 @@ export default function TeacherVerificationPage() {
                   )}
                 </span>
               </div>
-              <p className="text-xs text-amber-600 dark:text-amber-400 font-bold mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Requiring action
               </p>
             </CardContent>
@@ -180,7 +160,7 @@ export default function TeacherVerificationPage() {
         </div>
       </div>
 
-      <div className="bg-card rounded-2xl shadow-xl overflow-hidden border border-border/50 transition-all hover:shadow-2xl">
+      <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border/50 hover:shadow-md transition-shadow px-3">
         {isLoading ? (
           <div className="flex items-center justify-center p-20">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />

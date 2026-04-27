@@ -36,14 +36,14 @@ export function CourseDetailHero({ course }: CourseDetailHeroProps) {
             <div className="flex items-center gap-2">
                 {/* Bestseller Badge */}
                 {((course.totalEnrollments > 10 && course.totalRating >= 4.0) || course.status === 'BESTSELLER') && (
-                    <Badge variant="secondary" className="bg-yellow-400 text-yellow-950 hover:bg-yellow-500 font-extrabold rounded-full px-3 py-0.5 text-[10px] uppercase tracking-widest shadow-sm">
+                    <Badge variant="secondary" className="bg-yellow-200 text-yellow-900 hover:bg-yellow-300 font-bold rounded-sm px-2 py-0.5 text-xs">
                         Bestseller
                     </Badge>
                 )}
 
                 {/* Premium Badge */}
                 {(course.price > 0) && (
-                     <Badge className="bg-primary text-primary-foreground hover:bg-primary/90 font-extrabold rounded-full px-3 py-0.5 text-[10px] uppercase tracking-widest shadow-sm">
+                     <Badge className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold rounded-sm px-2 py-0.5 text-xs">
                         Premium
                     </Badge>
                 )}

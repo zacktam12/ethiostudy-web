@@ -152,20 +152,18 @@ function CartContent() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         {/* Cart Items List */}
-        <div className="lg:col-span-3 space-y-4 max-h-min mb-8">
+        <div className="lg:col-span-3 space-y-0 divide-y divide-border border-t border-b overflow-hidden rounded-sm bg-background/50 backdrop-blur-sm">
           {cartItems.map((item) => (
-            <div key={item.cartItemId} className="bg-card rounded-2xl p-2 border border-border/50 shadow-sm">
-                <CartItemRow item={item} />
-            </div>
+            <CartItemRow key={item.cartItemId} item={item} />
           ))}
         </div>
 
         {/* Order Summary Sidebar */}
         <div className="lg:col-span-1">
           <div className="sticky top-24 space-y-6">
-            <div className="border border-border/50 rounded-3xl p-6 bg-card shadow-xl">
+            <div className="border rounded-sm p-4 bg-card/50 backdrop-blur-sm shadow-sm border-border">
               
-              <h2 className="text-sm font-extrabold text-foreground uppercase tracking-widest mb-6 border-b pb-4">
+              <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-6">
                 Order Summary
               </h2>
 
@@ -197,14 +195,14 @@ function CartContent() {
                 </div>
 
                 {savings > 0 && (
-                  <div className="bg-rose-500/10 text-rose-600 px-3 py-2 rounded-xl text-xs font-extrabold tracking-wide text-center">
+                  <div className="bg-emerald-500/10 text-emerald-600 px-3 py-2 rounded-lg text-xs font-bold text-center">
                     You saved {savings.toLocaleString()} ETB ({Math.round((savings / totalOriginalPrice) * 100)}%)
                   </div>
                 )}
               </div>
 
               <Button
-                className="w-full rounded-full h-14 text-lg font-bold mt-8 shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full rounded-sm h-14 text-md font-bold mt-6 transition-all hover:scale-[1.02] active:scale-[0.98]"
                 onClick={handleCheckout}
                 disabled={isCheckingOut}
               >
@@ -259,11 +257,11 @@ function CartItemRow({ item }: { item: any }) {
   };
 
   return (
-    <div className="group p-3 transition-colors hover:bg-muted/10 rounded-xl">
-      <div className="flex flex-col md:flex-row gap-6 items-start">
+    <div className="group p-4 transition-colors hover:bg-muted/10">
+      <div className="flex flex-col md:flex-row gap-8 items-start">
         <Link 
           href={`/courses/${item.slug}`}
-          className="relative w-full md:w-48 aspect-video rounded-xl overflow-hidden shrink-0 border border-border/50 shadow-sm transition-transform hover:scale-[1.02]"
+          className="relative w-full md:w-44 aspect-[1.8/1] rounded-none overflow-hidden shrink-0 border border-border/50 shadow-sm transition-transform hover:scale-[1.02]"
         >
           <CourseImage
             src={item.thumbnailUrl}
@@ -287,7 +285,7 @@ function CartItemRow({ item }: { item: any }) {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2">
             {course.totalRating > 4.5 && (
-               <Badge variant="secondary" className="bg-yellow-400 text-yellow-950 hover:bg-yellow-500 border-none rounded-full text-[10px] font-extrabold uppercase py-0.5 tracking-widest pointer-events-none">
+               <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-400 hover:bg-yellow-200 border-none rounded-none text-[10px] font-extrabold uppercase py-0.5 pointer-events-none">
                   Bestseller
                </Badge>
             )}
