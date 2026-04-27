@@ -197,7 +197,7 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
 
           <div className="grid grid-cols-3 gap-4 mb-8 text-left max-w-md mx-auto">
             <div className="p-4 bg-muted/50 rounded-lg border border-border">
-              <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase font-bold tracking-widest mb-1.5">
+              <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase font-bold tracking-widest mb-1.5">
                 <BookOpen className="h-3 w-3" />
                 <span>Questions</span>
               </div>
@@ -205,7 +205,7 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
             </div>
             {(quiz.timeLimit ?? 0) > 0 && (
               <div className="p-4 bg-muted/50 rounded-lg border border-border">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase font-bold tracking-widest mb-1.5">
+                <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase font-bold tracking-widest mb-1.5">
                   <Timer className="h-3 w-3" />
                   <span>Time Limit</span>
                 </div>
@@ -213,7 +213,7 @@ export default function QuizTaking({ quiz, onComplete, onContinue }: QuizTakingP
               </div>
             )}
             <div className="p-4 bg-muted/50 rounded-lg border border-border">
-              <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase font-bold tracking-widest mb-1.5">
+              <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase font-bold tracking-widest mb-1.5">
                 <Trophy className="h-3 w-3" />
                 <span>Pass Score</span>
               </div>

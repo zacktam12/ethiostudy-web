@@ -163,7 +163,7 @@ export default function LessonSidebar({
                               )}
 
                               {isQuiz && (
-                                <span className="text-xs font-medium px-1.5 py-0.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded">
+                                <span className="text-[10px] font-medium px-1.5 py-0.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded">
                                   Assessment
                                 </span>
                               )}

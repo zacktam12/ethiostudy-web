@@ -145,7 +145,7 @@ export default function LearningTabs({
             <HelpCircle className="h-4 w-4 mr-2" />
             Q&A
             {lesson.questions && lesson.questions.length > 0 && (
-              <span className="ml-2 bg-primary/10 text-primary text-xs font-bold px-1.5 py-0.5 rounded-full">
+              <span className="ml-2 bg-primary/10 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                 {lesson.questions.length}
               </span>
             )}

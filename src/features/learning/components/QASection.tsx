@@ -182,7 +182,7 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 mt-2 rounded-xl p-2 shadow-xl border-border bg-popover/95 backdrop-blur-md">
-              <DropdownMenuLabel className="text-xs text-muted-foreground font-bold uppercase tracking-wider py-1.5">View Scope</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-[11px] text-muted-foreground font-bold uppercase tracking-wider py-1.5">View Scope</DropdownMenuLabel>
               <DropdownMenuSeparator className="my-1 bg-border/50" />
               <DropdownMenuRadioGroup value={scope} onValueChange={(v) => { setScope(v as FilterScope); setExpandedQuestionId(null); setPage(1); }}>
                 <DropdownMenuRadioItem value="lesson" className="rounded-md cursor-pointer my-0.5">This Lesson</DropdownMenuRadioItem>
@@ -192,7 +192,7 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
 
               <DropdownMenuSeparator className="my-2 bg-border/50" />
               
-              <DropdownMenuLabel className="text-xs text-muted-foreground font-bold uppercase tracking-wider py-1.5">Sort By</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-[11px] text-muted-foreground font-bold uppercase tracking-wider py-1.5">Sort By</DropdownMenuLabel>
               <DropdownMenuSeparator className="my-1 bg-border/50" />
               <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => { setSortBy(v as any); setPage(1); }}>
                 <DropdownMenuRadioItem value="recent" className="rounded-md cursor-pointer my-0.5">Most Recent</DropdownMenuRadioItem>
@@ -501,24 +501,24 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
                                               <div className="flex items-center gap-2 mb-1">
                                                 <span className="text-xs font-semibold text-foreground">{reply.author?.firstName} {reply.author?.lastName}</span>
                                                 {(reply.author?.role === 'INSTRUCTOR' || reply.author?.role === 'TEACHER') && (
-                                                  <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-0 text-xs px-1 py-0 h-4 min-h-0">
+                                                  <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-0 text-[9px] px-1 py-0 h-4 min-h-0">
                                                     <ShieldCheck className="h-2 w-2 mr-0.5" />
                                                     Instructor
                                                   </Badge>
                                                 )}
-                                                <span className="text-xs text-muted-foreground">
+                                                <span className="text-[10px] text-muted-foreground">
                                                   {formatDistanceToNow(new Date(reply.createdAt), { addSuffix: true })}
                                                 </span>
                                               </div>
                                               
-                                              <p className="text-sm text-foreground mb-2">{reply.content}</p>
+                                              <p className="text-[13px] text-foreground mb-2">{reply.content}</p>
                                               
                                               <div className="flex items-center gap-3">
                                                 <Button 
                                                   variant="ghost" 
                                                   size="sm" 
                                                   onClick={() => upvoteAnswer(reply.id)}
-                                                  className="h-6 px-2 text-xs gap-1 hover:bg-primary/10 hover:text-primary text-muted-foreground"
+                                                  className="h-6 px-2 text-[10px] gap-1 hover:bg-primary/10 hover:text-primary text-muted-foreground"
                                                 >
                                                   <ThumbsUp className="h-3 w-3" />
                                                   Helpful ({reply.upvotes})

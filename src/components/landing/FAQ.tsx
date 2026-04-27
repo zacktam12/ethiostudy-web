@@ -27,13 +27,13 @@ export default function FAQ() {
 
   return (
     <section className="py-16 md:py-24 bg-background max-w-3xl mx-auto px-4 md:px-6">
-      <h2 className="text-2xl md:text-3xl font-bold mb-8 text-foreground">
+      <h2 className="text-2xl md:text-3xl font-bold mb-8 text-foreground font-serif">
         Frequently asked questions
       </h2>
       <Accordion type="single" collapsible className="w-full">
         {faqs.map((faq, index) => (
-          <AccordionItem key={index} value={`item-${index}`} className="border-b border-border">
-            <AccordionTrigger className="text-left font-bold text-lg text-foreground hover:no-underline py-6 data-[state=open]:text-primary">
+          <AccordionItem key={index} value={`item-${index}`} className="border-b border-gray-200">
+            <AccordionTrigger className="text-left font-bold text-lg text-foreground hover:no-underline py-6 data-[state=open]:text-[#5022c3]">
               {faq.question}
             </AccordionTrigger>
             <AccordionContent className="text-muted-foreground text-base pb-6 leading-relaxed">

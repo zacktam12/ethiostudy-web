@@ -157,11 +157,11 @@ export function SortableSection({ section, sectionIndex, removeSection }: Sortab
           
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-xs font-semibold tracking-wider uppercase bg-background text-muted-foreground border-border/50">
+              <Badge variant="outline" className="text-[10px] font-semibold tracking-wider uppercase bg-background text-muted-foreground border-border/50">
                 Section {sectionIndex + 1}
               </Badge>
               {lessonFields.length > 0 && (
-                <span className="text-xs text-muted-foreground font-medium px-2 py-0.5 rounded-full bg-background border border-border/50">
+                <span className="text-[10px] text-muted-foreground font-medium px-2 py-0.5 rounded-full bg-background border border-border/50">
                   {lessonFields.length} {lessonFields.length === 1 ? 'lesson' : 'lessons'}
                 </span>
               )}
