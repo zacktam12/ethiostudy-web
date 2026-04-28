@@ -106,7 +106,7 @@ export function FinalAssessmentStep({ courseId }: FinalAssessmentStepProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="border-primary/20 bg-primary/5">
+      <Card className="border-primary/20 bg-primary/5 pt-6">
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2">
             <GraduationCap className="h-5 w-5" />
@@ -125,7 +125,7 @@ export function FinalAssessmentStep({ courseId }: FinalAssessmentStepProps) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="pt-6">
         <CardHeader>
           <CardTitle className="text-base">Final Exam Section</CardTitle>
           <CardDescription>
@@ -186,7 +186,7 @@ export function FinalAssessmentStep({ courseId }: FinalAssessmentStepProps) {
       {finalSection && finalSectionIndex >= 0 && (
         <>
           <Separator />
-          <Card>
+          <Card className="pt-6">
             <CardHeader>
               <CardTitle className="text-base">
                 Final Exam Editor: Section {finalSectionIndex + 1}

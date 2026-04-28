@@ -56,6 +56,7 @@ export function TeacherApplicationForm() {
     const { mutateAsync: applyForTeacher, isPending: isSubmitting } = useTeacherApply();
     const [submitted, setSubmitted] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
+    const [isReapplying, setIsReapplying] = useState(false);
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -126,12 +127,27 @@ export function TeacherApplicationForm() {
         return <ApplicationSuccess />;
     }
 
+    const handleReapply = () => {
+        if (user?.teacherProfile) {
+            form.reset({
+                headline: user?.teacherProfile?.headline || "",
+                bio: user?.teacherProfile?.bio || "",
+                expertise: user?.teacherProfile?.expertise?.map((e: string) => ({ value: e })) || [{ value: "" }],
+                documentType: "degree_certificate",
+            });
+        }
+        setIsReapplying(true);
+        setCurrentStep(1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     // Check for existing teacher application status
-    if (user?.teacherProfile) {
+    if (user?.teacherProfile && !isReapplying) {
         return (
             <ApplicationStatus 
                 teacherProfile={user.teacherProfile}
                 email={user.email}
+                onReapply={handleReapply}
             />
         );
     }

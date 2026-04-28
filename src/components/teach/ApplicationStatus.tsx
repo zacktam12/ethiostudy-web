@@ -12,6 +12,7 @@ import { TeacherProfile } from "@/features/auth/types";
 export interface ApplicationStatusProps {
   teacherProfile: TeacherProfile;
   email: string;
+  onReapply?: () => void;
 }
 
 const formatDate = (dateString: string) => {
@@ -30,7 +31,7 @@ const formatTime = (dateString: string) => {
   });
 };
 
-export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusProps) {
+export function ApplicationStatus({ teacherProfile, email, onReapply }: ApplicationStatusProps) {
   const { status, verifications, createdAt, updatedAt } = teacherProfile;
   const latestVerification = verifications?.[0];
   
@@ -85,9 +86,16 @@ export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusPr
   return (
     <div className="max-w-6xl mx-auto space-y-6 py-8 px-4 sm:px-6">
       {/* Header Section */}
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Application Status</h1>
-        <p className="text-muted-foreground">Track the progress of your instructor application</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Application Status</h1>
+          <p className="text-muted-foreground">Track the progress of your instructor application</p>
+        </div>
+        {isRejected && onReapply && (
+          <Button onClick={onReapply} variant="destructive" className="w-full sm:w-auto shadow-md">
+            Re-apply Now
+          </Button>
+        )}
       </div>
 
       {/* Progress Overview Card */}
@@ -619,16 +627,24 @@ export function ApplicationStatus({ teacherProfile, email }: ApplicationStatusPr
   </div>
   
   <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+    {isRejected && onReapply && (
+      <Button onClick={onReapply} variant="destructive" className="w-full sm:w-auto shadow-sm">
+        Re-apply Now
+      </Button>
+    )}
+    
     <Link href="/dashboard" className="w-full sm:w-auto">
       <Button variant="outline" className="w-full">
         Back to Dashboard
       </Button>
     </Link>
     
-    <Button className="w-full sm:w-auto">
-      <MessageSquare className="h-4 w-4 mr-2" />
-      Contact Support
-    </Button>
+    {!isRejected && (
+      <Button className="w-full sm:w-auto">
+        <MessageSquare className="h-4 w-4 mr-2" />
+        Contact Support
+      </Button>
+    )}
   </div>
 </div>
 </div>

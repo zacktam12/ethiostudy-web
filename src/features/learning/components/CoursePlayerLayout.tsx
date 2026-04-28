@@ -27,6 +27,8 @@ interface CoursePlayerLayoutProps {
   isGeneratingCertificate?: boolean;
   isSidebarCollapsed?: boolean;
   onToggleSidebarCollapse?: () => void;
+  isMobileSidebarOpen?: boolean;
+  onMobileSidebarToggle?: (open: boolean) => void;
 }
 
 export default function CoursePlayerLayout({
@@ -40,8 +42,9 @@ export default function CoursePlayerLayout({
   isGeneratingCertificate = false,
   isSidebarCollapsed = false,
   onToggleSidebarCollapse,
+  isMobileSidebarOpen = false,
+  onMobileSidebarToggle,
 }: CoursePlayerLayoutProps) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
@@ -117,9 +120,9 @@ export default function CoursePlayerLayout({
             variant="outline"
             size="icon"
             className="lg:hidden"
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            onClick={() => onMobileSidebarToggle?.(!isMobileSidebarOpen)}
           >
-            {isSidebarOpen ? (
+            {isMobileSidebarOpen ? (
               <X className="h-5 w-5" />
             ) : (
               <Menu className="h-5 w-5" />
@@ -129,22 +132,41 @@ export default function CoursePlayerLayout({
       </header>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Course Sidebar - Desktop */}
-        <aside
-          className={`
-            fixed inset-y-0 right-0 z-50 w-full transform bg-background transition-transform duration-300 ease-in-out lg:static lg:block lg:border-l
-            ${isSidebarCollapsed ? "lg:w-20" : "lg:w-80"}
-            ${isSidebarOpen ? "translate-x-0" : "translate-x-full"}
-          `}
-        >
-          {sidebar}
-        </aside>
-
+      <div className="flex flex-1 overflow-hidden relative">
         {/* Video Player & Lesson Content Area */}
         <main className="flex-1 overflow-y-auto bg-muted/10">
           <div className="mx-auto max-w-5xl p-4 lg:p-8">{children}</div>
         </main>
+
+        {/* Backdrop for mobile sidebar */}
+        {isMobileSidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+            onClick={() => onMobileSidebarToggle?.(false)}
+          />
+        )}
+
+        {/* Course Sidebar */}
+        <aside
+          className={cn(
+            "fixed inset-y-0 right-0 z-50 w-[85%] sm:w-80 transform bg-background transition-transform duration-300 ease-in-out border-l shadow-2xl lg:shadow-none lg:static lg:block lg:translate-x-0",
+            isSidebarCollapsed ? "lg:w-20" : "lg:w-80",
+            isMobileSidebarOpen ? "translate-x-0" : "translate-x-full"
+          )}
+        >
+          <div className="flex h-full flex-col">
+            {/* Mobile Sidebar Close Button */}
+            <div className="flex items-center justify-between p-4 border-b lg:hidden">
+              <span className="font-semibold">Course Content</span>
+              <Button variant="ghost" size="icon" onClick={() => onMobileSidebarToggle?.(false)}>
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="flex-1 overflow-hidden">
+              {sidebar}
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );

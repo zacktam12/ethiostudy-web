@@ -100,6 +100,7 @@ export default function LearnPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [ratingToDeleteId, setRatingToDeleteId] = useState<string | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const handleDeleteRating = (ratingId: string) => {
     setRatingToDeleteId(ratingId);
@@ -366,6 +367,7 @@ export default function LearnPage() {
   // 5. CALLBACK HANDLERS
   const handleLessonSelect = (lessonId: string) => {
     setActiveLessonId(lessonId);
+    setIsMobileSidebarOpen(false);
   };
 
   const handleTimeUpdate = (seconds: number) => {
@@ -605,6 +607,8 @@ export default function LearnPage() {
       onToggleSidebarCollapse={() =>
         setIsSidebarCollapsed((current) => !current)
       }
+      isMobileSidebarOpen={isMobileSidebarOpen}
+      onMobileSidebarToggle={setIsMobileSidebarOpen}
       sidebar={
         <LessonSidebar
           sections={sections}
