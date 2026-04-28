@@ -309,14 +309,10 @@ export function EnhancedSearchInput() {
             onChange={(e) => setValue(e.target.value)}
             onFocus={() => setIsOpen(true)}
             placeholder="Search for anything"
-            className="h-10 w-full rounded-l-md rounded-r-none border border-input bg-background pl-10 pr-4 text-sm shadow-none transition-all focus-visible:outline-none focus-visible:border-primary focus-visible:ring-0"
+            className="h-9 w-full rounded-full border border-input bg-muted/50 pl-10 pr-4 text-sm transition-all focus:bg-background focus:ring-1 focus:ring-primary/20 outline-none"
           />
         </div>
 
-        {/* Search Button */}
-        <Button type="submit" className="h-10 rounded-l-none rounded-r-md px-6">
-          <Search className="h-4 w-4" />
-        </Button>
       </form>
 
       {/* Dropdown with Recent Searches & Trending */}
