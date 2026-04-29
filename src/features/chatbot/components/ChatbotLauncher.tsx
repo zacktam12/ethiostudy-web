@@ -12,28 +12,34 @@ export const ChatbotLauncher = ({ isOpen, onClick, unreadCount = 0 }: ChatbotLau
   const [showTooltip, setShowTooltip] = useState(false);
 
   useEffect(() => {
+    // Check if user has already dismissed the tooltip in this session
+    const hasSeenTooltip = localStorage.getItem('ethiostudy_chatbot_tooltip_seen');
+    
+    if (hasSeenTooltip) return;
+
     const timer = setTimeout(() => {
       if (!isOpen) {
         setShowTooltip(true);
       }
-    }, 2000);
+    }, 3000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
       setShowTooltip(false);
+      localStorage.setItem('ethiostudy_chatbot_tooltip_seen', 'true');
     }
   }, [isOpen]);
 
   const handleDismissTooltip = (e: React.MouseEvent) => {
     e.stopPropagation();
     setShowTooltip(false);
+    localStorage.setItem('ethiostudy_chatbot_tooltip_seen', 'true');
   };
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4">
-      {/* Tooltip Message - Minimalist, high-end design */}
       {showTooltip && (
         <div className="flex items-center gap-3 animate-in slide-in-from-right-5 fade-in duration-500">
           <button 
@@ -55,7 +61,6 @@ export const ChatbotLauncher = ({ isOpen, onClick, unreadCount = 0 }: ChatbotLau
         </div>
       )}
 
-      {/* Launcher Button - Minimalist floating action button */}
       <button
         onClick={onClick}
         className="h-14 w-14 rounded-full shadow-2xl transition-all duration-500 hover:scale-110 active:scale-95 bg-background border border-border flex items-center justify-center relative group overflow-hidden"
@@ -77,4 +82,4 @@ export const ChatbotLauncher = ({ isOpen, onClick, unreadCount = 0 }: ChatbotLau
       </button>
     </div>
   );
-};
+};

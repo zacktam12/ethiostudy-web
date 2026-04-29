@@ -5,13 +5,14 @@ import { useCategories } from "@/features/categories/hooks/useCategories";
 import { useCourses } from "@/features/courses/hooks/useCourses";
 import { CourseGrid } from "@/components/courses/CourseGrid";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 export default function CoursePathways() {
   const { data: categoriesData } = useCategories();
   const [activeCategory, setActiveCategory] = useState<string>("all");
 
   const categories = [
-    { id: "all", name: "Top Courses", slug: "all" },
+    { id: "all", name: "Featured Courses", slug: "all" },
     ...(categoriesData || []).map((c) => ({
       id: c.id,
       name: c.name,
@@ -62,18 +63,38 @@ export default function CoursePathways() {
   });
 
   return (
-    <div className="py-16 md:py-24 bg-background">
+    <div className="py-20 md:py-28 bg-background border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-8">
-          A broad selection of courses
-        </h2>
+        
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-primary uppercase mb-3 bg-primary/10 px-3 py-1.5 rounded-full">
+              Discover Programs
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+              Featured Courses
+            </h2>
+          </div>
+          
+          <Link
+            href="/courses"
+            className="hidden md:inline-flex items-center text-sm font-bold text-primary hover:text-primary/80 transition-colors group"
+          >
+            View All Courses
+            <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </div>
 
-        <div className="flex flex-wrap gap-6 mb-8 border-b border-border pb-2">
+        <div className="flex flex-wrap gap-x-8 gap-y-4 mb-10 border-b border-border">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.slug)}
-              className={`pb-2 text-base font-bold transition-colors ${activeCategory === cat.slug ? "text-foreground border-b-2 border-black" : "text-gray-500 hover:text-foreground"}`}
+              className={`pb-4 text-sm font-bold tracking-wide transition-colors border-b-2 -mb-[1px] ${
+                activeCategory === cat.slug 
+                  ? "text-foreground border-primary" 
+                  : "text-muted-foreground border-transparent hover:text-foreground"
+              }`}
             >
               {cat.name}
             </button>
@@ -81,26 +102,26 @@ export default function CoursePathways() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[...Array(4)].map((_, i) => (
               <div
                 key={i}
-                className="aspect-square bg-muted animate-pulse w-full border border-border"
+                className="aspect-[4/3] bg-muted animate-pulse w-full rounded-2xl border border-border"
               ></div>
             ))}
           </div>
         ) : (
-          <div className="mb-8">
+          <div className="mb-12">
             <CourseGrid courses={courses.slice(0, 4).map(mapToCardProps)} />
           </div>
         )}
 
-        <div className="flex justify-start">
+        <div className="flex justify-center md:hidden mt-8">
           <Link
             href="/courses"
-            className="inline-flex items-center justify-center border border-gray-800 text-foreground bg-background hover:bg-muted h-12 px-6 font-bold"
+            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:opacity-90 h-14 px-8 font-bold w-full uppercase text-sm transition-opacity"
           >
-            Explore all courses
+            View All Courses
           </Link>
         </div>
       </div>

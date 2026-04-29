@@ -1,11 +1,10 @@
 "use client";
 
-import { Bell, Loader2, Trash2 } from "lucide-react";
+import { Bell, Loader2, Trash2, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 import { getNotificationIcon, formatNotificationDate } from "@/utils/notification.utils";
 import Link from "next/link";
-import { getNotificationActionUrl } from "@/utils/notification.utils";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Notification } from "@/features/notifications/types/notification.types";
@@ -84,14 +83,6 @@ export default function NotificationsPage() {
                 </p>
                 
                 <div className="mt-3 flex items-center gap-4">
-                  {getNotificationActionUrl(notification.type, notification.data, false) && (
-                    <Button variant="link" asChild className="h-auto p-0 text-primary font-semibold text-sm">
-                      <Link href={getNotificationActionUrl(notification.type, notification.data, false)}>
-                        View Details
-                      </Link>
-                    </Button>
-                  )}
-                  
                   {!notification.isRead && (
                      <Button 
                        variant="link" 
@@ -125,7 +116,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 min-h-screen">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
+      <div className="flex items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         <div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">Notifications</h1>
           <p className="text-muted-foreground mt-1">
@@ -134,8 +125,14 @@ export default function NotificationsPage() {
         </div>
         
         {unreadCount > 0 && (
-          <Button variant="outline" className="text-sm font-medium" onClick={() => markAllAsRead()}>
-            Mark all as read
+          <Button 
+            variant="outline" 
+            className="text-sm font-medium h-9 sm:h-10" 
+            onClick={() => markAllAsRead()}
+            title="Mark all as read"
+          >
+            <span className="hidden sm:inline">Mark all as read</span>
+            <CheckCheck className="inline sm:hidden h-4 w-4 text-primary" />
           </Button>
         )}
       </div>

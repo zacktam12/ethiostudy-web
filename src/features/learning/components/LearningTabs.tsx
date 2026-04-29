@@ -62,7 +62,7 @@ export default function LearningTabs({
   return (
     <div className="w-full">
       {/* Header Section */}
-      <div className="mb-6 flex items-start justify-between">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Video className="h-4 w-4" />
@@ -71,7 +71,7 @@ export default function LearningTabs({
             <Clock className="h-4 w-4" />
             <span>{lesson.duration}</span>
           </div>
-          <h1 className="text-2xl font-bold text-foreground">{lesson.title}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground leading-tight">{lesson.title}</h1>
         </div>
 
         <Button
@@ -79,7 +79,7 @@ export default function LearningTabs({
           onClick={onToggleComplete}
           disabled={!canMarkComplete || isMarkingComplete}
           className={cn(
-            "gap-2 transition-all",
+            "w-full sm:w-auto gap-2 transition-all shrink-0",
             isCompleted && "border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
           )}
           title={!canMarkComplete ? "Watch at least 95% of the video to mark as complete" : ""}
@@ -116,31 +116,31 @@ export default function LearningTabs({
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0 h-auto">
+        <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0 h-auto overflow-x-auto scrollbar-none flex-nowrap">
           <TabsTrigger
             value="overview"
-            className="rounded-none border-b-2 border-transparent px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
           >
             <BookOpen className="h-4 w-4 mr-2" />
             Overview
           </TabsTrigger>
           <TabsTrigger
             value="notes"
-            className="rounded-none border-b-2 border-transparent px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
           >
             <PenTool className="h-4 w-4 mr-2" />
             Notes
           </TabsTrigger>
           <TabsTrigger
             value="resources"
-            className="rounded-none border-b-2 border-transparent px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
           >
             <FileText className="h-4 w-4 mr-2" />
             Resources
           </TabsTrigger>
           <TabsTrigger
             value="qa"
-            className="rounded-none border-b-2 border-transparent px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
           >
             <HelpCircle className="h-4 w-4 mr-2" />
             Q&A
@@ -153,7 +153,7 @@ export default function LearningTabs({
           {lesson.article && (
             <TabsTrigger
               value="article"
-              className="rounded-none border-b-2 border-transparent px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary"
+              className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
             >
               <File className="h-4 w-4 mr-2" />
               Article
@@ -161,7 +161,7 @@ export default function LearningTabs({
           )}
           <TabsTrigger
             value="reviews"
-            className="rounded-none border-b-2 border-transparent px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
           >
             <Star className="h-4 w-4 mr-2" />
             Reviews

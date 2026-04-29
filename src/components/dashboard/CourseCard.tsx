@@ -1,10 +1,9 @@
 "use client";
 
-import { Star, Heart, Users } from "lucide-react";
+import { Star, Heart } from "lucide-react";
 import { CourseImage } from "@/components/ui/course-image";
 import Link from "next/link";
 import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
-
 export interface CourseCardProps {
   id: string;
   slug: string;
@@ -42,101 +41,118 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className="block h-full cursor-pointer group flex flex-col"
+      className="p-2 group flex flex-col h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg rounded-lg overflow-hidden border border-border"
     >
-      <div className="relative w-full aspect-video border border-border overflow-hidden mb-2">
+      {/* Image */}
+      <div className="relative w-full aspect-video overflow-hidden rounded-lg border border-border">
         <CourseImage
           src={course.thumbnailUrl}
           alt={course.title}
           fill
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-110"
         />
+
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition" />
 
         {/* Badges */}
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           {course.isBestseller && (
-            <div className="bg-[#eceb98] px-2 py-1 text-xs font-bold text-[#3d3c0a]">
+            <span className="bg-yellow-300 text-black text-xs font-bold px-2 py-1 rounded">
               Bestseller
-            </div>
+            </span>
           )}
           {course.isPremium && (
-            <div className="bg-primary px-2 py-1 text-xs font-bold text-primary-foreground">
+            <span className="bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">
               Premium
-            </div>
+            </span>
           )}
         </div>
 
-        {/* Wishlist Button */}
+        {/* Wishlist */}
         <button
-          className={`absolute right-2 top-2 h-8 w-8 rounded-full flex items-center justify-center bg-background border border-border opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100 ${isWishlisted ? "opacity-100" : ""}`}
           onClick={handleWishlistToggle}
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          className={`absolute right-2 top-2 h-9 w-9 rounded-full flex items-center justify-center bg-white/90 backdrop-blur border transition ${
+            isWishlisted ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          }`}
         >
           <Heart
             className={`h-4 w-4 ${
-              isWishlisted ? "fill-red-500 text-red-500" : "text-gray-800"
+              isWishlisted ? "fill-red-500 text-red-500" : "text-gray-700"
             }`}
           />
         </button>
       </div>
 
-      <div className="pt-2 flex flex-col flex-1">
-        <h3 className="text-base font-bold text-foreground line-clamp-2 leading-tight mb-1 group-hover:text-primary">
+      {/* Content */}
+      <div className="flex flex-col flex-1 pt-3">
+        {/* Category */}
+        {course.category && (
+          <span className="text-xs text-primary font-semibold mb-1 uppercase tracking-wide">
+            {course.category}
+          </span>
+        )}
+
+        {/* Title */}
+        <h3 className="text-sm md:text-base font-semibold text-foreground line-clamp-2 group-hover:text-primary transition">
           {course.title}
         </h3>
-        <p className="text-xs text-muted-foreground mb-1 line-clamp-1">
+
+        {/* Instructor */}
+        <p className="text-xs text-muted-foreground mt-1">
           {course.instructor}
         </p>
 
-        <div className="flex items-center gap-1 text-sm text-[#b4690e] mb-1">
-          <span className="font-bold text-foreground text-sm">
+        {/* Rating */}
+        <div className="flex items-center gap-1 mt-2 text-sm">
+          <span className="font-bold text-foreground">
             {course.rating?.toFixed(1) || "0.0"}
           </span>
+
           <div className="flex">
             {[1, 2, 3, 4, 5].map((star) => (
               <Star
                 key={star}
                 className={`h-3.5 w-3.5 ${
                   star <= Math.round(course.rating || 0)
-                    ? "fill-current"
-                    : "fill-gray-200 text-gray-200"
+                    ? "fill-yellow-400 text-yellow-400"
+                    : "text-gray-300"
                 }`}
               />
             ))}
           </div>
-          <span className="text-xs text-muted-foreground hidden sm:inline-block">
-            ({course.ratingCount?.toLocaleString() || 0})
+
+          <span className="text-xs text-muted-foreground">
+            ({course.ratingCount || 0})
           </span>
         </div>
 
-        <div className="mt-auto flex items-center gap-2 pt-1">
+        {/* Price */}
+        <div className="mt-auto pt-3 flex items-center gap-2">
           {mainPrice === 0 ? (
-            <span className="text-amber-500ase font-bold text-foreground">
-              Free
-            </span>
+            <span className="font-bold text-green-600">Free</span>
           ) : (
             <>
-              <span className="text-amber-500ase font-bold text-foreground tracking-tight">
+              <span className="font-bold text-foreground">
                 {currency} {mainPrice.toLocaleString()}
               </span>
+
               {hasDiscount && (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground line-through">
-                    {currency} {course.price.toLocaleString()}
-                  </span>
-                </div>
+                <span className="text-sm text-muted-foreground line-through">
+                  {currency} {course.price.toLocaleString()}
+                </span>
               )}
             </>
           )}
         </div>
 
-        {course.isBestseller && hasDiscount && (
-          <span className="text-[10px] font-bold text-red-700 px-1.5 py-0.5 bg-red-100 rounded self-start mt-1">
+        {/* Discount badge */}
+        {hasDiscount && (
+          <span className="text-[11px] font-semibold text-red-600 mt-1">
             {Math.round(
               ((course.price - course.discountPrice!) / course.price) * 100,
             )}
-            % off
+            % OFF
           </span>
         )}
       </div>

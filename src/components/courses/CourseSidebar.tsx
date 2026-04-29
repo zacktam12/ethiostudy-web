@@ -45,9 +45,13 @@ import { useRemoveFromCart } from "@/features/cart/hooks/useRemoveFromCart";
 export function CourseSidebar({
   course,
   shouldPause,
+  isMobilePreview,
+  isStickyCTA,
 }: {
   course: Course;
   shouldPause?: boolean;
+  isMobilePreview?: boolean;
+  isStickyCTA?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
@@ -63,7 +67,6 @@ export function CourseSidebar({
   const { isInCart } = useCart();
   const addToCartMutation = useAddToCart();
   const removeFromCartMutation = useRemoveFromCart();
-  // Cast to any to avoid React 19 type conflicts
   const Player = ReactPlayer as any;
 
   const hasDiscount =
@@ -108,6 +111,146 @@ export function CourseSidebar({
       }
     });
   });
+
+  if (isMobilePreview) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="relative aspect-video w-full bg-black md:rounded-lg overflow-hidden shrink-0 shadow-md">
+            {mounted && showPlayer && (
+            <Player
+                url={getFileUrl(course.previewVideoUrl) || ""}
+                width="100%"
+                height="100%"
+                controls
+                playing={isPlaying}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+            />
+            )}
+
+            {!showPlayer && (
+            <div
+                className="absolute inset-0 cursor-pointer"
+                onClick={() => {
+                if (course.previewVideoUrl) {
+                    setShowPlayer(true);
+                    setIsPlaying(true);
+                }
+                }}
+            >
+                <CourseImage
+                src={course.thumbnailUrl}
+                className="w-full h-full object-cover"
+                alt=""
+                fill
+                sizes="100vw"
+                priority
+                />
+                {course.previewVideoUrl && (
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center hover:bg-black/50 transition-colors">
+                    <div className="flex flex-col items-center gap-2">
+                        <div className="h-16 w-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 text-white">
+                            <PlayCircle className="h-8 w-8 fill-white/10" />
+                        </div>
+                        <span className="text-white font-bold text-sm drop-shadow-md">Preview Course</span>
+                    </div>
+                </div>
+                )}
+            </div>
+            )}
+        </div>
+
+        <div className="px-4 flex flex-col gap-4">
+            {!isEnrolled && course.price > 0 && (
+                <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                        <span className="text-3xl font-black text-foreground">{course.currency} {course.discountPrice || course.price}</span>
+                        {course.discountPrice && course.price > course.discountPrice && (
+                            <span className="text-lg text-muted-foreground line-through">{course.currency} {course.price}</span>
+                        )}
+                    </div>
+                    <Button
+                        className="w-full h-12 text-md font-bold rounded-xl"
+                        variant={isInCart(course.id) ? "destructive" : "outline"}
+                        onClick={() => {
+                            if (isInCart(course.id)) {
+                                removeFromCartMutation.mutate(course.id);
+                            } else {
+                                addToCartMutation.mutate(course.id);
+                            }
+                        }}
+                        disabled={addToCartMutation.isPending || removeFromCartMutation.isPending}
+                    >
+                        {addToCartMutation.isPending || removeFromCartMutation.isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        ) : isInCart(course.id) ? (
+                            "Remove from Cart"
+                        ) : (
+                            "Add to Cart"
+                        )}
+                    </Button>
+                </div>
+            )}
+
+            <p className="font-bold text-base text-foreground pt-2">This course includes:</p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
+            <li className="flex items-center gap-3">
+                <PlayCircle className="h-4 w-4 shrink-0 text-primary" />
+                <span>{course.totalDuration || "Hours of"} on-demand video</span>
+            </li>
+            <li className="flex items-center gap-3">
+                <FileText className="h-4 w-4 shrink-0 text-primary" />
+                <span>{course.totalLessons || 0} lessons</span>
+            </li>
+            {(course.totalQuizzes || 0) > 0 && (
+                <li className="flex items-center gap-3">
+                <HelpCircle className="h-4 w-4 shrink-0 text-primary" />
+                <span>{course.totalQuizzes} {course.totalQuizzes === 1 ? "quiz" : "quizzes"}</span>
+                </li>
+            )}
+            <li className="flex items-center gap-3">
+                <Smartphone className="h-4 w-4 shrink-0 text-primary" />
+                <span>Access on mobile</span>
+            </li>
+            <li className="flex items-center gap-3">
+                <Infinity className="h-4 w-4 shrink-0 text-primary" />
+                <span>Full lifetime access</span>
+            </li>
+            <li className="flex items-center gap-3">
+                <Award className="h-4 w-4 shrink-0 text-primary" />
+                <span>Certificate of completion</span>
+            </li>
+            </ul>
+        </div>
+      </div>
+    );
+  }
+
+  if (isStickyCTA) {
+      return (
+        <div className="w-full">
+            {!isAuthenticated ? (
+                <Button className="w-full h-11 text-sm font-bold rounded-xl" asChild>
+                    <Link href={`/auth/login?redirect=/courses/${course.slug}`}>Enroll Now</Link>
+                </Button>
+            ) : isCheckingEnrollment ? (
+                <Button className="w-full h-11 rounded-xl" disabled><Loader2 className="h-4 w-4 animate-spin" /></Button>
+            ) : isEnrolled ? (
+                <Button className="w-full h-11 text-sm font-bold rounded-xl" asChild>
+                    <Link href={`/learn/${course.id}`}>Continue Learning</Link>
+                </Button>
+            ) : (
+                <Button 
+                    className="w-full h-11 text-sm font-bold rounded-xl"
+                    onClick={() => initializePayment.mutate({ courseId: course.id })}
+                    disabled={initializePayment.isPending}
+                >
+                    {initializePayment.isPending ? "Processing..." : course.price > 0 ? "Buy Now" : "Enroll"}
+                </Button>
+            )}
+        </div>
+      );
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -224,7 +367,6 @@ export function CourseSidebar({
                 </Link>
               </Button>
             ) : course.price > 0 ? (
-              // Paid course - Add to/Remove from Cart
               <div className="flex flex-col gap-3">
                 <Button
                   className="w-full h-12 text-md font-bold"
@@ -291,7 +433,6 @@ export function CourseSidebar({
                 )}
               </div>
             ) : (
-              // Free course - show enroll button with modal
               <Button
                 className="w-full h-12 text-md font-bold"
                 size="lg"

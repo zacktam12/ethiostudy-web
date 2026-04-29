@@ -1,7 +1,6 @@
 "use client";
 
 import { PublicTeacherProfile } from "@/features/teacher/types";
-import { Users, Star, PlayCircle } from "lucide-react";
 
 interface TeacherStatsProps {
   teacher: PublicTeacherProfile;
@@ -9,54 +8,39 @@ interface TeacherStatsProps {
 
 export function TeacherStats({ teacher }: TeacherStatsProps) {
   return (
-    <div className="flex flex-wrap gap-10">
-
-      <div className="flex flex-col">
-        <span className="text-xs uppercase tracking-wide text-muted-foreground font-semibold mb-1">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+      <div className="flex flex-col items-center md:items-start space-y-1">
+        <span className="text-2xl md:text-3xl font-black text-foreground">
+          {teacher.stats.totalStudents.toLocaleString()}
+        </span>
+        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground text-center md:text-left">
           Total Students
         </span>
-
-        <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-primary" />
-          <span className="text-2xl font-bold">
-            {teacher.stats.totalStudents.toLocaleString()}
-          </span>
-        </div>
       </div>
-
-      <div className="flex flex-col">
-        <span className="text-xs uppercase tracking-wide text-muted-foreground font-semibold mb-1">
+      <div className="flex flex-col items-center md:items-start space-y-1">
+        <span className="text-2xl md:text-3xl font-black text-foreground">
+          {teacher.stats.totalReviews.toLocaleString()}
+        </span>
+        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground text-center md:text-left">
           Reviews
         </span>
-
-        <div className="flex items-center gap-2">
-          <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-
-          <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-bold">
-              {teacher.stats.averageRating}
-            </span>
-
-            <span className="text-sm text-muted-foreground">
-              ({teacher.stats.totalReviews} ratings)
-            </span>
-          </div>
-        </div>
       </div>
-
-      <div className="flex flex-col">
-        <span className="text-xs uppercase tracking-wide text-muted-foreground font-semibold mb-1">
+      <div className="flex flex-col items-center md:items-start space-y-1">
+        <span className="text-2xl md:text-3xl font-black text-foreground">
+          {teacher.stats.averageRating}
+        </span>
+        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground text-center md:text-left">
+          Avg Rating
+        </span>
+      </div>
+      <div className="flex flex-col items-center md:items-start space-y-1">
+        <span className="text-2xl md:text-3xl font-black text-foreground">
+          {teacher.stats.activeCourses}
+        </span>
+        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground text-center md:text-left">
           Courses
         </span>
-
-        <div className="flex items-center gap-2">
-          <PlayCircle className="w-4 h-4 text-primary" />
-          <span className="text-2xl font-bold">
-            {teacher.stats.activeCourses}
-          </span>
-        </div>
       </div>
-
     </div>
   );
 }
