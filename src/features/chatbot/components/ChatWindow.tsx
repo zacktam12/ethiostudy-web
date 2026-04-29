@@ -33,48 +33,46 @@ export const ChatWindow = ({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 20, scale: 0.95 }}
         transition={{ duration: 0.2 }}
-        className="fixed bottom-5 right-24 z-50 w-[calc(100vw-3rem)] sm:w-[440px] h-[720px] max-h-[calc(100vh-4rem)] flex flex-col bg-background rounded-[24px] shadow-2xl overflow-hidden border border-border/60"
+        className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 md:right-24 z-[60] w-full sm:w-[440px] h-full sm:h-[680px] md:h-[720px] sm:max-h-[calc(100vh-6rem)] flex flex-col bg-background sm:rounded-[24px] shadow-2xl overflow-hidden border-none sm:border sm:border-border/60"
       >
-        {/* Header - Minimalist professional design */}
-        <div className="flex items-center justify-between px-6 py-5 bg-background border-b border-border/50">
-          <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5 bg-background border-b border-border/50">
+          <div className="flex items-center gap-3 sm:gap-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/5 border border-primary/10 shadow-sm">
               <Bot className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold text-[15px] text-foreground flex items-center gap-2 tracking-tight">
-                EthioStudy Assistant
+              <h3 className="font-bold text-[15px] sm:text-[16px] text-foreground flex items-center gap-2 tracking-tight">
+                AI Assistant
               </h3>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="relative flex h-1.5 w-1.5">
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 animate-pulse"></span>
                 </span>
-                <p className="text-[11px] text-muted-foreground font-medium">Active & ready to help</p>
+                <p className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider">Online</p>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Button 
               variant="ghost" 
               size="icon" 
               onClick={onClearChat} 
               title="Start fresh"
-              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl h-9 w-9 transition-all"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl h-10 w-10 sm:h-9 sm:w-9 transition-all"
             >
-              <PlusCircle className="h-[18px] w-[18px]" />
+              <PlusCircle className="h-5 w-5 sm:h-[18px] sm:w-[18px]" />
             </Button>
             <Button 
               variant="ghost" 
               size="icon" 
               onClick={onClose} 
-              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl h-9 w-9 transition-all"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl h-10 w-10 sm:h-9 sm:w-9 transition-all"
             >
-              <X className="h-5 w-5" />
+              <X className="h-6 w-6 sm:h-5 sm:w-5" />
             </Button>
           </div>
         </div>
 
-        {/* Messages Area - Airy, content-focused design */}
         <div className="flex-1 overflow-y-auto w-full p-6 space-y-6 bg-background scrollbar-none">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
@@ -127,7 +125,6 @@ export const ChatWindow = ({
           )}
         </div>
 
-        {/* Input Area - Minimalist, floating effect */}
         <div className="px-6 py-6 bg-background border-t border-border/40">
           <ChatInput onSend={onSendMessage} disabled={isTyping} />
           <p className="text-[10px] text-muted-foreground/60 text-center mt-4 font-medium tracking-wide">

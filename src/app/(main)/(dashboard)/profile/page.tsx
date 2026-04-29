@@ -17,7 +17,6 @@ export default function ProfilePage() {
   
   const teacherProfile = user?.teacherProfile;
 
-
   if (isLoading) {
     return <ProfileSkeleton />;
   }
@@ -28,14 +27,14 @@ export default function ProfilePage() {
 
   return (
     <AuthGuard>
-    <div className="space-y-6 p-10">
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 space-y-8 md:space-y-10">
       <ProfileHero user={user} />
       
-      <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="flex w-full items-center justify-start gap-8 rounded-none border-b bg-transparent p-0 overflow-x-auto h-12">
+      <Tabs defaultValue="profile" className="w-full">
+        <TabsList className="flex w-full items-center justify-start gap-2 md:gap-8 rounded-none border-b bg-transparent p-0 overflow-x-auto no-scrollbar h-auto pb-px">
           <TabsTrigger 
             value="profile"
-            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-bold text-muted-foreground shadow-none transition-all data-[state=active]:border-primary data-[state=active]:text-primary whitespace-nowrap"
           >
             <UserIcon className="h-4 w-4" />
             Profile
@@ -46,7 +45,7 @@ export default function ProfilePage() {
             <>
               <TabsTrigger 
                 value="application-status"
-                className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+                className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-bold text-muted-foreground shadow-none transition-all data-[state=active]:border-primary data-[state=active]:text-primary whitespace-nowrap"
               >
                 <GraduationCap className="h-4 w-4" />
                 Instructor Status
@@ -54,7 +53,7 @@ export default function ProfilePage() {
 
               <TabsTrigger 
                 value="public-profile"
-                className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+                className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-bold text-muted-foreground shadow-none transition-all data-[state=active]:border-primary data-[state=active]:text-primary whitespace-nowrap"
               >
                 <Globe className="h-4 w-4" />
                 Public Profile
@@ -64,50 +63,50 @@ export default function ProfilePage() {
 
           <TabsTrigger 
             value="security"
-            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-bold text-muted-foreground shadow-none transition-all data-[state=active]:border-primary data-[state=active]:text-primary whitespace-nowrap"
           >
             <Shield className="h-4 w-4" />
-            Account Security
+            Security
           </TabsTrigger>
 
           <TabsTrigger 
             value="badges"
-            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent pb-4 pt-2 font-medium text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-bold text-muted-foreground shadow-none transition-all data-[state=active]:border-primary data-[state=active]:text-primary whitespace-nowrap"
           >
             <Medal className="h-4 w-4" />
-            Badges & Certificates
+            Badges
           </TabsTrigger>
         </TabsList>
         
-        <TabsContent value="profile" className="space-y-4">
-           <GeneralTab user={user} />
-        </TabsContent>
-        
-        {teacherProfile && (
-            <>
-                <TabsContent value="application-status" className="space-y-4">
-                  <ApplicationStatus 
-                    teacherProfile={teacherProfile}
-                    email={user.email}
-                  />
-                </TabsContent>
+        <div className="pt-8">
+            <TabsContent value="profile" className="m-0 border-0 outline-none space-y-4">
+               <GeneralTab user={user} />
+            </TabsContent>
+            
+            {teacherProfile && (
+                <>
+                    <TabsContent value="application-status" className="m-0 border-0 outline-none space-y-4">
+                      <ApplicationStatus 
+                        teacherProfile={teacherProfile}
+                        email={user.email}
+                      />
+                    </TabsContent>
 
-                <TabsContent value="public-profile" className="space-y-4">
-                  <PublicProfileTab />
-                </TabsContent>
-            </>
-        )}
+                    <TabsContent value="public-profile" className="m-0 border-0 outline-none space-y-4">
+                      <PublicProfileTab />
+                    </TabsContent>
+                </>
+            )}
 
-        <TabsContent value="security" className="space-y-4">
-          <SecurityTab />
-        </TabsContent>
+            <TabsContent value="security" className="m-0 border-0 outline-none space-y-4">
+              <SecurityTab />
+            </TabsContent>
 
-        <TabsContent value="badges" className="space-y-4">
-          <BadgesTab />
-        </TabsContent>
+            <TabsContent value="badges" className="m-0 border-0 outline-none space-y-4">
+              <BadgesTab />
+            </TabsContent>
+        </div>
       </Tabs>
-
-
     </div>
     </AuthGuard>
   );
