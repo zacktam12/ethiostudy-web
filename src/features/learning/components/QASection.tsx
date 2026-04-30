@@ -140,14 +140,14 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="bg-card rounded-2xl border border-border p-5 sm:p-8">
+      <div className="flex items-center gap-3 mb-6 pb-6 border-b border-border/50">
+        <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/10">
+          <MessageSquare className="h-5 w-5 text-primary" />
+        </div>
         <div>
-          <h2 className="text-2xl font-bold text-foreground">Questions & Answers</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Get help from instructors and fellow students
-          </p>
+          <h3 className="text-lg font-bold text-foreground">Questions & Answers</h3>
+          <p className="text-xs sm:text-sm text-muted-foreground">Community help and expert guidance</p>
         </div>
         <div className="flex items-center gap-2">
           {isLoading && <span className="text-sm text-muted-foreground animate-pulse">Loading...</span>}
@@ -157,8 +157,7 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
         </div>
       </div>
 
-      {/* Search and Actions Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3">
+      <div className="flex flex-row items-center gap-3">
         <div className="relative w-full sm:flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input 
@@ -170,7 +169,6 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
         </div>
         
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          {/* TikTok-style Dropdown Filter */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -268,7 +266,7 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
       )}
 
       {/* Questions List */}
-      <div className="space-y-4">
+      <div className="space-y-4 my-6">
         {filteredQuestions.length === 0 ? (
           <div className="text-center py-16 bg-muted/30 rounded-xl border-2 border-dashed border-border">
             <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
@@ -302,9 +300,7 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
               >
                 <CardContent className="p-6">
                   <div className="flex gap-4">
-                    {/* Main Content */}
                     <div className="flex-1 min-w-0">
-                      {/* Author Row */}
                       <div className="flex items-center gap-3 mb-3">
                         <Avatar className="h-8 w-8">
                           <AvatarImage src={getAvatarUrl(q.author?.avatarUrl)} />
@@ -342,7 +338,6 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
                       <h4 className="text-lg font-semibold text-foreground mb-2">{q.title}</h4>
                       <p className="text-sm text-muted-foreground mb-4">{q.content}</p>
 
-                      {/* Question Stats */}
                       <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-2">
                         <Button 
                           variant="secondary" 
@@ -381,7 +376,6 @@ export default function QASection({ lessonId, sectionId, courseId }: QASectionPr
                 {expandedQuestionId === q.id && (
                   <div className="border-t border-border bg-muted/50">
                     <div className="p-6 space-y-4">
-                      {/* Existing Answers */}
                       {q.answers.length > 0 && (
                         <div className="space-y-4">
                           <h5 className="text-sm font-semibold text-foreground">
