@@ -16,11 +16,11 @@ interface CourseCardProps {
 
 export function CourseCard({ course }: CourseCardProps) {
   return (
-    <Card className="overflow-hidden rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 border-border/50 hover:border-primary/30 group">
-      <div className="flex flex-col md:flex-row md:items-center justify-between p-6 hover:bg-muted/10 transition-colors">
+    <Card className="overflow-hidden shadow-sm hover:shadow-md transition-shadow border-border bg-card text-card-foreground group">
+      <div className="flex flex-col md:flex-row md:items-center justify-between p-6 hover:bg-muted/50 transition-colors">
         <div className="space-y-2 md:w-1/2">
            <div className="flex items-center gap-3">
-             <h3 className="font-extrabold text-xl text-foreground truncate group-hover:text-primary transition-colors">{course.title}</h3>
+             <h3 className="font-semibold text-lg text-foreground truncate group-hover:text-primary transition-colors">{course.title}</h3>
              <StatusBadge status={course.status as any} />
            </div>
            <p className="text-sm text-muted-foreground flex items-center gap-1.5">

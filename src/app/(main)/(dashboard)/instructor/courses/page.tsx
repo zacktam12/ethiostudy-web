@@ -44,12 +44,12 @@ export default function MyCoursesDashboard() {
   }, [filter]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in">
+    <div className="pb-12 space-y-8 animate-in fade-in">
       {/* 1️⃣ Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">My Courses</h1>
-          <p className="text-muted-foreground mt-1 text-sm font-medium">Manage your courses and view detailed performance metrics.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">My Courses</h1>
+          <p className="text-muted-foreground mt-1">Manage your courses and view detailed performance metrics.</p>
         </div>
         
         <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -77,7 +77,7 @@ export default function MyCoursesDashboard() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm rounded-full px-6 font-bold transition-all hover:-translate-y-0.5">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm px-6 font-bold">
             <Link href="/instructor/courses/create">
               <Plus className="mr-2 h-4 w-4" /> Create Course
             </Link>
