@@ -73,46 +73,25 @@ export default function CoursePlayerLayout({
             <Button
               variant="secondary"
               size="sm"
-              className="hidden md:flex items-center gap-2"
+              className="flex items-center gap-2"
               onClick={onCertificateClick}
               disabled={isGeneratingCertificate}
             >
               {isGeneratingCertificate ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Generating...
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span className="hidden sm:inline">Generating...</span>
                 </>
               ) : (
                 <>
-                  <Award className="h-4 w-4" />
-                  Get Certificate
+                  <Award className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Get Certificate</span>
+                  <span className="sm:hidden">Cert</span>
                 </>
               )}
             </Button>
           )}
 
-          {!hasRated && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="hidden md:flex items-center gap-2 text-primary hover:text-primary hover:bg-primary/5"
-              onClick={onRatingClick}
-              disabled={progress < 25}
-              title={
-                progress < 25
-                  ? "Complete at least 25% of the course to rate"
-                  : ""
-              }
-            >
-              <Star
-                className={cn(
-                  "h-4 w-4",
-                  progress >= 25 ? "fill-primary" : "text-muted-foreground",
-                )}
-              />
-              Leave a Rating
-            </Button>
-          )}
 
           <ModeToggle />
 

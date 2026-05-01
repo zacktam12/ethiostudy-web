@@ -192,13 +192,13 @@ export default function TeacherTopBar() {
             </Sheet>
         </div>
 
-        {/* Logo - Centered on mobile, Left on desktop */}
-        <div className="absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0 flex items-center">
+        {/* Logo - Centered on mobile, hidden on desktop */}
+        <div className="absolute left-1/2 -translate-x-1/2 md:hidden flex items-center">
             <Logo showTextOnMobile={true} />
         </div>
 
         {/* Right Actions / Desktop Switch */}
-        <div className="flex items-center gap-2 md:gap-4 z-10">
+        <div className="flex items-center gap-2 md:gap-4 z-10 ml-auto">
             <div className="hidden md:flex items-center gap-4">
                 <Link 
                     href="/student" 

@@ -76,32 +76,36 @@ export default function AdminAnalyticsPage() {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-12 space-y-8 animate-in fade-in duration-500">
+    <div className="w-full max-w-7xl mx-auto pb-12 space-y-8 animate-in fade-in duration-700">
       
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="space-y-1">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 pt-4 md:pt-0">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">Platform Analytics</h1>
-            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800">
-              <Activity className="h-3 w-3 mr-1" />
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Platform Analytics</h1>
+            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px] font-black uppercase px-2 py-0.5 tracking-widest flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Live
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Comprehensive overview of your platform's performance metrics
+          <p className="text-xs md:text-sm text-muted-foreground font-medium">
+            Real-time performance metrics and platform growth insights.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 md:gap-3 w-full lg:w-auto">
           {isFetching && !isLoading && (
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground mr-2" />
+            <div className="flex items-center gap-2 text-primary px-3 py-1 bg-primary/5 rounded-full border border-primary/10 mr-auto lg:mr-0">
+               <Loader2 className="h-3 w-3 animate-spin" />
+               <span className="text-[10px] font-black uppercase tracking-tighter">Updating</span>
+            </div>
           )}
-          <Button variant="outline" size="sm" className="h-9 gap-2">
-            <Download className="h-4 w-4" />
-            Export
-          </Button>
-          <TimeRangeSelector value={timeRange} onValueChange={setTimeRange} />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+             
+             <div className="flex-1 sm:flex-none">
+                <TimeRangeSelector value={timeRange} onValueChange={setTimeRange} />
+             </div>
+          </div>
         </div>
       </div>
 

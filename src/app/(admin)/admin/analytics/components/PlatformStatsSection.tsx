@@ -1,5 +1,3 @@
-"use client";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminPlatformStats } from "@/features/admin/types/analytics";
 import { 
@@ -116,7 +114,7 @@ export function PlatformStatsSection({ stats, timeRange = "monthly" }: PlatformS
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       {statItems.map((item, idx) => {
         const growth = getGrowthIndicator(item.growth);
         const GrowthIcon = growth.icon;
@@ -125,31 +123,29 @@ export function PlatformStatsSection({ stats, timeRange = "monthly" }: PlatformS
                          timeRange === 'weekly' ? 'last week' : 
                          timeRange === 'yearly' ? 'last year' : 'last month';
         
-        // Extract the Tailwind color from the item's background class (e.g. bg-emerald-500/10 -> bg-emerald-500)
-        // Since we have predefined items, let's map them explicitly or just string manipulate.
         const badgeBgColor = item.iconBg.replace('/10', '');
         
         return (
           <Card 
             key={idx} 
-            className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground"
+            className="pt-4 sm:pt-5 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground"
           >
-            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative px-6">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative px-4 md:px-6">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {item.title}
               </CardTitle>
             </CardHeader>
-            <CardContent className="z-10 relative px-6">
-              <div className="text-2xl font-bold text-foreground">
+            <CardContent className="z-10 relative px-4 md:px-6">
+              <div className="sm:text-2xl text-xl font-bold text-foreground">
                 {item.value}
               </div>
               <p className={cn("text-xs font-medium mt-1 flex items-center", growth.color)}>
                 <GrowthIcon className="h-3 w-3 mr-1" />
-                {growth.text} {item.growth !== 0 ? `vs ${timeText}` : ''}
+                <span>{growth.text} {item.growth !== 0 ? `vs ${timeText}` : ''}</span>
               </p>
             </CardContent>
-            <div className={cn("absolute right-6 top-6 p-3 text-white rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform", badgeBgColor)}>
-              <item.icon className="h-5 w-5" />
+            <div className={cn("absolute md:right-6 right-3 top-3 sm:top-6 p-3 text-white rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform", badgeBgColor)}>
+              <item.icon className="sm:h-5 h-4 sm:w-5 w-4" />
             </div>
           </Card>
         );

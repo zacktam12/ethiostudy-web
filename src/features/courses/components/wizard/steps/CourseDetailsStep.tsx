@@ -9,7 +9,15 @@ import {
 } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { FileText, Video, Upload, Play } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { FileText, Video, ImageIcon, FileSignature } from "lucide-react";
 import { FileUpload } from "@/components/ui/file-upload";
 import { toast } from "sonner";
 import { getFileUrl } from "@/lib/utils";
@@ -18,25 +26,37 @@ export function CourseDetailsStep() {
   const { control } = useFormContext();
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-300">
+      {/* Premium Header Card */}
+      <Card className="border-0 shadow-md bg-gradient-to-br from-primary/10 via-background to-background relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+          <FileSignature className="w-48 h-48" />
+        </div>
+        <CardHeader className="p-6 sm:p-8 pb-6">
+          <CardTitle className="text-2xl sm:text-3xl font-bold flex items-center gap-3">
+            <div className="p-2.5 bg-primary/20 rounded-xl">
+              <FileText className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+            </div>
+            Course Identity & Media
+          </CardTitle>
+          <CardDescription className="text-sm sm:text-base max-w-2xl mt-2 leading-relaxed">
+            Craft a compelling description and upload high-quality media to showcase your course. A strong identity helps students understand exactly what they'll learn and why they should enroll.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
       {/* Course Description Card */}
-      <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <FileText className="w-5 h-5 text-primary" />
-          </div>
+      <Card className="border border-border/50 shadow-sm overflow-hidden">
+        <div className="bg-muted/30 px-6 py-4 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Course Description
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              Help students understand what they'll learn and why they should
-              enroll
-            </p>
+            <CardTitle className="text-lg font-semibold">Course Description</CardTitle>
+            <CardDescription className="text-sm">
+              Detailed overview of your curriculum and teaching approach.
+            </CardDescription>
           </div>
         </div>
-
-        <Separator />
+        
+        <CardContent className="p-6 sm:p-8">
 
         <FormField
           control={control}
@@ -78,25 +98,25 @@ export function CourseDetailsStep() {
             );
           }}
         />
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Course Media Card */}
-      <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-course-skill/10 flex items-center justify-center flex-shrink-0">
-            <Video className="w-5 h-5 text-course-skill" />
-          </div>
+      <Card className="border border-border/50 shadow-sm overflow-hidden">
+        <div className="bg-muted/30 px-6 py-4 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Course Media
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              Add visual elements that showcase your course quality
-            </p>
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                <ImageIcon className="h-5 w-5 text-primary" />
+                Course Media
+            </CardTitle>
+            <CardDescription className="text-sm">
+              Add visual elements that showcase your course quality.
+            </CardDescription>
           </div>
         </div>
+        
+        <CardContent className="p-6 sm:p-8">
 
-        <Separator />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Thumbnail Upload */}
@@ -115,11 +135,12 @@ export function CourseDetailsStep() {
                 </div>
 
                 <FileUpload
-                  onUpload={(url) => {
-                    field.onChange(url);
-                    toast.success("Thumbnail uploaded");
+                  onUpload={(url, file) => {
+                    // Store the raw File object for the wizard to upload during save
+                    field.onChange(file);
+                    toast.success("Thumbnail ready for saving");
                   }}
-                  value={getFileUrl(field.value) || ""}
+                  value={getFileUrl(field.value)}
                   accept={{ "image/*": [] }}
                   type="image"
                   label="Upload Thumbnail"
@@ -151,11 +172,12 @@ export function CourseDetailsStep() {
                 </div>
 
                 <FileUpload
-                  onUpload={(url) => {
-                    field.onChange(url);
-                    toast.success("Promo video uploaded");
+                  onUpload={(url, file) => {
+                    // Store the raw File object
+                    field.onChange(file);
+                    toast.success("Promo video ready for saving");
                   }}
-                  value={field.value ? getFileUrl(field.value) : ""}
+                  value={getFileUrl(field.value)}
                   accept={{ "video/*": [] }}
                   type="video"
                   label="Upload Promo Video"
@@ -179,7 +201,8 @@ export function CourseDetailsStep() {
             )}
           />
         </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

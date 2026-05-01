@@ -24,19 +24,19 @@ export function TransactionTable({ requests, onViewDetails }: TransactionTablePr
   };
 
   return (
-    <Card className="border-0 shadow-sm pt-6">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <History className="h-5 w-5 text-primary" />
+    <Card className="border-0 shadow-sm pt-2 sm:pt-6">
+      <CardHeader className="p-4 sm:p-6 pb-2">
+        <div className="min-w-0">
+          <CardTitle className="text-base sm:text-lg flex items-center gap-2 truncate">
+            <History className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
             Transaction History
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs sm:text-sm">
             View all your past and pending withdrawal requests
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0 sm:p-6 sm:pt-0">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -86,7 +86,7 @@ export function TransactionTable({ requests, onViewDetails }: TransactionTablePr
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className="opacity-0 group-hover:opacity-100"
+                        className="sm:opacity-0 group-hover:opacity-100"
                         onClick={() => onViewDetails(item)}
                       >
                         <Eye className="h-4 w-4 mr-2" />

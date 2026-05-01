@@ -175,56 +175,71 @@ export function SortableSection({
         value={`item-${sectionIndex}`}
         className="group border border-border rounded-xl bg-card transition-all duration-200 hover:border-primary/20 hover:shadow-sm"
       >
-        <div className="flex items-center gap-3 p-4 bg-muted/10 rounded-xl group-data-[state=open]:rounded-b-none transition-all duration-200">
-          <div
-            {...attributes}
-            {...listeners}
-            className="cursor-grab text-muted-foreground/50 hover:text-foreground transition-colors p-1"
-          >
-            <GripVertical className="h-5 w-5" />
-          </div>
-
-          <div className="flex-1 min-w-0 space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="outline"
-                className="text-[10px] font-semibold tracking-wider uppercase bg-background text-muted-foreground border-border/50"
-              >
-                Section {sectionIndex + 1}
-              </Badge>
-              {lessonFields.length > 0 && (
-                <span className="text-[10px] text-muted-foreground font-medium px-2 py-0.5 rounded-full bg-background border border-border/50">
-                  {lessonFields.length}{" "}
-                  {lessonFields.length === 1 ? "lesson" : "lessons"}
-                </span>
-              )}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 sm:p-4 bg-muted/10 rounded-xl group-data-[state=open]:rounded-b-none transition-all duration-200">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div
+              {...attributes}
+              {...listeners}
+              className="cursor-grab text-muted-foreground/50 hover:text-foreground transition-colors p-2 -ml-2 shrink-0 active:scale-110"
+            >
+              <GripVertical className="h-5 w-5" />
             </div>
 
-            <FormField
-              control={control}
-              name={`sections.${sectionIndex}.title`}
-              render={({ field }) => (
-                <FormItem className="space-y-0">
-                  <FormControl>
-                    <Input
-                      placeholder="Enter Section Title..."
-                      className="text-lg font-semibold border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent placeholder:text-muted-foreground/50"
-                      {...field}
-                      value={field.value || ""}
-                      onFocus={() => handleFocus("title")}
-                      onBlur={(e) => {
-                        field.onBlur();
-                        handleUpdate("title");
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex-1 min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase bg-background text-primary/70 border-primary/20 px-1.5 h-4 sm:h-5"
+                >
+                  Section {sectionIndex + 1}
+                </Badge>
+                {lessonFields.length > 0 && (
+                  <span className="text-[9px] sm:text-[10px] text-muted-foreground font-semibold px-2 py-0.5 rounded-full bg-background border border-border/50">
+                    {lessonFields.length}{" "}
+                    {lessonFields.length === 1 ? "lesson" : "lessons"}
+                  </span>
+                )}
+              </div>
+
+              <FormField
+                control={control}
+                name={`sections.${sectionIndex}.title`}
+                render={({ field }) => (
+                  <FormItem className="space-y-0">
+                    <FormControl>
+                      <Input
+                        placeholder="Enter Section Title..."
+                        className="text-base sm:text-lg font-bold border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent placeholder:text-muted-foreground/40 truncate w-full py-1"
+                        {...field}
+                        value={field.value || ""}
+                        onFocus={() => handleFocus("title")}
+                        onBlur={(e) => {
+                          field.onBlur();
+                          handleUpdate("title");
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="flex items-center gap-1 sm:hidden">
+              <AccordionTrigger className="hover:no-underline py-0 px-2 text-muted-foreground h-10 w-10 flex items-center justify-center" />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => removeSection(sectionIndex)}
+                className="h-10 w-10 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="hidden sm:flex items-center gap-1 shrink-0 ml-auto">
             <AccordionTrigger className="hover:no-underline py-0 px-2 text-muted-foreground hover:text-foreground transition-colors" />
             <Button
               type="button"
@@ -238,7 +253,7 @@ export function SortableSection({
           </div>
         </div>
 
-        <AccordionContent className="pb-4 px-4">
+        <AccordionContent className="pb-3 sm:pb-4 px-3 sm:px-4">
           <div className="space-y-4 pt-4 border-t">
             <FormField
               control={control}

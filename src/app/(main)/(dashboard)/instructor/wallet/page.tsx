@@ -23,11 +23,11 @@ export default function WalletPage() {
   if (!showBanner === undefined) return null;
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in duration-300">
+    <div className="space-y-5 sm:space-y-8 pb-8 sm:pb-12sm:px-0 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">Wallet & Payouts</h1>
-          <p className="text-muted-foreground mt-1 text-sm font-medium">Securely manage your earnings and withdraw funds to your bank account.</p>
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate max-w-full">Wallet & Payouts</h1>
+          <p className="text-muted-foreground mt-1 text-xs sm:text-sm font-medium">Securely manage your earnings and withdraw funds to your bank account.</p>
         </div>
       </div>
         {showBanner && (
@@ -42,16 +42,16 @@ export default function WalletPage() {
               <span className="sr-only">Dismiss</span>
             </Button>
             <CardContent className="p-0">
-              <div className="relative flex items-start gap-4 p-5 pr-12">
+              <div className="relative flex items-start gap-3 sm:gap-4 p-3 sm:p-5 pr-10 sm:pr-12">
                 <div className="absolute inset-0 bg-grid-white/5 [mask-image:linear-gradient(0deg,transparent,black)]" />
-                <div className="p-2.5 bg-blue-500/20 rounded-xl shrink-0 backdrop-blur-sm">
-                  <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <div className="p-1.5 sm:p-2.5 bg-blue-500/20 rounded-lg sm:rounded-xl shrink-0 backdrop-blur-sm mt-0.5 sm:mt-0">
+                  <Info className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 dark:text-blue-400" />
                 </div>
-                <div className="space-y-1.5">
-                  <h3 className="font-semibold text-base text-blue-700 dark:text-blue-300">
+                <div className="space-y-0.5 sm:space-y-1.5 min-w-0">
+                  <h3 className="font-semibold text-sm sm:text-base text-blue-700 dark:text-blue-300 truncate">
                     How payouts work
                   </h3>
-                  <p className="text-sm text-blue-600/80 dark:text-blue-400/80 max-w-3xl leading-relaxed">
+                  <p className="text-xs sm:text-sm text-blue-600/80 dark:text-blue-400/80 max-w-3xl leading-relaxed">
                     When students purchase your courses, funds are automatically credited to your Available Balance. 
                     You can request a withdrawal to your verified bank account at any time. All transfers are processed 
                     securely and typically complete within 1-2 business days.

@@ -14,43 +14,72 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export function LearnerObjectivesStep() {
     return (
-        <div className="max-w-3xl mx-auto space-y-8">
-             {/* Learning Objectives */}
-            <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-                 <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Target className="w-5 h-5 text-primary" />
+        <div className="space-y-8 animate-in fade-in duration-300">
+            {/* Premium Header Card */}
+            <Card className="border-0 shadow-md bg-gradient-to-br from-primary/10 via-background to-background relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                    <Target className="w-48 h-48" />
+                </div>
+                <CardHeader className="p-6 sm:p-8 pb-6">
+                <CardTitle className="text-2xl sm:text-3xl font-bold flex items-center gap-3">
+                    <div className="p-2.5 bg-primary/20 rounded-xl">
+                        <Target className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
                     </div>
+                    Learner Objectives & Requirements
+                </CardTitle>
+                <CardDescription className="text-sm sm:text-base max-w-2xl mt-2 leading-relaxed">
+                    Set clear expectations for your students. Define what they will learn by the end of the course, and specify any prerequisites they need before enrolling.
+                </CardDescription>
+                </CardHeader>
+            </Card>
+
+             {/* Learning Objectives */}
+            <Card className="border border-border/50 shadow-sm overflow-hidden">
+                 <div className="bg-muted/30 px-6 py-4 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 className="text-base font-semibold text-foreground">What will students learn?</h3>
-                        <p className="text-sm text-muted-foreground">List at least 4 key learning objectives.</p>
+                        <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                            <Target className="h-5 w-5 text-primary" />
+                            What will students learn?
+                        </CardTitle>
+                        <CardDescription className="text-sm">
+                            List at least 4 key learning objectives.
+                        </CardDescription>
                     </div>
                  </div>
                  
-                 <Separator />
-                 
-                 <ObjectivesSection />
-            </div>
+                 <CardContent className="p-6 sm:p-8">
+                     <ObjectivesSection />
+                 </CardContent>
+            </Card>
     
             {/* Requirements */}
-            <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-                 <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-course-skill/10 flex items-center justify-center flex-shrink-0">
-                        <ListChecks className="w-5 h-5 text-course-skill" />
-                    </div>
+            <Card className="border border-border/50 shadow-sm overflow-hidden">
+                 <div className="bg-muted/30 px-6 py-4 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 className="text-base font-semibold text-foreground">Requirements</h3>
-                        <p className="text-sm text-muted-foreground">Any prerequisites or materials needed.</p>
+                        <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                            <ListChecks className="h-5 w-5 text-primary" />
+                            Requirements & Prerequisites
+                        </CardTitle>
+                        <CardDescription className="text-sm">
+                            Any prior knowledge or materials needed.
+                        </CardDescription>
                     </div>
                  </div>
 
-                 <Separator />
-
-                 <RequirementsSection />
-            </div>
+                 <CardContent className="p-6 sm:p-8">
+                     <RequirementsSection />
+                 </CardContent>
+            </Card>
         </div>
     )
 }

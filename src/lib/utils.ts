@@ -6,8 +6,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function getAvatarUrl(url?: string | null) {
-  if (!url || url.includes("pravatar.cc")) return "";
+export function getAvatarUrl(url?: any | null) {
+  if (!url) return "";
+  if (typeof url !== 'string') return "";
+  if (url.includes("pravatar.cc")) return "";
   if (url.startsWith("http") || url.startsWith("https")) return url;
   
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002';
@@ -19,8 +21,9 @@ export function getAvatarUrl(url?: string | null) {
   return `${baseUrl}${cleanPath}?t=${new Date().getTime()}`;
 }
 
-export function getFileUrl(url?: string | null) {
+export function getFileUrl(url?: any | null) {
   if (!url) return "/placeholder-course.jpg";
+  if (typeof url !== 'string') return url; // Let FileUpload handle File objects
   if (url.startsWith("http") || url.startsWith("https")) return url;
 
   // If it's a local static image (not in uploads), return as is

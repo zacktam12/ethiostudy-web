@@ -124,27 +124,29 @@ export default function TeacherVerificationPage() {
 
   return (
     <div className="container mx-auto space-y-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
+        <div className="w-full lg:w-auto">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Teacher Verification
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-1">
             Review and approve instructor applications to ensure platform
             quality.
           </p>
         </div>
-        <div className="w-72">
-          <Card className="pt-4 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+        <div className="w-full lg:w-72">
+          <Card className="pt-3 md:pt-4 w-full border-border shadow-sm overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+            <CardHeader className="pb-1 md:pb-2">
+              <CardTitle className="text-[10px] md:text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 Pending Requests
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center gap-2">
-                <UserCheck className="h-6 w-6 text-primary" />
-                <span className="text-3xl font-bold text-foreground">
+              <div className="flex items-center gap-3">
+                <div className="bg-primary/10 p-2 rounded-lg text-primary shrink-0">
+                  <UserCheck className="h-5 w-5 md:h-6 md:w-6" />
+                </div>
+                <span className="text-2xl md:text-3xl font-bold text-foreground">
                   {isLoading ? (
                     <Loader2 className="h-6 w-6 animate-spin" />
                   ) : (
@@ -152,30 +154,37 @@ export default function TeacherVerificationPage() {
                   )}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Requiring action
+              <p className="text-[10px] md:text-xs text-muted-foreground mt-1">
+                Requiring action from administrators
               </p>
             </CardContent>
           </Card>
         </div>
       </div>
 
-      <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border/50 hover:shadow-md transition-shadow px-3">
+      <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border/50 hover:shadow-md transition-shadow">
         {isLoading ? (
           <div className="flex items-center justify-center p-20">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : error ? (
-          <div className="p-10 text-center text-destructive bg-destructive/5 rounded-xl border border-destructive/20">
+          <div className="p-10 text-center text-destructive bg-destructive/5 rounded-xl border border-destructive/20 mx-3 my-3">
             <p className="font-bold">Failed to load verifications</p>
             <p className="text-sm opacity-80">{(error as any).message}</p>
           </div>
         ) : (
-          <DataTable
-            columns={columns}
-            data={data?.verifications || []}
-            headerClassName="bg-muted/30 border-y border-border/50"
-          />
+          <>
+            {/* Table View with Horizontal Scroll */}
+            <div className="overflow-x-auto">
+              <div className="min-w-[800px] px-3">
+                <DataTable
+                  columns={columns}
+                  data={data?.verifications || []}
+                  headerClassName="bg-muted/30 border-y border-border/50"
+                />
+              </div>
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -657,6 +657,7 @@ export default function LearnPage() {
             onToggleComplete={handleToggleComplete}
             isMarkingComplete={isMarkingComplete}
             onEditRating={() => setIsRatingModalOpen(true)}
+            onRateClick={() => setIsRatingModalOpen(true)}
             onDeleteRating={handleDeleteRating}
           />
         )}

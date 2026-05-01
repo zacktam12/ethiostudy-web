@@ -119,25 +119,24 @@ export default function PerformanceAnalysisPage() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in duration-300">
+    <div className="pb-12 space-y-4 animate-in fade-in duration-300">
       
-      {/* 1️⃣ Page Header with Enhanced Actions */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">Performance Analysis</h1>
-            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 uppercase tracking-widest font-bold text-[10px]">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap mb-1">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate max-w-full">Performance Analysis</h1>
+            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 uppercase tracking-widest font-bold text-[10px] shrink-0">
               <Activity className="h-3 w-3 mr-1" />
               Live Data
             </Badge>
           </div>
-          <p className="text-muted-foreground">Track your course performance, revenue, and student engagement metrics</p>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">Track your course performance, revenue, and student engagement metrics</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full md:w-auto mt-4 md:mt-0">
           {/* Date Range Selector */}
           <Select value={timeRange} onValueChange={(val: AnalyticsTimeRange) => setTimeRange(val)}>
-            <SelectTrigger className="w-[160px] h-10 bg-background border-border/50">
+            <SelectTrigger className="w-full sm:w-[160px] h-10 bg-background border-border/50">
               <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
               <SelectValue placeholder="Select range" />
             </SelectTrigger>
@@ -150,40 +149,14 @@ export default function PerformanceAnalysisPage() {
             </SelectContent>
           </Select>
 
-          {/* Export Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="h-10 gap-2 border-border/50">
-                <Download className="h-4 w-4" />
-                Export
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem className="text-xs gap-2">
-                <Download className="h-3.5 w-3.5" />
-                Export as PDF
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-xs gap-2">
-                <Download className="h-3.5 w-3.5" />
-                Export as CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-xs gap-2">
-                <Share2 className="h-3.5 w-3.5" />
-                Share Report
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          
 
-          <Button onClick={() => refetch()} className="h-10 gap-2 bg-primary hover:bg-primary/90">
-            <RefreshCw className="h-4 w-4" />
-            Refresh
-          </Button>
+          
         </div>
       </div>
 
       {/* 2️⃣ Key Metrics Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatWidget 
           label="Total Revenue" 
           value={formatCurrency(stats.totalRevenue)} 
@@ -224,15 +197,15 @@ export default function PerformanceAnalysisPage() {
 
       {/* 3️⃣ Tabs Navigation */}
       <Tabs defaultValue="revenue" className="space-y-6">
-        <TabsList className="bg-muted/40 p-1 rounded-xl border border-border/50 overflow-x-auto flex flex-nowrap justify-start h-auto">
-          <TabsTrigger value="revenue" className="whitespace-nowrap rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5 px-4">
-            <DollarSign className="h-4 w-4" /> Revenue
+        <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0 h-auto overflow-x-auto no-scrollbar flex-nowrap">
+          <TabsTrigger value="revenue" className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm">
+            <DollarSign className="h-4 w-4 mr-2" /> Revenue
           </TabsTrigger>
-          <TabsTrigger value="students" className="whitespace-nowrap rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5 px-4">
-            <Users className="h-4 w-4" /> Students
+          <TabsTrigger value="students" className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm">
+            <Users className="h-4 w-4 mr-2" /> Students
           </TabsTrigger>
-          <TabsTrigger value="ratings" className="whitespace-nowrap rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5 px-4">
-            <Star className="h-4 w-4" /> Ratings & Reviews
+          <TabsTrigger value="ratings" className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm">
+            <Star className="h-4 w-4 mr-2" /> Ratings & Reviews
           </TabsTrigger>
         </TabsList>
 

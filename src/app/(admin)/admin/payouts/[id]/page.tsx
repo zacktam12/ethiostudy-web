@@ -132,7 +132,7 @@ export default function PayoutDetailPage({ params }: { params: Promise<{ id: str
 
   return (
     <RoleGuard allowedRoles={['ADMIN']}>
-      <div className="space-y-6 pb-12 max-w-6xl mx-auto">
+      <div className="space-y-4 pb-12 max-w-6xl mx-auto">
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground">
             <Link href="/admin/payouts">
@@ -141,30 +141,32 @@ export default function PayoutDetailPage({ params }: { params: Promise<{ id: str
           </Button>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 px-1 md:px-0">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               Payout Details
             </h1>
-            <div className="text-muted-foreground mt-1 flex items-center font-mono text-sm">
-              <FileText className="h-4 w-4 mr-1.5" /> 
-              {payout.id}
+            <div className="text-muted-foreground flex flex-wrap items-center font-mono text-[10px] md:text-sm gap-1 bg-muted/50 md:bg-transparent p-2 md:p-0 rounded-lg">
+              <FileText className="h-3 w-3 md:h-4 md:w-4 mr-1 shrink-0" /> 
+              <span className="truncate max-w-[200px] md:max-w-none">{payout.id}</span>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 ml-2 text-muted-foreground/50 hover:text-foreground transition-colors"
+                className="h-6 w-6 text-muted-foreground/50 hover:text-foreground transition-colors shrink-0"
                 onClick={() => copyToClipboard(payout.id, 'payout-id')}
               >
                 {copiedId === 'payout-id' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="text-sm font-medium text-muted-foreground">Amount Requested</p>
-              <p className="text-3xl font-bold text-foreground">ETB {payout.amount.toLocaleString()}</p>
+          <div className="flex flex-row items-center justify-between lg:justify-end gap-4 p-4 rounded-2xl md:p-0 ">
+            <div className="lg:text-right">
+              <p className="text-[10px] md:text-sm font-medium text-muted-foreground uppercase tracking-wider">Amount Requested</p>
+              <p className="text-xl md:text-3xl font-bold text-foreground">ETB {payout.amount.toLocaleString()}</p>
             </div>
-            {getStatusBadge(payout.status)}
+            <div className="shrink-0">
+              {getStatusBadge(payout.status)}
+            </div>
           </div>
         </div>
 
@@ -310,16 +312,16 @@ export default function PayoutDetailPage({ params }: { params: Promise<{ id: str
                 </div>
               </div>
               <Separator />
-              <div className="space-y-3">
-                <div className="grid grid-cols-3 text-sm">
-                  <span className="text-muted-foreground font-medium col-span-1">Email:</span>
-                  <div className="col-span-2 flex items-center">
-                    <Mail className="w-3.5 h-3.5 mr-1.5 text-muted-foreground" />
-                    {payout.teacher.user.email}
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                  <span className="text-muted-foreground font-medium">Email:</span>
+                  <div className="sm:col-span-2 flex items-center">
+                    <Mail className="w-3.5 h-3.5 mr-1.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{payout.teacher.user.email}</span>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 ml-2 text-muted-foreground/50 hover:text-foreground transition-colors"
+                      className="h-6 w-6 ml-2 text-muted-foreground/50 hover:text-foreground transition-colors shrink-0"
                       onClick={() => copyToClipboard(payout.teacher.user.email, 'email')}
                     >
                       {copiedId === 'email' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
@@ -339,44 +341,44 @@ export default function PayoutDetailPage({ params }: { params: Promise<{ id: str
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="grid grid-cols-3 text-sm">
-                  <span className="text-muted-foreground font-medium col-span-1">Method:</span>
-                  <span className="col-span-2 font-medium">{payout.bankName}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                  <span className="text-muted-foreground font-medium">Method:</span>
+                  <span className="sm:col-span-2 font-medium">{payout.bankName}</span>
                 </div>
-                <div className="grid grid-cols-3 text-sm">
-                  <span className="text-muted-foreground font-medium col-span-1">Account Name:</span>
-                  <span className="col-span-2">{payout.accountName}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                  <span className="text-muted-foreground font-medium">Account Name:</span>
+                  <span className="sm:col-span-2">{payout.accountName}</span>
                 </div>
-                <div className="grid grid-cols-3 text-sm">
-                  <span className="text-muted-foreground font-medium col-span-1">Account No:</span>
-                  <div className="col-span-2 font-mono flex items-center">
-                    <CreditCard className="w-3.5 h-3.5 mr-1.5 text-muted-foreground" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                  <span className="text-muted-foreground font-medium">Account No:</span>
+                  <div className="sm:col-span-2 font-mono flex items-center">
+                    <CreditCard className="w-3.5 h-3.5 mr-1.5 text-muted-foreground shrink-0" />
                     {payout.accountNumber}
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 ml-2 text-muted-foreground/50 hover:text-foreground transition-colors"
+                      className="h-6 w-6 ml-2 text-muted-foreground/50 hover:text-foreground transition-colors shrink-0"
                       onClick={() => copyToClipboard(payout.accountNumber, 'account-no')}
                     >
                       {copiedId === 'account-no' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
                     </Button>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 text-sm">
-                  <span className="text-muted-foreground font-medium col-span-1">Requested On:</span>
-                  <span className="col-span-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                  <span className="text-muted-foreground font-medium">Requested On:</span>
+                  <span className="sm:col-span-2">
                     {format(new Date(payout.requestedAt), "MMMM dd, yyyy 'at' hh:mm a")}
                   </span>
                 </div>
                 {payout.status === "PAID" && payout.transactionRef && (
-                  <div className="grid grid-cols-3 text-sm">
-                    <span className="text-muted-foreground font-medium col-span-1">Reference:</span>
-                    <div className="col-span-2 font-mono text-emerald-600 flex items-center">
-                      {payout.transactionRef}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                    <span className="text-muted-foreground font-medium">Reference:</span>
+                    <div className="sm:col-span-2 font-mono text-emerald-600 flex items-center">
+                      <span className="truncate">{payout.transactionRef}</span>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 ml-2 text-emerald-600/50 hover:text-emerald-600 transition-colors"
+                        className="h-6 w-6 ml-2 text-emerald-600/50 hover:text-emerald-600 transition-colors shrink-0"
                         onClick={() => copyToClipboard(payout.transactionRef!, 'ref')}
                       >
                         {copiedId === 'ref' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}

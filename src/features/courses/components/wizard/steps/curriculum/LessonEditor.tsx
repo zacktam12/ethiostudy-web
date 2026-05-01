@@ -54,6 +54,7 @@ import { FileUpload } from "@/components/ui/file-upload";
 import { fileService } from "@/services/fileService";
 import { LessonService } from "@/services/lesson.service";
 import { useUpdateLesson } from "@/features/courses/hooks/lessons/useUpdateLesson";
+import { getFileUrl } from "@/lib/utils";
 
 import { useRef } from "react";
 
@@ -206,30 +207,30 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
       </div>
 
       <Tabs defaultValue="video" className="w-full mt-2">
-        <TabsList className="flex w-full justify-start gap-2 bg-transparent p-0 mb-6 h-auto flex-wrap">
+        <TabsList className="flex w-full justify-start gap-1 sm:gap-2 bg-muted/20 p-1 mb-6 h-auto flex-wrap rounded-xl border border-border/50">
           <TabsTrigger
             value="video"
-            className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all"
           >
-            <Video className="w-3.5 h-3.5" /> Video
+            <Video className="w-3.5 h-3.5" /> <span className="hidden xs:inline">Video</span><span className="xs:hidden">Vid</span>
           </TabsTrigger>
           <TabsTrigger
             value="article"
-            className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all"
           >
-            <FileText className="w-3.5 h-3.5" /> Article
+            <FileText className="w-3.5 h-3.5" /> <span className="hidden xs:inline">Article</span><span className="xs:hidden">Art</span>
           </TabsTrigger>
           <TabsTrigger
             value="resources"
-            className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all"
           >
-            <LinkIcon className="w-3.5 h-3.5" /> Resources
+            <LinkIcon className="w-3.5 h-3.5" /> <span className="hidden xs:inline">Resources</span><span className="xs:hidden">Res</span>
           </TabsTrigger>
           <TabsTrigger
             value="preview"
-            className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 bg-background data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary transition-all ml-auto"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all"
           >
-            <Eye className="w-3.5 h-3.5" /> Preview
+            <Eye className="w-3.5 h-3.5" /> <span className="hidden xs:inline">Preview</span><span className="xs:hidden">Pre</span>
           </TabsTrigger>
         </TabsList>
 
@@ -309,7 +310,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                           console.error("Upload error", err);
                         }
                       }}
-                      value={field.value}
+                      value={getFileUrl(field.value)}
                       accept={{ "video/*": [] }}
                       type="video"
                       label="Upload Lesson Video"
@@ -554,7 +555,7 @@ export function LessonEditor({ sectionIndex, lessonIndex }: LessonEditorProps) {
                                     toast.success("Resource attached");
                                   }
                                 }}
-                                value={field.value}
+                                value={getFileUrl(field.value)}
                                 type="file"
                                 label="Upload Resource"
                                 description="Max 10MB"

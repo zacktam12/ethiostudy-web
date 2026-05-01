@@ -56,13 +56,13 @@ export function WalletDashboard() {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-end w-full sm:-mt-20 relative z-10">
-        <div className="flex items-center gap-3">
+      <div className="flex w-full sm:justify-end sm:-mt-20 relative z-10">
+        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setShowBalance(!showBalance)}
-            className="h-9"
+            className="h-9 flex-1 sm:flex-none"
           >
             {showBalance ? <EyeOff className="h-4 w-4 mr-2" /> : <Eye className="h-4 w-4 mr-2" />}
             {showBalance ? "Hide" : "Show"} Balance
