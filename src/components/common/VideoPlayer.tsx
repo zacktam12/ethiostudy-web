@@ -26,7 +26,7 @@ export function VideoPlayer({
   const [isPlaying, setIsPlaying] = useState(initialPlaying);
   const [volume, setVolume] = useState(0.8);
   const [muted, setMuted] = useState(false);
-  const playerRef = useRef<ReactPlayer>(null);
+  const playerRef = useRef<any>(null);
   const { announce } = useAnnouncer();
 
   useEffect(() => {
@@ -41,21 +41,30 @@ export function VideoPlayer({
     });
   }, [announce]);
 
-  const handleSeek = useCallback((amount: number) => {
-    if (playerRef.current) {
-      const currentTime = playerRef.current.getCurrentTime();
-      playerRef.current.seekTo(currentTime + amount, "seconds");
-      announce(`Seeked ${amount > 0 ? "forward" : "backward"} ${Math.abs(amount)} seconds`, "polite");
-    }
-  }, [announce]);
+  const handleSeek = useCallback(
+    (amount: number) => {
+      if (playerRef.current) {
+        const currentTime = playerRef.current.getCurrentTime();
+        playerRef.current.seekTo(currentTime + amount, "seconds");
+        announce(
+          `Seeked ${amount > 0 ? "forward" : "backward"} ${Math.abs(amount)} seconds`,
+          "polite",
+        );
+      }
+    },
+    [announce],
+  );
 
-  const handleVolume = useCallback((delta: number) => {
-    setVolume((prev) => {
-      const newVolume = Math.min(1, Math.max(0, prev + delta));
-      announce(`Volume ${Math.round(newVolume * 100)}%`, "polite");
-      return newVolume;
-    });
-  }, [announce]);
+  const handleVolume = useCallback(
+    (delta: number) => {
+      setVolume((prev) => {
+        const newVolume = Math.min(1, Math.max(0, prev + delta));
+        announce(`Volume ${Math.round(newVolume * 100)}%`, "polite");
+        return newVolume;
+      });
+    },
+    [announce],
+  );
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -118,7 +127,7 @@ export function VideoPlayer({
   const Player = ReactPlayer as any;
 
   return (
-    <div 
+    <div
       className="video-player-container relative aspect-video rounded-lg overflow-hidden bg-black focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
       role="region"
       aria-label={title}
@@ -132,16 +141,18 @@ export function VideoPlayer({
         volume={volume}
         muted={muted}
         controls={controls}
-        config={{
-          file: {
-            attributes: {
-              controlsList: 'nodownload',
-              controlslist: 'nodownload',
-              onContextMenu: (e: React.SyntheticEvent) => e.preventDefault(),
-              "aria-label": title
-            }
-          }
-        } as any}
+        config={
+          {
+            file: {
+              attributes: {
+                controlsList: "nodownload",
+                controlslist: "nodownload",
+                onContextMenu: (e: React.SyntheticEvent) => e.preventDefault(),
+                "aria-label": title,
+              },
+            },
+          } as any
+        }
         className="absolute top-0 left-0"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}

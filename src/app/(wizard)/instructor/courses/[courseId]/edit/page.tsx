@@ -139,8 +139,8 @@ export default function EditCoursePage() {
               } as any)
             : undefined,
         })) || [],
-    thumbnail: course.thumbnailUrl || course.thumbnail || "",
-    promoVideo: course.previewVideoUrl || course.promoVideo || "",
+    thumbnail: course.thumbnailUrl || "",
+    promoVideo: course.previewVideoUrl || "",
     welcomeMessage: course.welcomeMessage || "",
     congratulationsMessage: course.congratulationsMessage || "",
   };
