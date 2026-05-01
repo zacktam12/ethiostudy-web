@@ -118,7 +118,7 @@ export default function CoursesListContainer() {
   const mappedCourses = courses.map(mapToCardProps);
   const ratingFilteredCourses =
     rating !== undefined
-      ? mappedCourses.filter((course) => Number(course.rating || 0) >= rating)
+      ? mappedCourses.filter((course: any) => Number(course.rating || 0) >= rating)
       : mappedCourses;
 
   const totalCoursesForDisplay =
