@@ -14,12 +14,12 @@ export default function FilterBar({
   onClear 
 }: FilterBarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex items-stretch sm:items-center justify-between gap-4 mb-6">
+      <div className="flex  items-stretch sm:items-center gap-3">
 
 
         <Select value={status} onValueChange={onStatusChange}>
-          <SelectTrigger className="w-[180px] bg-card border-border border-2 shadow-sm h-11 text-muted-foreground focus:ring-1 focus:ring-primary/20">
+          <SelectTrigger className="w-full sm:w-[180px] bg-card border-border border-2 shadow-sm h-11 text-muted-foreground focus:ring-1 focus:ring-primary/20">
             <div className="flex items-center gap-2">
               <Filter className="h-4 w-4" />
               <SelectValue placeholder="All Status" />
@@ -35,7 +35,7 @@ export default function FilterBar({
         </Select>
 
         <Select defaultValue="newest">
-          <SelectTrigger className="w-[180px] bg-card border-border border-2 shadow-sm h-11 text-muted-foreground focus:ring-1 focus:ring-primary/20">
+          <SelectTrigger className="w-full sm:w-[180px] bg-card border-border border-2 shadow-sm h-11 text-muted-foreground focus:ring-1 focus:ring-primary/20">
              <div className="flex items-center gap-2">
               <ListFilter className="h-4 w-4" />
               <SelectValue placeholder="Newest First" />
@@ -50,11 +50,11 @@ export default function FilterBar({
 
       <Button 
         variant="ghost" 
-        className="text-primary hover:text-primary/90 hover:bg-primary/10 gap-2 h-11 font-medium"
+        className="text-primary hover:text-primary/90 hover:bg-primary/10 gap-2 h-11 font-medium justify-center sm:justify-start"
         onClick={onClear}
       >
         <XCircle className="h-4 w-4" />
-        Clear Filters
+        <span className=" hidden sm:block">Clear Filters</span>
       </Button>
     </div>
   );

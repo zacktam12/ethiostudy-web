@@ -111,38 +111,38 @@ export function SecurityTab() {
       )}
 
       <Card className="border-border/50">
-        <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+        <CardHeader className="border-b border-border/50 bg-muted/20 px-4 md:px-6 py-4">
+          <div className="flex flex-row items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
               <Key className="h-4 w-4 text-primary" />
             </div>
-            <div>
-              <CardTitle className="text-lg font-semibold">Password</CardTitle>
-              <CardDescription>Manage your password to keep your account secure</CardDescription>
+            <div className="min-w-0">
+              <CardTitle className="text-sm md:text-lg font-bold truncate">Password</CardTitle>
+              <CardDescription className="text-[10px] md:text-sm truncate">Manage your account security</CardDescription>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="p-6">
+        <CardContent className="p-4 md:p-6">
           {!isChangingPassword ? (
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-foreground">Password</p>
-                  <Badge variant="secondary" className="bg-green-500/10 text-green-600 border-0 text-xs">
-                    <CheckCircle2 className="h-3 w-3 mr-1" />
+                  <p className="text-sm font-bold text-foreground">Password</p>
+                  <Badge variant="secondary" className="bg-green-500/10 text-green-600 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5">
                     Active
                   </Badge>
                 </div>
-                <p className="text-sm text-muted-foreground">••••••••••••••••</p>
-                <p className="text-xs text-muted-foreground">Last changed 30 days ago</p>
+                <p className="text-sm text-muted-foreground tracking-widest">••••••••••••••••</p>
+                <p className="text-[10px] md:text-xs text-muted-foreground opacity-70">Last changed 30 days ago</p>
               </div>
               <Button 
                 onClick={() => setIsChangingPassword(true)} 
                 variant="outline"
-                className="gap-2"
+                size="sm"
+                className="gap-2 w-full sm:w-auto font-bold text-xs"
               >
-                <Lock className="h-4 w-4" />
+                <Lock className="h-3 w-3 md:h-4 md:w-4" />
                 Change Password
               </Button>
             </div>
@@ -264,40 +264,38 @@ export function SecurityTab() {
 
       {/* Two-Factor Authentication Card */}
       <Card className="border-border/50">
-        <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+        <CardHeader className="border-b border-border/50 bg-muted/20 px-4 md:px-6 py-4">
+          <div className="flex flex-row items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
               <Shield className="h-4 w-4 text-primary" />
             </div>
-            <div>
-              <CardTitle className="text-lg font-semibold">Two-Factor Authentication</CardTitle>
-              <CardDescription>Add an extra layer of security to your account</CardDescription>
+            <div className="min-w-0">
+              <CardTitle className="text-sm md:text-lg font-bold truncate">Two-Factor Authentication</CardTitle>
+              <CardDescription className="text-[10px] md:text-sm truncate">Add an extra layer of security</CardDescription>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="p-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <CardContent className="p-4 md:p-6">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
-              <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center shrink-0">
-                <Smartphone className="h-5 w-5 text-muted-foreground" />
+              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                <Smartphone className="h-5 w-5 text-primary" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-foreground">Authenticator App</p>
+                  <p className="text-sm font-bold text-foreground">Authenticator App</p>
                   {isTwoFactorEnabled ? (
-                    <Badge className="bg-green-500/10 text-green-600 border-0 text-xs">
-                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                    <Badge className="bg-green-500/10 text-green-600 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5">
                       Enabled
                     </Badge>
                   ) : (
-                    <Badge variant="secondary" className="bg-muted text-muted-foreground text-xs">
-                      <XCircle className="h-3 w-3 mr-1" />
+                    <Badge variant="secondary" className="bg-red-500/10 text-red-600 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5">
                       Disabled
                     </Badge>
                   )}
                 </div>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
                   {isTwoFactorEnabled 
                     ? "Your account is protected with two-factor authentication" 
                     : "Protect your account with an authenticator app like Google Authenticator"}
@@ -310,7 +308,7 @@ export function SecurityTab() {
                 variant="destructive" 
                 size="sm"
                 onClick={() => setIsDisableOpen(true)}
-                className="shrink-0 gap-2"
+                className="w-full lg:w-auto gap-2 font-bold text-xs h-10 lg:h-9"
               >
                 <XCircle className="h-4 w-4" />
                 Disable 2FA
@@ -320,7 +318,7 @@ export function SecurityTab() {
                 variant="default" 
                 size="sm"
                 onClick={() => setIsSetupOpen(true)}
-                className="shrink-0 gap-2"
+                className="w-full lg:w-auto gap-2 font-bold text-xs h-10 lg:h-9 shadow-md"
               >
                 <Shield className="h-4 w-4" />
                 Enable 2FA

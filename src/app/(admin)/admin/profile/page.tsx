@@ -22,7 +22,7 @@ export default function AdminProfilePage() {
 
   return (
     <RoleGuard allowedRoles={["ADMIN"]}>
-      <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-in fade-in duration-300">
+      <div className="space-y-6 max-w-7xl mx-auto sm:px-6 lg:px-8  animate-in fade-in duration-300">
         <ProfileHero user={user} />
         
         <Tabs defaultValue="profile" className="space-y-6 mt-8">

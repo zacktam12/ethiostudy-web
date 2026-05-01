@@ -224,11 +224,12 @@ export function PayoutsTable({ data }: PayoutsTableProps) {
         </div>
       </div>
 
-      <div className="bg-card border-y">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader className="bg-muted/30">
-              <TableRow className="hover:bg-transparent">
+      <div className="bg-card border-y overflow-hidden">
+        <div className="overflow-x-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:bg-muted-foreground/20 [&::-webkit-scrollbar-track]:bg-transparent">
+          <div className="min-w-[1000px]">
+            <Table>
+              <TableHeader className="bg-muted/30">
+                <TableRow className="hover:bg-transparent">
                 <TableHead className="py-4 pl-6 font-semibold text-foreground uppercase tracking-wider text-[11px]">Instructor</TableHead>
                 <TableHead className="py-4 font-semibold text-foreground uppercase tracking-wider text-[11px]">Amount</TableHead>
                 <TableHead className="py-4 font-semibold text-foreground uppercase tracking-wider text-[11px]">Bank Info</TableHead>
@@ -386,6 +387,7 @@ export function PayoutsTable({ data }: PayoutsTableProps) {
               )}
             </TableBody>
           </Table>
+          </div>
         </div>
       </div>
 

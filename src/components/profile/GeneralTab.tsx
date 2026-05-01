@@ -67,16 +67,16 @@ export function GeneralTab({ user }: GeneralTabProps) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         
          <Card className="border-border/50">
-          <CardHeader className="border-b border-border/50 bg-muted/20 px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+          <CardHeader className="border-b border-border/50 bg-muted/20 px-4 md:px-6 py-4">
+            <div className="flex flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2 md:gap-3 min-w-0">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                   <UserIcon className="h-4 w-4 text-primary" />
                 </div>
-                <div>
-                  <CardTitle className="text-lg font-semibold">Profile Information</CardTitle>
-                  <CardDescription>
-                    Update your personal and contact details.
+                <div className="min-w-0">
+                  <CardTitle className="text-sm md:text-lg font-bold truncate">Profile Information</CardTitle>
+                  <CardDescription className="text-[10px] md:text-sm truncate">
+                    Update your personal details.
                   </CardDescription>
                 </div>
               </div>
@@ -86,10 +86,11 @@ export function GeneralTab({ user }: GeneralTabProps) {
                   variant="outline" 
                   size="sm" 
                   onClick={() => setIsEditing(true)}
-                  className="gap-2"
+                  className="gap-2 h-8 px-2 md:h-9 md:px-4 shrink-0 font-bold text-[10px] md:text-xs"
                 >
-                  <Pencil className="h-4 w-4" />
-                  Edit Profile
+                  <Pencil className="h-3 w-3 md:h-4 md:w-4" />
+                  <span className="hidden sm:inline">Edit Profile</span>
+                  <span className="sm:hidden">Edit</span>
                 </Button>
               )}
             </div>

@@ -54,9 +54,9 @@ export function ProfileHero({ user }: ProfileHeroProps) {
 
   return (
     <div className="relative w-full overflow-hidden rounded-lg bg-[#0E4F51] text-white">      
-      <div className="relative flex flex-row items-center gap-6 px-6 py-8 md:px-10 md:py-10">
+      <div className="relative flex flex-col md:flex-row items-center gap-6 px-6 py-8 md:px-10 md:py-10 text-center md:text-left">
         
-        <div className="flex flex-row items-center gap-6">
+        <div className="flex flex-col md:flex-row items-center gap-6">
           <div className="relative">
             <Avatar className="h-24 w-24 md:h-28 md:w-28 border-4 border-[#1F6B6D] bg-white">
               <AvatarImage src={getAvatarUrl(user.avatarUrl)} alt={user.name} className="object-cover" />
@@ -103,14 +103,14 @@ export function ProfileHero({ user }: ProfileHeroProps) {
             </Dialog>
           </div>
           
-          <div className="text-left">
-            <p className="text-sm font-medium text-gray-200">Welcome,</p>
-            <h1 className="text-2xl md:text-3xl font-bold capitalize">{user.name || `${user.firstName} ${user.lastName}`}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-               <span className="rounded bg-[#1F6B6D] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-white">
+          <div className="space-y-1">
+            <p className="text-xs md:text-sm font-medium text-gray-300">Welcome,</p>
+            <h1 className="text-2xl md:text-3xl font-bold capitalize tracking-tight">{user.name || `${user.firstName} ${user.lastName}`}</h1>
+            <div className="mt-2 flex flex-wrap items-center justify-center md:justify-start gap-2">
+               <span className="rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1 text-[10px] md:text-xs font-black uppercase tracking-widest text-white shadow-sm">
                 {user.role || "LEARNER"}
               </span>
-               <span className="text-sm text-gray-200 hidden sm:inline">
+               <span className="text-xs md:text-sm text-gray-200 opacity-80">
                 {user.email}
               </span>
             </div>
