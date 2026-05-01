@@ -95,12 +95,36 @@ export const CourseService = {
       validRequirements.forEach((req) => formData.append("requirements", req));
     }
 
+    const stripApiPrefix = (url: string) => {
+      if (!url || url === "/placeholder-course.jpg") return "";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002/api/v1';
+      let path = url.replace(apiUrl, "");
+      if (path.startsWith("http")) {
+        try {
+          const urlObj = new URL(path);
+          path = urlObj.pathname;
+        } catch (e) { /* ignore */ }
+      }
+      path = path.replace(/^\/?api\/v1\//, "");
+      path = path.replace(/^\/?files\/(images|videos|documents)\//, "$1/");
+      path = path.replace(/^\/?uploads\//, "");
+      return path.startsWith("/") ? path.substring(1) : path;
+    };
+
     if (data.thumbnail instanceof File) {
       formData.append("thumbnail", data.thumbnail);
+    } else if (data.thumbnail && typeof data.thumbnail === 'string') {
+      const cleanPath = stripApiPrefix(data.thumbnail);
+      formData.append("thumbnailUrl", cleanPath);
+      formData.append("thumbnail", cleanPath);
     }
 
     if (data.promoVideo instanceof File) {
       formData.append("previewVideo", data.promoVideo);
+    } else if (data.promoVideo && typeof data.promoVideo === 'string') {
+      const cleanPath = stripApiPrefix(data.promoVideo);
+      formData.append("previewVideoUrl", cleanPath);
+      formData.append("previewVideo", cleanPath);
     }
 
     if (data.welcomeMessage !== undefined)

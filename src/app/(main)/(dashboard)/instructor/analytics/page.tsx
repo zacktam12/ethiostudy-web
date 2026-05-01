@@ -119,24 +119,24 @@ export default function PerformanceAnalysisPage() {
   };
 
   return (
-    <div className="pb-12 space-y-8 animate-in fade-in duration-300">
+    <div className="pb-12 space-y-4 animate-in fade-in duration-300">
       
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Performance Analysis</h1>
-            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 uppercase tracking-widest font-bold text-[10px]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap mb-1">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate max-w-full">Performance Analysis</h1>
+            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 uppercase tracking-widest font-bold text-[10px] shrink-0">
               <Activity className="h-3 w-3 mr-1" />
               Live Data
             </Badge>
           </div>
-          <p className="text-muted-foreground mt-1">Track your course performance, revenue, and student engagement metrics</p>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">Track your course performance, revenue, and student engagement metrics</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full md:w-auto mt-4 md:mt-0">
           {/* Date Range Selector */}
           <Select value={timeRange} onValueChange={(val: AnalyticsTimeRange) => setTimeRange(val)}>
-            <SelectTrigger className="w-[160px] h-10 bg-background border-border/50">
+            <SelectTrigger className="w-full sm:w-[160px] h-10 bg-background border-border/50">
               <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
               <SelectValue placeholder="Select range" />
             </SelectTrigger>
@@ -149,40 +149,14 @@ export default function PerformanceAnalysisPage() {
             </SelectContent>
           </Select>
 
-          {/* Export Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="h-10 gap-2 border-border/50">
-                <Download className="h-4 w-4" />
-                Export
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem className="text-xs gap-2">
-                <Download className="h-3.5 w-3.5" />
-                Export as PDF
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-xs gap-2">
-                <Download className="h-3.5 w-3.5" />
-                Export as CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-xs gap-2">
-                <Share2 className="h-3.5 w-3.5" />
-                Share Report
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          
 
-          <Button onClick={() => refetch()} className="h-10 gap-2 bg-primary hover:bg-primary/90">
-            <RefreshCw className="h-4 w-4" />
-            Refresh
-          </Button>
+          
         </div>
       </div>
 
       {/* 2️⃣ Key Metrics Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatWidget 
           label="Total Revenue" 
           value={formatCurrency(stats.totalRevenue)} 

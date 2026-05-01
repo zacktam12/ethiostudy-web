@@ -57,19 +57,20 @@ export function QuizGenerator({ sectionIndex, onGenerate }: QuizGeneratorProps) 
             <DialogTrigger asChild>
                 <Button variant="outline" className="gap-2">
                     <Sparkles className="w-4 h-4 text-purple-600" />
-                    AI Quiz Generator
+                    <span className="hidden sm:inline">AI Quiz Generator</span>
+                    <span className="sm:hidden">AI Quiz</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-6xl h-[80vh] flex flex-col p-0 gap-0 overflow-hidden">
+            <DialogContent className="w-full sm:max-w-6xl h-full sm:h-[80vh] flex flex-col p-0 gap-0 overflow-hidden rounded-none sm:rounded-xl">
                 <DialogTitle className="sr-only">AI Quiz Generator Configuration</DialogTitle>
-                <div className="flex flex-1 overflow-hidden">
+                <div className="flex flex-col sm:flex-row flex-1 overflow-hidden">
                     {/* Left Panel: Configuration */}
-                    <div className="w-[400px] border-r border-border bg-muted/10 flex flex-col p-6 overflow-y-auto">
-                        <div className="flex items-center gap-2 mb-6">
-                            <div className="bg-purple-600 p-1.5 rounded-lg">
+                    <div className="w-full sm:w-[350px] md:w-[400px] border-b sm:border-b-0 sm:border-r border-border bg-muted/10 flex flex-col p-4 sm:p-6 overflow-y-auto">
+                        <div className="flex items-center gap-2 mb-4 sm:mb-6">
+                            <div className="bg-purple-600 p-1.5 rounded-lg shrink-0">
                                 <Sparkles className="w-4 h-4 text-white" />
                             </div>
-                            <h2 className="font-semibold text-lg">Configure Generation</h2>
+                            <h2 className="font-bold text-base sm:text-lg">Configure Quiz</h2>
                         </div>
                         
                         <div className="space-y-6">
@@ -246,13 +247,13 @@ export function QuizGenerator({ sectionIndex, onGenerate }: QuizGeneratorProps) 
 
                 {/* Footer Actions */}
                 {generatedQuestions.length > 0 && (
-                    <div className="border-t border-border p-4 bg-background flex items-center justify-between">
-                         <div className="text-sm text-muted-foreground">
+                    <div className="border-t border-border p-4 bg-background flex flex-col sm:flex-row items-center justify-between gap-4">
+                         <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
                             Summary: <b>{generatedQuestions.length} Questions</b> • {difficulty} Difficulty
                          </div>
-                         <div className="flex gap-3">
-                             <Button variant="outline" onClick={() => setGeneratedQuestions([])}>Discard</Button>
-                             <Button onClick={handleConfirm} className="bg-blue-600 hover:bg-blue-700">Add to Course Curriculum</Button>
+                         <div className="flex gap-3 w-full sm:w-auto">
+                             <Button variant="outline" onClick={() => setGeneratedQuestions([])} className="flex-1 sm:flex-none">Discard</Button>
+                             <Button onClick={handleConfirm} className="bg-blue-600 hover:bg-blue-700 flex-1 sm:flex-none text-xs sm:text-sm">Add to Curriculum</Button>
                          </div>
                     </div>
                 )}

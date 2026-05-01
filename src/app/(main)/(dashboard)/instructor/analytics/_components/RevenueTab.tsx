@@ -48,37 +48,26 @@ export function RevenueTab({ analyticsData }: { analyticsData: TeacherAnalyticsD
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="pt-6 lg:col-span-2 border-border/50 shadow-sm hover:shadow-md transition-all">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-md bg-emerald-500/10">
-                  <TrendingUp className="h-4 w-4 text-emerald-500" />
+        <Card className="pt-2 sm:pt-6 lg:col-span-2 border-border/50 shadow-sm hover:shadow-md transition-all">
+          <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-2 flex flex-row items-center justify-between gap-2">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="p-1.5 rounded-md bg-emerald-500/10 shrink-0">
+                  <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500" />
                 </div>
-                <CardTitle className="text-lg font-semibold">Revenue Trends</CardTitle>
+                <CardTitle className="text-sm sm:text-base font-semibold truncate">Revenue Trends</CardTitle>
               </div>
-              <CardDescription>Revenue performance over time</CardDescription>
+              <CardDescription className="text-xs sm:text-sm">Revenue performance over time</CardDescription>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
+            <div className="flex items-center gap-2 shrink-0">
+              <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] sm:text-xs">
                 <ArrowUpRight className="h-3 w-3 mr-1" />
-                {comparison.revenueGrowthRate > 0 ? "+" : ""}{comparison.revenueGrowthRate}% growth
+                {comparison.revenueGrowthRate > 0 ? "+" : ""}{comparison.revenueGrowthRate}% <span className="hidden sm:inline ml-1">growth</span>
               </Badge>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem>View Details</DropdownMenuItem>
-                  <DropdownMenuItem>Download Data</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="h-[300px] w-full mt-2">
+          <CardContent className="p-2 sm:p-6 sm:pt-0">
+            <div className="h-[200px] sm:h-[300px] w-full mt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
@@ -114,17 +103,17 @@ export function RevenueTab({ analyticsData }: { analyticsData: TeacherAnalyticsD
           </CardContent>
         </Card>
 
-        <Card className="pt-6 border-border/50 shadow-sm hover:shadow-md transition-all">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-md bg-purple-500/10">
-                <PieChartIcon className="h-4 w-4 text-purple-500" />
+        <Card className="pt-2 sm:pt-6 border-border/50 shadow-sm hover:shadow-md transition-all">
+          <CardHeader className="p-4 sm:p-6 pb-2">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 rounded-md bg-purple-500/10 shrink-0">
+                <PieChartIcon className="h-4 w-4 sm:h-5 sm:w-5 text-purple-500" />
               </div>
-              <CardTitle className="text-lg font-semibold">Course Breakdown</CardTitle>
+              <CardTitle className="text-sm sm:text-base font-semibold truncate">Course Breakdown</CardTitle>
             </div>
-            <CardDescription>Top revenue distribution by course</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Top revenue distribution by course</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 sm:p-6 sm:pt-0">
             <div className="h-[200px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -165,18 +154,18 @@ export function RevenueTab({ analyticsData }: { analyticsData: TeacherAnalyticsD
         </Card>
       </div>
 
-      <Card className="pt-6 border-border/50 shadow-sm">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="text-lg font-semibold">Top Performing Courses</CardTitle>
-            <CardDescription>Best selling courses by revenue</CardDescription>
+      <Card className="pt-2 sm:pt-6 border-border/50 shadow-sm">
+        <CardHeader className="p-4 sm:p-6 flex flex-row items-center justify-between gap-4">
+          <div className="min-w-0">
+            <CardTitle className="text-sm sm:text-lg font-semibold truncate">Top Performing Courses</CardTitle>
+            <CardDescription className="text-xs sm:text-sm hidden sm:block">Best selling courses by revenue</CardDescription>
           </div>
-          <Button variant="outline" size="sm" className="gap-2">
+          <Button variant="outline" size="sm" className="gap-2 shrink-0">
             View All
             <ArrowUpRight className="h-4 w-4" />
           </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0 sm:p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30">

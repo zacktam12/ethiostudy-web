@@ -6,6 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Accordion } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
 import { LayoutList, Plus, Eye, Edit3, Clock, Layers, BookOpen } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DndContext,
@@ -126,39 +133,48 @@ export function CurriculumStep({ courseId: propCourseId }: { courseId?: string }
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-300">
       
-      <div className="flex items-center justify-between">
-         <div className="space-y-1">
-            <h3 className="text-xl font-semibold text-foreground flex items-center gap-2">
-                <LayoutList className="w-6 h-6 text-primary" />
+      {/* Premium Header Card */}
+      <Card className="border-0 shadow-md bg-gradient-to-br from-primary/10 via-background to-background relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+          <LayoutList className="w-48 h-48" />
+        </div>
+        <CardHeader className="p-6 sm:p-8 pb-6">
+          <CardTitle className="text-2xl sm:text-3xl font-bold flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-primary/20 rounded-xl">
+                  <LayoutList className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+                </div>
                 Course Curriculum
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              Build your course structure with sections and lessons.
-            </p>
-         </div>
-         <div className="flex items-center gap-4 bg-muted/50 px-4 py-2 rounded-lg border border-border">
-            <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-medium">{sectionFields.length} Sections</span>
             </div>
-            <Separator orientation="vertical" className="h-4" />
-            <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-medium">
-                    {control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lessons?.length || 0), 0) || 0} Lessons
-                </span>
-            </div>
-            <Separator orientation="vertical" className="h-4" />
-            <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-medium">
-                    {Math.round(control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lessons?.reduce((lAcc: number, lecture: any) => lAcc + (lecture.duration || 0), 0) || 0), 0) || 0)} min Total
-                </span>
-            </div>
-         </div>
-      </div>
+            {/* Glassmorphism Metrics Widget */}
+             <div className="flex flex-wrap items-center gap-2 sm:gap-4 bg-background/50 backdrop-blur-sm px-3 sm:px-4 py-2 rounded-lg border border-primary/10 w-fit">
+                <div className="flex items-center gap-1 sm:gap-2">
+                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary/70" />
+                    <span className="text-xs sm:text-sm font-medium">{sectionFields.length} Sections</span>
+                </div>
+                <Separator orientation="vertical" className="h-4 hidden sm:block bg-primary/20" />
+                <div className="flex items-center gap-1 sm:gap-2">
+                    <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary/70" />
+                    <span className="text-xs sm:text-sm font-medium">
+                        {control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lessons?.length || 0), 0) || 0} Lessons
+                    </span>
+                </div>
+                <Separator orientation="vertical" className="h-4 hidden sm:block bg-primary/20" />
+                <div className="flex items-center gap-1 sm:gap-2">
+                    <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary/70" />
+                    <span className="text-xs sm:text-sm font-medium">
+                        {Math.round(control._formValues.sections?.reduce((acc: number, section: any) => acc + (section.lessons?.reduce((lAcc: number, lecture: any) => lAcc + (lecture.duration || 0), 0), 0), 0) || 0)} min
+                    </span>
+                </div>
+             </div>
+          </CardTitle>
+          <CardDescription className="text-sm sm:text-base max-w-2xl mt-2 leading-relaxed">
+            Build your course structure with sections and lessons. Group your knowledge logically, then add videos, text lectures, and quizzes to create an engaging learning experience.
+          </CardDescription>
+        </CardHeader>
+      </Card>
 
       <Tabs defaultValue="edit" className="w-full">
         <div className="flex items-center justify-between mb-6">
@@ -173,7 +189,8 @@ export function CurriculumStep({ courseId: propCourseId }: { courseId?: string }
         </div>
 
         <TabsContent value="edit" className="space-y-6">
-            <div className="bg-card rounded-xl border border-border p-6 space-y-6">
+            <Card className="border border-border/50 shadow-sm">
+              <CardContent className="p-3 sm:p-6 space-y-6 pt-6">
                 <div className="space-y-6">
                     <DndContext 
                         sensors={sensors} 
@@ -217,7 +234,8 @@ export function CurriculumStep({ courseId: propCourseId }: { courseId?: string }
                         <Plus className="mr-2 h-4 w-4" /> {isCreating ? "Adding..." : "Add Section"}
                     </Button>
                 </div>
-            </div>
+              </CardContent>
+            </Card>
         </TabsContent>
 
         <TabsContent value="preview">

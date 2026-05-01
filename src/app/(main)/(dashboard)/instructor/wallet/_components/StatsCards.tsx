@@ -52,27 +52,27 @@ export function StatsCards({
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {statsCards.map((stat, index) => {
         const Icon = stat.icon;
         return (
           <Card key={index} className="relative overflow-hidden border-0 shadow-sm bg-gradient-to-br from-background to-muted/20">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-1">{stat.title}</p>
-                  <p className="text-2xl font-bold tracking-tight">
+            <CardContent className="p-3 sm:p-6 h-full flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-sm font-medium text-muted-foreground mb-1 truncate">{stat.title}</p>
+                  <p className="text-lg sm:text-2xl font-bold tracking-tight truncate max-w-full">
                     {showBalance ? `ETB ${stat.value.toLocaleString()}` : '••••••'}
                   </p>
                   <Badge 
                     variant="secondary" 
-                    className={`mt-2 bg-${stat.color}-100/80 text-${stat.color}-800 border-${stat.color}-200`}
+                    className={`mt-1.5 sm:mt-2 bg-${stat.color}-100/80 text-${stat.color}-800 border-${stat.color}-200 text-[9px] sm:text-xs truncate max-w-full`}
                   >
                     {stat.badge}
                   </Badge>
                 </div>
-                <div className={`p-3 rounded-xl bg-${stat.color}-500/10`}>
-                  <Icon className={`h-5 w-5 text-${stat.color}-600`} />
+                <div className={`p-2 sm:p-3 rounded-xl bg-${stat.color}-500/10 shrink-0`}>
+                  <Icon className={`h-4 w-4 sm:h-5 sm:w-5 text-${stat.color}-600`} />
                 </div>
               </div>
             </CardContent>

@@ -120,7 +120,7 @@ export default function InstructorDashboard() {
 
   return (
     <RoleGuard allowedRoles={["TEACHER", "INSTRUCTOR"]}>
-      <div className="space-y-10 pb-14">
+      <div className="space-y-10 pb-14 ">
         
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -128,10 +128,10 @@ export default function InstructorDashboard() {
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard Overview</h1>
             <p className="text-muted-foreground mt-1">Here is an overview of your performance and courses.</p>
           </div>
-          <div className="flex flex-col sm:flex-row items-center gap-3">
+          <div className="flex flex-row items-start sm:items-center gap-3 w-full md:w-auto mt-4 md:mt-0">
             {/* Period Dropdown Selector */}
             <Select value={chartPeriod} onValueChange={(val: any) => setChartPeriod(val)}>
-              <SelectTrigger className="w-[140px] bg-muted/60 border-border/50 text-xs h-9">
+              <SelectTrigger className="w-full sm:w-[140px] bg-muted/60 border-border/50 text-xs h-10 sm:h-9">
                 <SelectValue placeholder="Select range" />
               </SelectTrigger>
               <SelectContent>
@@ -143,31 +143,33 @@ export default function InstructorDashboard() {
             </Select>
 
             {chartPeriod === "Custom" && (
-              <div className="flex items-center gap-2 bg-muted/30 p-1.5 rounded-lg border border-border/50 text-xs">
-                <input 
-                  type="date"
-                  value={tempCustomDate.start}
-                  onChange={(e) => setTempCustomDate(prev => ({ ...prev, start: e.target.value }))}
-                  className="bg-transparent border-none outline-none text-muted-foreground cursor-pointer"
-                />
-                <span className="text-muted-foreground">-</span>
-                <input 
-                  type="date"
-                  value={tempCustomDate.end}
-                  onChange={(e) => setTempCustomDate(prev => ({ ...prev, end: e.target.value }))}
-                  className="bg-transparent border-none outline-none text-muted-foreground cursor-pointer"
-                />
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-muted/30 p-3 sm:p-1.5 rounded-lg border border-border/50 text-xs w-full sm:w-auto">
+                <div className="flex items-center justify-between gap-2">
+                  <input 
+                    type="date"
+                    value={tempCustomDate.start}
+                    onChange={(e) => setTempCustomDate(prev => ({ ...prev, start: e.target.value }))}
+                    className="bg-transparent border-none outline-none text-muted-foreground cursor-pointer w-full sm:w-auto"
+                  />
+                  <span className="text-muted-foreground">-</span>
+                  <input 
+                    type="date"
+                    value={tempCustomDate.end}
+                    onChange={(e) => setTempCustomDate(prev => ({ ...prev, end: e.target.value }))}
+                    className="bg-transparent border-none outline-none text-muted-foreground cursor-pointer w-full sm:w-auto"
+                  />
+                </div>
                 <Button 
                   size="sm" 
                   onClick={handleApplyCustomDate} 
-                  className="h-6 px-2 text-[10px] ml-1 bg-primary hover:bg-primary/90 text-primary-foreground"
+                  className="w-full sm:w-auto h-9 sm:h-6 px-4 sm:px-2 text-xs sm:text-[10px] mt-2 sm:mt-0 sm:ml-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
                   Apply
                 </Button>
               </div>
             )}
 
-            <Button asChild className="bg-primary hover:bg-primary/80 text-primary-foreground shadow-sm transition-all duration-200">
+            <Button asChild className="w-full hidden sm:flex sm:w-auto h-10 sm:h-9 bg-primary hover:bg-primary/80 text-primary-foreground shadow-sm transition-all duration-200">
               <Link href="/instructor/courses/create">
                 <Plus className="mr-2 h-4 w-4" /> Create New Course
               </Link>
@@ -176,97 +178,104 @@ export default function InstructorDashboard() {
         </div>
 
         {/* Overview Stats Cards */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
+        <div className="grid gap-3 sm:gap-6 grid-cols-2 lg:grid-cols-4">
+          <Card className="border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+            <CardHeader className="flex flex-row items-center justify-between z-10 relative p-4 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground line-clamp-1 w-[70%] sm:w-auto">Total Revenue</CardTitle>
             </CardHeader>
-            <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalRevenue)}</div>
+            <CardContent className="z-10 relative p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-lg sm:text-2xl font-bold text-foreground truncate max-w-[80%] sm:max-w-full">{formatCurrency(stats.totalRevenue)}</div>
               <p
                 className={cn(
-                  "text-xs font-medium mt-1 flex items-center",
+                  "text-[10px] sm:text-xs font-medium mt-1 flex items-center gap-1",
                   comparison.revenueGrowthRate >= 0
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-red-600 dark:text-red-400",
                 )}
               >
-                {comparison.revenueGrowthRate >= 0 ? (
-                  <TrendingUp className="h-3 w-3 mr-1" />
-                ) : (
-                  <TrendingUpIcon className="h-3 w-3 mr-1 rotate-180" />
-                )}
-                {comparison.revenueGrowthRate > 0 ? "+" : ""}
-                {comparison.revenueGrowthRate}% vs last period
+                <span className="flex items-center">
+                  {comparison.revenueGrowthRate >= 0 ? (
+                    <TrendingUp className="h-3 w-3 mr-1 shrink-0" />
+                  ) : (
+                    <TrendingUpIcon className="h-3 w-3 mr-1 rotate-180 shrink-0" />
+                  )}
+                  {comparison.revenueGrowthRate > 0 ? "+" : ""}
+                  {comparison.revenueGrowthRate}%
+                </span>
+                <span className="hidden sm:inline text-muted-foreground">vs last period</span>
               </p>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-green-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <DollarSign className="h-5 w-5" />
+            <div className="absolute right-3 sm:right-6 top-3 sm:top-6 p-1.5 sm:p-3 text-white bg-green-500 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm sm:shadow-lg group-hover:scale-110 transition-transform">
+              <DollarSign className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Enrollments</CardTitle>
+          <Card className="border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative p-4 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground line-clamp-1 w-[70%] sm:w-auto">Total Enrollments</CardTitle>
             </CardHeader>
-            <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">{formatNumber(stats.totalEnrollments)}</div>
+            <CardContent className="z-10 relative p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-lg sm:text-2xl font-bold text-foreground truncate max-w-[80%] sm:max-w-full">{formatNumber(stats.totalEnrollments)}</div>
               <p
                 className={cn(
-                  "text-xs font-medium mt-1 flex items-center",
+                  "text-[10px] sm:text-xs font-medium mt-1 flex items-center gap-1",
                   comparison.enrollmentGrowthRate >= 0
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-red-600 dark:text-red-400",
                 )}
               >
-                {comparison.enrollmentGrowthRate >= 0 ? (
-                  <TrendingUp className="h-3 w-3 mr-1" />
-                ) : (
-                  <TrendingUpIcon className="h-3 w-3 mr-1 rotate-180" />
-                )}
-                {comparison.enrollmentGrowthRate > 0 ? "+" : ""}
-                {comparison.enrollmentGrowthRate}% vs last period
+                <span className="flex items-center">
+                  {comparison.enrollmentGrowthRate >= 0 ? (
+                    <TrendingUp className="h-3 w-3 mr-1 shrink-0" />
+                  ) : (
+                    <TrendingUpIcon className="h-3 w-3 mr-1 rotate-180 shrink-0" />
+                  )}
+                  {comparison.enrollmentGrowthRate > 0 ? "+" : ""}
+                  {comparison.enrollmentGrowthRate}%
+                </span>
+                <span className="hidden sm:inline text-muted-foreground">vs last period</span>
               </p>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-blue-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <TrendingUp className="h-5 w-5" />
+            <div className="absolute right-3 sm:right-6 top-3 sm:top-6 p-1.5 sm:p-3 text-white bg-blue-500 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm sm:shadow-lg group-hover:scale-110 transition-transform">
+              <TrendingUp className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Active Students</CardTitle>
+          <Card className="border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative p-4 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground line-clamp-1 w-[70%] sm:w-auto">Active Students</CardTitle>
             </CardHeader>
-            <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground">{formatNumber(stats.totalStudents)}</div>
-              <p className="text-xs text-muted-foreground font-medium mt-1 flex items-center">
-                Total unique students
+            <CardContent className="z-10 relative p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-lg sm:text-2xl font-bold text-foreground truncate max-w-[80%] sm:max-w-full">{formatNumber(stats.totalStudents)}</div>
+              <p className="text-[10px] sm:text-xs text-muted-foreground font-medium mt-1 flex items-center line-clamp-1">
+                <span className="sm:hidden">Unique students</span>
+                <span className="hidden sm:inline">Total unique students</span>
               </p>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-purple-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <Users className="h-5 w-5" />
+            <div className="absolute right-3 sm:right-6 top-3 sm:top-6 p-1.5 sm:p-3 text-white bg-purple-500 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm sm:shadow-lg group-hover:scale-110 transition-transform">
+              <Users className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
             </div>
           </Card>
 
-          <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Avg. Rating</CardTitle>
+          <Card className="border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative p-4 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground line-clamp-1 w-[70%] sm:w-auto">Avg. Rating</CardTitle>
             </CardHeader>
-            <CardContent className="z-10 relative">
-              <div className="text-2xl font-bold text-foreground flex items-center gap-3">
+            <CardContent className="z-10 relative p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-lg sm:text-2xl font-bold text-foreground flex items-center gap-1.5 sm:gap-3">
                 {stats.averageRating.toFixed(1)} 
-                <span className="flex gap-1 mt-0.5">
+                <span className="flex gap-0.5 sm:gap-1 mt-0.5">
                   {Array(5).fill(0).map((_, i) => (
-                    <Star key={i} className={`h-4 w-4 ${i < Math.floor(stats.averageRating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/20'}`} />
+                    <Star key={i} className={`h-3 w-3 sm:h-4 sm:w-4 ${i < Math.floor(stats.averageRating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/20'}`} />
                   ))}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground font-medium mt-1 flex items-center">
+              <p className="text-[10px] sm:text-xs text-muted-foreground font-medium mt-1 flex items-center line-clamp-1">
                 Across all courses
               </p>
             </CardContent>
-            <div className="absolute right-6 top-6 p-3 text-white bg-amber-500 rounded-lg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-              <Star className="h-5 w-5" />
+            <div className="absolute right-3 sm:right-6 top-3 sm:top-6 p-1.5 sm:p-3 text-white bg-amber-500 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm sm:shadow-lg group-hover:scale-110 transition-transform">
+              <Star className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
             </div>
           </Card>
         </div>
@@ -442,16 +451,16 @@ export default function InstructorDashboard() {
 
         {/* Course Table Section */}
 <Card className="pt-6 border-border shadow-sm bg-card text-card-foreground hover:shadow-md transition-all">
-  <CardHeader className="flex flex-row items-center justify-between px-6 pb-6 border-b border-border/50 mb-2">
+  <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-6 pb-6 border-b border-border/50 mb-2 gap-4 sm:gap-0">
     <div className="space-y-1">
       <div className="flex items-center gap-2">
         <CardTitle className="text-base font-bold text-foreground">Your Recent Courses</CardTitle>
       </div>
     </div>
 
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
       {/* Filter Tabs */}
-      <div className="flex bg-muted/40 rounded-lg p-1 border border-border/50">
+      <div className="flex overflow-x-auto w-full sm:w-auto bg-muted/40 rounded-lg p-1 border border-border/50 no-scrollbar">
         {[
           { label: "All", value: "All" },
           { label: "Published", value: "Published" },
@@ -461,7 +470,7 @@ export default function InstructorDashboard() {
             key={filter.value}
             onClick={() => setCourseFilter(filter.value as "All" | "Published" | "Drafts")}
             className={`
-              flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all
+              flex-1 sm:flex-none flex justify-center items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-all whitespace-nowrap
               ${courseFilter === filter.value 
                 ? "bg-primary text-primary-foreground shadow-sm" 
                 : "text-muted-foreground hover:text-foreground hover:bg-background/50"
@@ -473,9 +482,9 @@ export default function InstructorDashboard() {
         ))}
       </div>
 
-      <div className="flex items-center gap-1">
-        <Link href="/instructor/courses/create">
-        <Button size="sm" className="h-9 gap-2 bg-primary hover:bg-primary/90 rounded-full px-5 text-sm font-bold shadow-sm">
+      <div className="flex items-center w-full sm:w-auto">
+        <Link href="/instructor/courses/create" className="w-full sm:w-auto">
+        <Button size="sm" className="w-full sm:w-auto h-10 sm:h-9 gap-2 bg-primary hover:bg-primary/90 rounded-md px-5 text-sm font-bold shadow-sm">
           <Plus className="h-4 w-4" />
           New Course
         </Button>

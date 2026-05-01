@@ -6,12 +6,12 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 export function StatWidget({ label, value, icon, trend, trendValue, bg, description }: { label: string, value: string, icon: React.ReactNode, trend?: Trend, trendValue?: string, bg: string, description?: string }) {
   return (
-    <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
+    <Card className="pt-6 border-border shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground ">
       <CardHeader className="flex flex-row items-center justify-between pb-2 z-10 relative">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
+        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>
       <CardContent className="z-10 relative">
-        <div className="text-2xl font-bold text-foreground">{value}</div>
+        <div className="text-lg sm:text-2xl font-bold text-foreground">{value}</div>
         <div className="flex items-center mt-1 gap-1.5 flex-wrap">
           {trend && (
              <span className={cn(

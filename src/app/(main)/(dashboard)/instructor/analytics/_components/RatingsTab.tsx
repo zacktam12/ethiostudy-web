@@ -27,26 +27,26 @@ export function RatingsTab({ analyticsData }: { analyticsData: TeacherAnalyticsD
     }));
 
   return (
-    <div className="pt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
-      <Card className="pt-6 border-border/50 shadow-sm flex flex-col bg-card hover:shadow-md transition-shadow">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">Teacher Global Rating</CardTitle>
-          <CardDescription>Aggregate performance</CardDescription>
+    <div className="pt-4 sm:pt-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 animate-in fade-in duration-500">
+      <Card className="pt-2 sm:pt-6 border-border/50 shadow-sm flex flex-col bg-card hover:shadow-md transition-shadow">
+        <CardHeader className="p-4 sm:p-6 pb-2">
+          <CardTitle className="text-sm sm:text-base font-semibold truncate">Teacher Global Rating</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">Aggregate performance</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6 flex-1 flex flex-col">
-          <div className="flex flex-col items-center justify-center p-6 bg-yellow-500/5 rounded-2xl border border-yellow-500/10 mb-6 relative overflow-hidden group">
+        <CardContent className="p-4 sm:p-6 sm:pt-0 space-y-4 sm:space-y-6 flex-1 flex flex-col">
+          <div className="flex flex-col items-center justify-center p-4 sm:p-6 bg-yellow-500/5 rounded-2xl border border-yellow-500/10 mb-4 sm:mb-6 relative overflow-hidden group">
             <div className="absolute inset-0 bg-yellow-500/5 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
-            <div className="text-6xl font-black text-foreground mb-2 tracking-tight group-hover:scale-110 transition-transform duration-500 relative z-10">{averageRating.toFixed(1)}</div>
-            <div className="flex items-center gap-1 mb-3 relative z-10">
+            <div className="text-5xl sm:text-6xl font-black text-foreground mb-2 tracking-tight group-hover:scale-110 transition-transform duration-500 relative z-10">{averageRating.toFixed(1)}</div>
+            <div className="flex items-center gap-1 mb-2 sm:mb-3 relative z-10">
               {Array(5).fill(0).map((_, i) => (
-                <Star key={i} className={`h-6 w-6 transition-all duration-300 ${i < Math.floor(averageRating) ? 'fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]' : 'text-muted-foreground/20'}`} />
+                <Star key={i} className={`h-5 w-5 sm:h-6 sm:w-6 transition-all duration-300 ${i < Math.floor(averageRating) ? 'fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]' : 'text-muted-foreground/20'}`} />
               ))}
             </div>
             <span className="text-[10px] font-bold text-yellow-600/60 uppercase tracking-widest relative z-10">Lifetime Rating</span>
           </div>
 
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-foreground">Course-wise Ratings</h4>
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="text-xs sm:text-sm font-semibold text-foreground">Course-wise Ratings</h4>
             {courseStats
               .sort((a,b) => b.rating - a.rating)
               .map(course => (
@@ -65,15 +65,15 @@ export function RatingsTab({ analyticsData }: { analyticsData: TeacherAnalyticsD
         </CardContent>
       </Card>
 
-      <Card className="pt-6 lg:col-span-2 border-border/50 shadow-sm bg-card hover:shadow-md transition-shadow">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">Recent Reviews</CardTitle>
-          <CardDescription>Latest feedback from your students across all courses</CardDescription>
+      <Card className="pt-2 sm:pt-6 lg:col-span-2 border-border/50 shadow-sm bg-card hover:shadow-md transition-shadow">
+        <CardHeader className="p-4 sm:p-6 pb-2">
+          <CardTitle className="text-sm sm:text-base font-semibold truncate">Recent Reviews</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">Latest feedback from your students across all courses</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
+        <CardContent className="p-4 sm:p-6 sm:pt-0">
+          <div className="space-y-3 sm:space-y-4">
             {reviews.length > 0 ? reviews.map((review) => (
-              <div key={review.id} className="p-5 rounded-2xl border border-transparent hover:border-border/50 bg-muted/20 hover:bg-muted/30 transition-all group">
+              <div key={review.id} className="p-4 sm:p-5 rounded-2xl border border-transparent hover:border-border/50 bg-muted/20 hover:bg-muted/30 transition-all group">
                 <div className="flex gap-4">
                   <Avatar className="h-10 w-10 border border-border/50 shadow-sm">
                     <AvatarImage src={getAvatarUrl(review.avatar)} alt={review.name} />

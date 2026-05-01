@@ -9,6 +9,7 @@ import RoleGuard from "@/features/auth/components/RoleGuard";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useGetSections } from "@/features/courses/hooks/sections/useGetSections";
+import { getFileUrl } from "@/lib/utils";
 
 export default function EditCoursePage() {
   const params = useParams();
@@ -61,7 +62,7 @@ export default function EditCoursePage() {
     if (!path) return undefined;
     if (path.startsWith("http")) return path;
     const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
     const baseUrl = apiUrl.replace("/api/v1", "");
     const cleanPath = path.startsWith("/") ? path : `/${path}`;
     return `${baseUrl}${cleanPath}`;
@@ -138,8 +139,8 @@ export default function EditCoursePage() {
               } as any)
             : undefined,
         })) || [],
-    thumbnail: getMediaUrl(course.thumbnailUrl),
-    promoVideo: getMediaUrl(course.previewVideoUrl),
+    thumbnail: course.thumbnailUrl || course.thumbnail || "",
+    promoVideo: course.previewVideoUrl || course.promoVideo || "",
     welcomeMessage: course.welcomeMessage || "",
     congratulationsMessage: course.congratulationsMessage || "",
   };

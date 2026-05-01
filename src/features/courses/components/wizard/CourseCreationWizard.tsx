@@ -178,17 +178,18 @@ export function CourseCreationWizard({
         }
         setIsSaving(false);
         setLastSaved(new Date());
-      } else if (currentStep === 2 && activeCourseId) {
+      } else if (activeCourseId && isDirty) {
+        // Auto-save on every step transition if we have a course ID AND changes
         setIsSaving(true);
         try {
           await updateCourse({ id: activeCourseId, data: getValues() });
+          setLastSaved(new Date());
+          methods.reset(getValues()); // Reset dirty state after successful save
         } catch (error) {
           console.error("Failed to auto-save", error);
-          setIsSaving(false);
-          return;
+          // We still allow moving to the next step, but we log the error
         }
         setIsSaving(false);
-        setLastSaved(new Date());
       }
       setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
     }
@@ -269,151 +270,200 @@ export function CourseCreationWizard({
     <div className="flex h-screen bg-background overflow-hidden">
       <div className="w-64 border-r border-sidebar-border bg-sidebar p-6 flex-shrink-0 hidden md:block">
         <div className="mb-8">
-          <Link
-            href="/instructor/courses"
-            className="flex items-center gap-2 text-muted-foreground hover:text-foreground mb-4 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="text-sm font-medium">Back to Your Courses</span>
-          </Link>
+          <div className="flex items-center justify-between mb-4">
+            <Link
+              href="/instructor/courses"
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="text-sm font-medium">Back to Courses</span>
+            </Link>
+            
+            {activeCourseId && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleManualSave}
+                disabled={isSaving || !isDirty}
+                className="h-8 text-[10px] uppercase tracking-wider font-bold md:hidden"
+              >
+                {isSaving ? "Saving..." : "Save Changes"}
+              </Button>
+            )}
+          </div>
           <h2
             className="font-semibold text-lg text-sidebar-foreground truncate"
             title={methods.watch("title")}
           >
-            {methods.watch("title") || "Untitled Course"}
+            {methods.watch("title") || "New Course"}
           </h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            {isSaving
-              ? "Saving..."
-              : lastSaved
-                ? `Last saved ${lastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-                : "No changes saved yet"}
-          </p>
         </div>
 
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-              Course Plan
-            </h3>
-            <nav className="space-y-1">
-              <button
-                onClick={() => goToStep(0)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                  currentStep >= 0 && currentStep <= 2
-                    ? "bg-sidebar-accent text-sidebar-primary"
-                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                )}
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                Basic Information
-              </button>
+        <nav className="space-y-1">
+          <button
+            onClick={() => goToStep(0)}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+              currentStep >= 0 && currentStep <= 2
+                ? "bg-sidebar-accent text-sidebar-primary"
+                : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+            )}
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            Basic Information
+          </button>
 
-              <button
-                onClick={() => goToStep(3)}
-                disabled={!activeCourseId}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                  currentStep === 3
-                    ? "bg-sidebar-accent text-sidebar-primary"
-                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                  !activeCourseId &&
-                    "opacity-50 cursor-not-allowed hover:bg-transparent",
-                )}
-              >
-                <List className="h-4 w-4" />
-                Curriculum
-              </button>
+          <button
+            onClick={() => goToStep(3)}
+            disabled={!activeCourseId}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+              currentStep === 3
+                ? "bg-sidebar-accent text-sidebar-primary"
+                : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+              !activeCourseId &&
+                "opacity-50 cursor-not-allowed hover:bg-transparent",
+            )}
+          >
+            <List className="h-4 w-4" />
+            Curriculum
+          </button>
 
-              <button
-                onClick={() => goToStep(4)}
-                disabled={!activeCourseId}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                  currentStep === 4
-                    ? "bg-sidebar-accent text-sidebar-primary"
-                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                  !activeCourseId &&
-                    "opacity-50 cursor-not-allowed hover:bg-transparent",
-                )}
-              >
-                <List className="h-4 w-4" />
-                Final Assessment
-              </button>
+          <button
+            onClick={() => goToStep(4)}
+            disabled={!activeCourseId}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+              currentStep === 4
+                ? "bg-sidebar-accent text-sidebar-primary"
+                : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+              !activeCourseId &&
+                "opacity-50 cursor-not-allowed hover:bg-transparent",
+            )}
+          >
+            <List className="h-4 w-4" />
+            Final Assessment
+          </button>
 
-              <button
-                onClick={() => goToStep(5)}
-                disabled={!activeCourseId}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                  currentStep === 5
-                    ? "bg-sidebar-accent text-sidebar-primary"
-                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                  !activeCourseId &&
-                    "opacity-50 cursor-not-allowed hover:bg-transparent",
-                )}
-              >
-                <DollarSign className="h-4 w-4" />
-                Pricing
-              </button>
+          <button
+            onClick={() => goToStep(5)}
+            disabled={!activeCourseId}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+              currentStep === 5
+                ? "bg-sidebar-accent text-sidebar-primary"
+                : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+              !activeCourseId &&
+                "opacity-50 cursor-not-allowed hover:bg-transparent",
+            )}
+          >
+            <DollarSign className="h-4 w-4" />
+            Pricing
+          </button>
 
-              <button
-                onClick={() => goToStep(6)}
-                disabled={!activeCourseId}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                  currentStep === 6
-                    ? "bg-sidebar-accent text-sidebar-primary"
-                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                  !activeCourseId &&
-                    "opacity-50 cursor-not-allowed hover:bg-transparent",
-                )}
-              >
-                <Send className="h-4 w-4" />
-                Publish
-              </button>
-            </nav>
-          </div>
-        </div>
-
-        <div className="mt-auto absolute bottom-6 w-[208px]">
-          <div className="bg-sidebar-accent/50 p-4 rounded-lg border border-sidebar-border">
-            <div className="flex items-start gap-2">
-              <div className="mt-1 text-sidebar-primary">
-                <Lightbulb className="h-4 w-4" />
-              </div>
-            </div>
-            <h4 className="font-bold text-xs text-sidebar-foreground mt-2">
-              Enrich Minds, EthioStudy Style!
-            </h4>
-            <p className="text-[10px] text-muted-foreground mt-1 leading-snug">
-              Share your unique insights and make learning an unforgettable
-              journey for students.
-            </p>
-          </div>
-        </div>
+          <button
+            onClick={() => goToStep(6)}
+            disabled={!activeCourseId}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+              currentStep === 6
+                ? "bg-sidebar-accent text-sidebar-primary"
+                : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+              !activeCourseId &&
+                "opacity-50 cursor-not-allowed hover:bg-transparent",
+            )}
+          >
+            <Send className="h-4 w-4" />
+            Publish
+          </button>
+        </nav>
       </div>
 
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col h-screen overflow-hidden relative">
+        {/* Mobile Fixed Top Header */}
+        <div className="md:hidden bg-background/80 backdrop-blur-md border-b border-border/50 p-4 sticky top-0 z-50">
+           <div className="flex items-center justify-between mb-4">
+             <Link
+                href="/instructor/courses"
+                className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span className="text-sm font-medium">Back to Courses</span>
+              </Link>
+              
+              {activeCourseId && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleManualSave}
+                  disabled={isSaving || !isDirty}
+                  className="h-8 text-[10px] uppercase tracking-wider font-bold"
+                >
+                  {isSaving ? "Saving..." : "Save"}
+                </Button>
+              )}
+           </div>
+           <div className="flex items-center gap-3">
+             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-primary transition-all duration-300 rounded-full" 
+                  style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
+                />
+             </div>
+             <span className="text-[10px] font-bold text-muted-foreground shrink-0">
+                {currentStep + 1} / {steps.length}
+             </span>
+           </div>
+
+           {/* Mobile Step Navigation */}
+           <div className="flex overflow-x-auto gap-2 pb-1 mt-4 -mx-4 px-4 no-scrollbar">
+              {[
+                { id: 0, label: "Basic Info", icon: LayoutDashboard },
+                { id: 3, label: "Curriculum", icon: List },
+                { id: 4, label: "Assessment", icon: List },
+                { id: 5, label: "Pricing", icon: DollarSign },
+                { id: 6, label: "Publish", icon: Send }
+              ].map((stepNav) => {
+                const isActive = 
+                   (stepNav.id === 0 && currentStep <= 2) || 
+                   (stepNav.id === currentStep);
+                const isDisabled = stepNav.id >= 3 && !activeCourseId;
+                
+                const Icon = stepNav.icon;
+                return (
+                  <button
+                    type="button"
+                    key={stepNav.id}
+                    onClick={() => goToStep(stepNav.id)}
+                    disabled={isDisabled}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border whitespace-nowrap transition-colors shrink-0",
+                      isActive 
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
+                        : "bg-background text-muted-foreground border-border hover:bg-muted",
+                      isDisabled && "opacity-50 cursor-not-allowed"
+                    )}
+                  >
+                    <Icon className="h-3 w-3" />
+                    {stepNav.label}
+                  </button>
+                )
+              })}
+           </div>
+        </div>
+
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none] p-6"
+          className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none] p-4 sm:p-6 pb-24 sm:pb-6"
         >
-          <div className="max-w-4xl mx-auto py-10 px-8">
-            <div className="mb-8 flex items-center justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-foreground">
-                  {steps[currentStep].title}
-                </h1>
-                {currentStep === 0 && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Edit the basic information about your course. This is what
-                    students see first.
-                  </p>
-                )}
-              </div>
-              {mode === "update" && <div />}
+          <div className="max-w-4xl mx-auto py-6 sm:py-10 px-2 sm:px-8">
+            {/* Desktop-only title/info if needed, mobile header removed from here */}
+            <div className="hidden md:flex flex-col mb-8">
+               <h1 className="text-3xl font-bold tracking-tight">
+                 {steps[currentStep].title}
+               </h1>
             </div>
 
             <FormProvider {...methods}>
@@ -430,11 +480,11 @@ export function CourseCreationWizard({
           </div>
         </div>
 
-        <div className="h-20 bg-background border-t border-border flex items-center justify-between px-8 flex-shrink-0">
+        <div className="h-auto sm:h-20 bg-background border-t border-border flex flex-col sm:flex-row items-center justify-between p-4 sm:px-8 flex-shrink-0 gap-3 sm:gap-0 z-10 w-full">
           {currentStep >= 3 && mode === "create" ? (
             <Button
               variant="ghost"
-              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 w-full sm:w-auto order-last sm:order-first"
             >
               <Trash2 className="mr-2 h-4 w-4" /> Delete Course
             </Button>
@@ -442,23 +492,24 @@ export function CourseCreationWizard({
             <Button
               onClick={handleManualSave}
               disabled={isSaving || !isDirty}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[130px]"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[130px] w-full sm:w-auto order-last sm:order-first hidden lg:flex"
             >
               {isSaving ? "Saving..." : "Save Changes"}
             </Button>
           ) : (
-            <div />
+            <div className="hidden sm:block" />
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-row items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
             {currentStep > 0 && (
               <Button
                 type="button"
                 variant="ghost"
                 onClick={prevStep}
                 disabled={isSaving}
+                className="text-muted-foreground hover:text-foreground h-11 px-6 font-medium"
               >
-                Back
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back
               </Button>
             )}
 
@@ -471,14 +522,14 @@ export function CourseCreationWizard({
                   variant="outline"
                   onClick={saveDraft}
                   disabled={isSaving}
-                  className="bg-background border-border text-foreground"
+                  className="bg-background border-border text-foreground hidden lg:flex"
                 >
                   Save Draft
                 </Button>
               )}
 
             {isLastStep ? (
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full sm:w-auto flex-1 sm:flex-none">
                 {(!courseStatus ||
                   courseStatus === "DRAFT" ||
                   courseStatus === "REJECTED") &&
@@ -487,12 +538,12 @@ export function CourseCreationWizard({
                     <AlertDialogTrigger asChild>
                       <Button
                         disabled={isSaving || isPublishing}
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground w-full"
                       >
                         {isPublishing ? "Submitting..." : "Submit for Review"}
                       </Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent>
+                    <AlertDialogContent className="w-[95vw] sm:w-full">
                       <AlertDialogHeader>
                         <AlertDialogTitle>
                           Submit Course for Review?
@@ -503,11 +554,11 @@ export function CourseCreationWizard({
                           until it is reviewed.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0 mt-4 sm:mt-0">
+                        <AlertDialogCancel className="w-full sm:w-auto mt-0">Cancel</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={handleSubmitForReview}
-                          className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                          className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto"
                         >
                           Continue
                         </AlertDialogAction>
@@ -518,7 +569,7 @@ export function CourseCreationWizard({
                   <Button
                     onClick={methods.handleSubmit(onSubmit)}
                     disabled={isSaving || isPublishing}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground w-full hidden lg:flex"
                   >
                     {isSaving ? "Saving..." : "Save Changes"}
                   </Button>
@@ -529,7 +580,7 @@ export function CourseCreationWizard({
                 type="button"
                 variant="ghost"
                 onClick={nextStep}
-                className="hidden md:flex ml-auto text-muted-foreground hover:text-foreground"
+                className="ml-auto text-primary hover:text-primary/80 h-11 px-6 font-bold flex"
               >
                 Next <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
@@ -537,7 +588,8 @@ export function CourseCreationWizard({
               <Button
                 type="button"
                 onClick={nextStep}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+                disabled={isSaving || (currentStep < 3 && !isDirty)}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 px-8 rounded-lg shadow-md transition-all active:scale-95 disabled:opacity-50"
               >
                 {currentStep === 2 ? (
                   <>
@@ -545,7 +597,7 @@ export function CourseCreationWizard({
                   </>
                 ) : (
                   <>
-                    Next <ChevronRight className="ml-2 h-4 w-4" />
+                    Next Step <ChevronRight className="ml-2 h-4 w-4" />
                   </>
                 )}
               </Button>
