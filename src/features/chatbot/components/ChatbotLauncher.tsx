@@ -39,7 +39,7 @@ export const ChatbotLauncher = ({ isOpen, onClick, unreadCount = 0 }: ChatbotLau
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4">
+    <div className="fixed sm:bottom-6 sm:right-6 bottom-10 right-1 z-50 flex items-center gap-4">
       {showTooltip && (
         <div className="flex items-center gap-3 animate-in slide-in-from-right-5 fade-in duration-500">
           <button 
