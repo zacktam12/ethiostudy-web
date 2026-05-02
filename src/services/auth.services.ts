@@ -15,16 +15,13 @@ import {
 import { AxiosError } from "axios";
 
 export const AuthService = {
-  
   register: async (data: RegisterRequest): Promise<AuthResponse> => {
     try {
       const response = await api.post<AuthResponse>("/auth/register", data);
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(
-          error.response.data?.message || "Registration failed"
-        );
+        throw new Error(error.response.data?.message || "Registration failed");
       }
       throw new Error("Network error. Please try again.");
     }
@@ -39,8 +36,11 @@ export const AuthService = {
         // Return error data with explicit success: false to avoid misinterpretation
         return {
           success: false,
-          message: error.response.data?.message || error.response.data?.error || "Authentication failed.",
-          ...error.response.data
+          message:
+            error.response.data?.message ||
+            error.response.data?.error ||
+            "Authentication failed.",
+          ...error.response.data,
         } as AuthResponse;
       }
 
@@ -54,8 +54,15 @@ export const AuthService = {
     } catch {
     } finally {
       if (typeof window !== "undefined") {
-        localStorage.clear();
-        sessionStorage.clear();
+        // Only remove auth-related items
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        sessionStorage.removeItem("accessToken");
+        sessionStorage.removeItem("refreshToken");
+
+        localStorage.removeItem("user");
+        sessionStorage.removeItem("user");
+
         window.location.href = "/auth/login";
       }
     }
@@ -68,7 +75,7 @@ export const AuthService = {
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
         throw new Error(
-          error.response.data?.message || "Email verification failed"
+          error.response.data?.message || "Email verification failed",
         );
       }
       throw new Error("Network error. Please try again.");
@@ -81,7 +88,7 @@ export const AuthService = {
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
         throw new Error(
-          error.response.data?.message || "Failed to resend verification email"
+          error.response.data?.message || "Failed to resend verification email",
         );
       }
       throw new Error("Network error. Please try again.");
@@ -98,9 +105,7 @@ export const AuthService = {
       return response.data.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(
-          error.response.data?.message || "Failed to fetch user"
-        );
+        throw new Error(error.response.data?.message || "Failed to fetch user");
       }
       throw new Error("Network error. Please try again.");
     }
@@ -108,74 +113,117 @@ export const AuthService = {
 
   setup2FA: async (): Promise<TwoFactorSetupResponse> => {
     try {
-      const response = await api.post<TwoFactorSetupResponse>("/auth/2fa/setup");
+      const response =
+        await api.post<TwoFactorSetupResponse>("/auth/2fa/setup");
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(error.response.data?.message || error.response.data?.error || "Failed to setup 2FA");
+        throw new Error(
+          error.response.data?.message ||
+            error.response.data?.error ||
+            "Failed to setup 2FA",
+        );
       }
       throw new Error("Network error. Please try again.");
     }
   },
 
-  verify2FA: async (data: TwoFactorVerifyRequest): Promise<TwoFactorResponse> => {
+  verify2FA: async (
+    data: TwoFactorVerifyRequest,
+  ): Promise<TwoFactorResponse> => {
     try {
-      const response = await api.post<TwoFactorResponse>("/auth/2fa/verify", data);
+      const response = await api.post<TwoFactorResponse>(
+        "/auth/2fa/verify",
+        data,
+      );
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(error.response.data?.message || error.response.data?.error || "Invalid authentication code.");
+        throw new Error(
+          error.response.data?.message ||
+            error.response.data?.error ||
+            "Invalid authentication code.",
+        );
       }
       throw new Error("Network error. Please try again.");
     }
   },
 
-  disable2FA: async (data: TwoFactorVerifyRequest): Promise<TwoFactorResponse> => {
+  disable2FA: async (
+    data: TwoFactorVerifyRequest,
+  ): Promise<TwoFactorResponse> => {
     try {
-      const response = await api.post<TwoFactorResponse>("/auth/2fa/disable", data);
+      const response = await api.post<TwoFactorResponse>(
+        "/auth/2fa/disable",
+        data,
+      );
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(error.response.data?.message || error.response.data?.error || "Invalid authentication code.");
+        throw new Error(
+          error.response.data?.message ||
+            error.response.data?.error ||
+            "Invalid authentication code.",
+        );
       }
       throw new Error("Network error. Please try again.");
     }
   },
 
-  verify2FALogin: async (data: TwoFactorLoginRequest): Promise<AuthResponse> => {
+  verify2FALogin: async (
+    data: TwoFactorLoginRequest,
+  ): Promise<AuthResponse> => {
     try {
-      const response = await api.post<AuthResponse>("/auth/2fa/verify-login", data);
+      const response = await api.post<AuthResponse>(
+        "/auth/2fa/verify-login",
+        data,
+      );
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
         // Return error data with explicit success: false to avoid misinterpretation
         return {
           success: false,
-          message: error.response.data?.message || error.response.data?.error || "Invalid verification code.",
-          ...error.response.data
+          message:
+            error.response.data?.message ||
+            error.response.data?.error ||
+            "Invalid verification code.",
+          ...error.response.data,
         } as AuthResponse;
       }
       throw new Error("Network error. Please try again.");
     }
   },
 
-  forgotPassword: async (data: ForgotPasswordRequest): Promise<{ message: string }> => {
+  forgotPassword: async (
+    data: ForgotPasswordRequest,
+  ): Promise<{ message: string }> => {
     try {
-      const response = await api.post<{ message: string }>("/auth/forgot-password", data);
+      const response = await api.post<{ message: string }>(
+        "/auth/forgot-password",
+        data,
+      );
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(error.response.data?.message || "Failed to send reset link.");
+        throw new Error(
+          error.response.data?.message || "Failed to send reset link.",
+        );
       }
       throw new Error("Network error. Please try again.");
     }
   },
 
-  verifyResetToken: async (token: string): Promise<ResetPasswordVerifyResponse> => {
+  verifyResetToken: async (
+    token: string,
+  ): Promise<ResetPasswordVerifyResponse> => {
     try {
-      const response = await api.get<ResetPasswordVerifyResponse>(`/auth/reset-password`, {
-        params: { token }
-      });
+      const response = await api.get<ResetPasswordVerifyResponse>(
+        `/auth/reset-password`,
+        {
+          params: { token },
+        },
+      );
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
@@ -185,13 +233,20 @@ export const AuthService = {
     }
   },
 
-  resetPassword: async (data: ResetPasswordRequest): Promise<{ message: string }> => {
+  resetPassword: async (
+    data: ResetPasswordRequest,
+  ): Promise<{ message: string }> => {
     try {
-      const response = await api.post<{ message: string }>("/auth/reset-password", data);
+      const response = await api.post<{ message: string }>(
+        "/auth/reset-password",
+        data,
+      );
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
-        throw new Error(error.response.data?.message || "Failed to reset password.");
+        throw new Error(
+          error.response.data?.message || "Failed to reset password.",
+        );
       }
       throw new Error("Network error. Please try again.");
     }

@@ -73,7 +73,7 @@ export default function AdminProfileMenu({
             asChild
             className="cursor-pointer hover:bg-muted focus:bg-muted"
           >
-            <Link href="/profile">
+            <Link href="/admin/profile">
               <Settings className="mr-2 h-4 w-4" />
               <span>Account settings</span>
             </Link>
@@ -85,7 +85,7 @@ export default function AdminProfileMenu({
             asChild
             className="cursor-pointer hover:bg-muted focus:bg-muted"
           >
-            <Link href="/help">
+            <Link href="/admin/help">
               <HelpCircle className="mr-2 h-4 w-4" />
               <span>Help and Support</span>
             </Link>
