@@ -38,19 +38,20 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [otpCode, setOtpCode] = useState<string[]>(Array(6).fill(""));
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  
-  const { 
-    login, 
-    isPending: isLoading, 
-    error: loginError, 
-    twoFactorRequired, 
-    userId, 
-    verify2FA 
+
+  const {
+    login,
+    isPending: isLoading,
+    error: loginError,
+    twoFactorRequired,
+    userId,
+    verify2FA,
   } = useLogin();
-  
+
   const { mutate: resend, isPending: isResending } = useResendVerification();
 
-  const isUnverifiedError = loginError?.message?.includes("not verified") || false;
+  const isUnverifiedError =
+    loginError?.message?.includes("not verified") || false;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -69,11 +70,15 @@ export default function LoginForm() {
   };
 
   const handleGoogleLogin = () => {
-    const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
+    const BACKEND_URL =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
     window.location.href = `${BACKEND_URL}/auth/google`;
   };
 
-  const handleOtpKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
+  const handleOtpKeyDown = (
+    e: KeyboardEvent<HTMLInputElement>,
+    index: number,
+  ) => {
     if (e.key === "Backspace" && !otpCode[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
@@ -81,7 +86,7 @@ export default function LoginForm() {
 
   const handleOtpChange = (value: string, index: number) => {
     const numericValue = value.replace(/\D/g, "");
-    
+
     if (numericValue.length > 1) {
       // Handle paste
       const pastedCode = numericValue.slice(0, 6).split("");
@@ -118,16 +123,19 @@ export default function LoginForm() {
     e.preventDefault();
     const fullCode = otpCode.join("");
     if (userId && fullCode.length === 6) {
-      verify2FA({
-        userId,
-        totpCode: fullCode,
-        rememberMe: form.getValues().rememberMe,
-      }, {
-        onError: () => {
-          setOtpCode(Array(6).fill(""));
-          inputRefs.current[0]?.focus();
-        }
-      });
+      verify2FA(
+        {
+          userId,
+          totpCode: fullCode,
+          rememberMe: form.getValues().rememberMe,
+        },
+        {
+          onError: () => {
+            setOtpCode(Array(6).fill(""));
+            inputRefs.current[0]?.focus();
+          },
+        },
+      );
     }
   }
 
@@ -142,14 +150,14 @@ export default function LoginForm() {
       <div className="w-full max-w-md space-y-8 z-10">
         {!twoFactorRequired && (
           <div className="flex flex-col space-y-3">
-             <div className="mb-2">
-                  <Logo />
-             </div>
+            <div className="mb-2">
+              <Logo />
+            </div>
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
               Welcome Back!
             </h1>
             <p className="text-muted-foreground font-medium">
-              Continue your learning journey with <span className="text-primary">EthioStudy</span>.
+              Continue your learning journey with EthioStudy.
             </p>
           </div>
         )}
@@ -178,15 +186,17 @@ export default function LoginForm() {
                     name="emailOrUsername"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-foreground/80">Email or Username</FormLabel>
+                        <FormLabel className="text-foreground/80">
+                          Email or Username
+                        </FormLabel>
                         <FormControl>
                           <div className="relative group">
-                              <Input 
-                                placeholder="Enter your email" 
-                                {...field} 
-                                className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 pr-10 h-12 rounded-xl" 
-                              />
-                              <User className="absolute right-3 top-3.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                            <Input
+                              placeholder="Enter your email"
+                              {...field}
+                              className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 pr-10 h-12 rounded-xl"
+                            />
+                            <User className="absolute right-3 top-3.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -195,73 +205,95 @@ export default function LoginForm() {
                   />
 
                   <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
                       <FormItem>
-                      <FormLabel className="text-foreground/80">Password</FormLabel>
-                      <FormControl>
+                        <FormLabel className="text-foreground/80">
+                          Password
+                        </FormLabel>
+                        <FormControl>
                           <div className="relative group">
-                              <Input 
-                                  type={showPassword ? "text" : "password"} 
-                                  placeholder="Enter your password" 
-                                  {...field} 
-                                  className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 pr-10 h-12 rounded-xl"
-                              />
-                                  <button
-                                  type="button"
-                                  onClick={() => setShowPassword(!showPassword)}
-                                  className="absolute right-3 top-3.5 text-muted-foreground hover:text-foreground transition-colors"
-                                  aria-label={showPassword ? "Hide password" : "Show password"}
-                              >
-                                  {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
-                              </button>
+                            <Input
+                              type={showPassword ? "text" : "password"}
+                              placeholder="Enter your password"
+                              {...field}
+                              className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 pr-10 h-12 rounded-xl"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              className="absolute right-3 top-3.5 text-muted-foreground hover:text-foreground transition-colors"
+                              aria-label={
+                                showPassword ? "Hide password" : "Show password"
+                              }
+                            >
+                              {showPassword ? (
+                                <EyeOff
+                                  className="h-5 w-5"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Eye className="h-5 w-5" aria-hidden="true" />
+                              )}
+                            </button>
                           </div>
-                      </FormControl>
-                      <FormMessage />
+                        </FormControl>
+                        <FormMessage />
                       </FormItem>
-                  )}
+                    )}
                   />
                 </div>
 
                 <div className="flex items-center justify-between">
-                    <FormField
+                  <FormField
                     control={form.control}
                     name="rememberMe"
                     render={({ field }) => (
-                        <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                      <FormItem className="flex flex-row items-center space-x-2 space-y-0">
                         <FormControl>
-                            <Checkbox
+                          <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
                             className="rounded-md"
-                            />
+                          />
                         </FormControl>
                         <FormLabel className="font-medium text-sm text-muted-foreground cursor-pointer">
-                            Remember Me
+                          Remember Me
                         </FormLabel>
-                        </FormItem>
+                      </FormItem>
                     )}
-                    />
-                    <Link href="/forgot-password" disabled={isLoading} className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors">
-                        Forgot Password?
-                    </Link>
+                  />
+                  <Link
+                    href="/forgot-password"
+                    aria-disabled={isLoading}
+                    className={`text-sm font-semibold text-primary hover:text-primary/80 transition-colors ${isLoading ? "pointer-events-none opacity-50" : ""}`}
+                  >
+                    Forgot Password?
+                  </Link>
                 </div>
 
                 {isUnverifiedError && (
                   <div className="text-center text-sm w-full animate-in fade-in zoom-in duration-300">
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={handleResend}
                       disabled={isResending}
                       className="text-primary hover:text-primary/80 font-semibold hover:underline flex items-center justify-center w-full gap-2 p-3 bg-primary/5 border border-primary/10 rounded-xl disabled:opacity-50 transition-all"
                     >
-                      {isResending ? "Sending..." : "Email not verified. Click to resend link."}
+                      {isResending
+                        ? "Sending..."
+                        : "Email not verified. Click to resend link."}
                     </button>
                   </div>
                 )}
 
-                <Button type="submit" size="lg" className="w-full h-12 text-base font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 transform active:scale-[0.98]" disabled={isLoading}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full h-12 text-base font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 transform active:scale-[0.98]"
+                  disabled={isLoading}
+                >
                   {isLoading ? "Logging in..." : "Log In"}
                 </Button>
               </>
@@ -288,7 +320,7 @@ export default function LoginForm() {
                     ))}
                   </div>
                   {loginError && (
-                    <p 
+                    <p
                       role="alert"
                       className="text-sm text-destructive font-medium text-center animate-in fade-in slide-in-from-top-1 bg-destructive/10 p-2 rounded-lg"
                     >
@@ -297,19 +329,19 @@ export default function LoginForm() {
                   )}
                 </div>
                 <div className="space-y-3">
-                  <Button 
-                    type="button" 
-                    onClick={onVerify2FA} 
-                    size="lg" 
-                    className="w-full h-12 text-base font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all transform active:scale-[0.98]" 
+                  <Button
+                    type="button"
+                    onClick={onVerify2FA}
+                    size="lg"
+                    className="w-full h-12 text-base font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all transform active:scale-[0.98]"
                     disabled={isLoading || otpCode.join("").length !== 6}
                   >
                     {isLoading ? "Verifying..." : "Verify & Log In"}
                   </Button>
-                  <Button 
-                    type="button" 
-                    variant="ghost" 
-                    onClick={() => window.location.reload()} 
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => window.location.reload()}
                     className="w-full h-12 font-medium text-muted-foreground hover:text-foreground"
                   >
                     Back to Login
@@ -319,7 +351,7 @@ export default function LoginForm() {
             )}
           </form>
         </Form>
-        
+
         {!twoFactorRequired && (
           <div className="space-y-6">
             <div className="relative">
@@ -333,23 +365,40 @@ export default function LoginForm() {
               </div>
             </div>
 
-            <Button 
-              type="button" 
+            <Button
+              type="button"
               onClick={handleGoogleLogin}
-              variant="outline" 
+              variant="outline"
               className="w-full h-12 text-base font-semibold bg-background border-border/60 hover:bg-muted/50 text-foreground rounded-xl transition-all duration-300 hover:border-primary/30 group"
             >
-                <svg className="mr-3 h-5 w-5 transition-transform group-hover:scale-110" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
-                    <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
-                </svg>
-                Sign in with Google
+              <svg
+                className="mr-3 h-5 w-5 transition-transform group-hover:scale-110"
+                aria-hidden="true"
+                focusable="false"
+                data-prefix="fab"
+                data-icon="google"
+                role="img"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 488 512"
+              >
+                <path
+                  fill="currentColor"
+                  d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"
+                ></path>
+              </svg>
+              Sign in with Google
             </Button>
 
             <div className="text-center text-sm pt-2">
-                <span className="text-muted-foreground" >Don't have an account? </span>
-                <Link href="/auth/register" className="font-bold text-primary hover:text-primary/80 transition-colors">
-                    Sign up for free
-                </Link>
+              <span className="text-muted-foreground">
+                Don't have an account?{" "}
+              </span>
+              <Link
+                href="/auth/register"
+                className="font-bold text-primary hover:text-primary/80 transition-colors"
+              >
+                Sign up for free
+              </Link>
             </div>
           </div>
         )}
