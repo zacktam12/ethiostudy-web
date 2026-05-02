@@ -1,7 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
 
 export const api = axios.create({
   baseURL: BASE_URL,
@@ -116,9 +115,13 @@ api.interceptors.response.use(
 
 function logoutUser() {
   if (typeof window !== "undefined") {
-    localStorage.clear();
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("refreshToken");
 
-    sessionStorage.clear();
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
 
     window.location.href = "/auth/login";
   }
