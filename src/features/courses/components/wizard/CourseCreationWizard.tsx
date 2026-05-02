@@ -278,7 +278,7 @@ export function CourseCreationWizard({
               <ArrowLeft className="h-4 w-4" />
               <span className="text-sm font-medium">Back to Courses</span>
             </Link>
-            
+
             {activeCourseId && (
               <Button
                 type="button"
@@ -383,75 +383,77 @@ export function CourseCreationWizard({
       <div className="flex-1 flex flex-col h-screen overflow-hidden relative">
         {/* Mobile Fixed Top Header */}
         <div className="md:hidden bg-background/80 backdrop-blur-md border-b border-border/50 p-4 sticky top-0 z-50">
-           <div className="flex items-center justify-between mb-4">
-             <Link
-                href="/instructor/courses"
-                className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span className="text-sm font-medium">Back to Courses</span>
-              </Link>
-              
-              {activeCourseId && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleManualSave}
-                  disabled={isSaving || !isDirty}
-                  className="h-8 text-[10px] uppercase tracking-wider font-bold"
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
-              )}
-           </div>
-           <div className="flex items-center gap-3">
-             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-primary transition-all duration-300 rounded-full" 
-                  style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
-                />
-             </div>
-             <span className="text-[10px] font-bold text-muted-foreground shrink-0">
-                {currentStep + 1} / {steps.length}
-             </span>
-           </div>
+          <div className="flex items-center justify-between mb-4">
+            <Link
+              href="/instructor/courses"
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="text-sm font-medium">Back to Courses</span>
+            </Link>
 
-           {/* Mobile Step Navigation */}
-           <div className="flex overflow-x-auto gap-2 pb-1 mt-4 -mx-4 px-4 no-scrollbar">
-              {[
-                { id: 0, label: "Basic Info", icon: LayoutDashboard },
-                { id: 3, label: "Curriculum", icon: List },
-                { id: 4, label: "Assessment", icon: List },
-                { id: 5, label: "Pricing", icon: DollarSign },
-                { id: 6, label: "Publish", icon: Send }
-              ].map((stepNav) => {
-                const isActive = 
-                   (stepNav.id === 0 && currentStep <= 2) || 
-                   (stepNav.id === currentStep);
-                const isDisabled = stepNav.id >= 3 && !activeCourseId;
-                
-                const Icon = stepNav.icon;
-                return (
-                  <button
-                    type="button"
-                    key={stepNav.id}
-                    onClick={() => goToStep(stepNav.id)}
-                    disabled={isDisabled}
-                    className={cn(
-                      "flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border whitespace-nowrap transition-colors shrink-0",
-                      isActive 
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                        : "bg-background text-muted-foreground border-border hover:bg-muted",
-                      isDisabled && "opacity-50 cursor-not-allowed"
-                    )}
-                  >
-                    <Icon className="h-3 w-3" />
-                    {stepNav.label}
-                  </button>
-                )
-              })}
-           </div>
+            {activeCourseId && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleManualSave}
+                disabled={isSaving || !isDirty}
+                className="h-8 text-[10px] uppercase tracking-wider font-bold"
+              >
+                {isSaving ? "Saving..." : "Save"}
+              </Button>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+              <div
+                className="h-full bg-primary transition-all duration-300 rounded-full"
+                style={{
+                  width: `${((currentStep + 1) / steps.length) * 100}%`,
+                }}
+              />
+            </div>
+            <span className="text-[10px] font-bold text-muted-foreground shrink-0">
+              {currentStep + 1} / {steps.length}
+            </span>
+          </div>
+
+          {/* Mobile Step Navigation */}
+          <div className="flex overflow-x-auto gap-2 pb-1 mt-4 -mx-4 px-4 no-scrollbar">
+            {[
+              { id: 0, label: "Basic Info", icon: LayoutDashboard },
+              { id: 3, label: "Curriculum", icon: List },
+              { id: 4, label: "Assessment", icon: List },
+              { id: 5, label: "Pricing", icon: DollarSign },
+              { id: 6, label: "Publish", icon: Send },
+            ].map((stepNav) => {
+              const isActive =
+                (stepNav.id === 0 && currentStep <= 2) ||
+                stepNav.id === currentStep;
+              const isDisabled = stepNav.id >= 3 && !activeCourseId;
+
+              const Icon = stepNav.icon;
+              return (
+                <button
+                  type="button"
+                  key={stepNav.id}
+                  onClick={() => goToStep(stepNav.id)}
+                  disabled={isDisabled}
+                  className={cn(
+                    "flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border whitespace-nowrap transition-colors shrink-0",
+                    isActive
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-background text-muted-foreground border-border hover:bg-muted",
+                    isDisabled && "opacity-50 cursor-not-allowed",
+                  )}
+                >
+                  <Icon className="h-3 w-3" />
+                  {stepNav.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div
@@ -459,13 +461,6 @@ export function CourseCreationWizard({
           className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none] p-4 sm:p-6 pb-24 sm:pb-6"
         >
           <div className="max-w-4xl mx-auto py-6 sm:py-10 px-2 sm:px-8">
-            {/* Desktop-only title/info if needed, mobile header removed from here */}
-            <div className="hidden md:flex flex-col mb-8">
-               <h1 className="text-3xl font-bold tracking-tight">
-                 {steps[currentStep].title}
-               </h1>
-            </div>
-
             <FormProvider {...methods}>
               <form
                 onSubmit={methods.handleSubmit(onSubmit)}
@@ -555,7 +550,9 @@ export function CourseCreationWizard({
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0 mt-4 sm:mt-0">
-                        <AlertDialogCancel className="w-full sm:w-auto mt-0">Cancel</AlertDialogCancel>
+                        <AlertDialogCancel className="w-full sm:w-auto mt-0">
+                          Cancel
+                        </AlertDialogCancel>
                         <AlertDialogAction
                           onClick={handleSubmitForReview}
                           className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto"
