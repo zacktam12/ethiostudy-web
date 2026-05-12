@@ -39,13 +39,25 @@ export function useLogin() {
 
     const userWithDerivedName = {
       ...user,
-      name: user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim(),
+      name:
+        user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim(),
     };
+
+    // Remove legacy tokens from both storages to prevent collision between sessions
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("refreshToken");
+    sessionStorage.removeItem("user");
 
     const storage = rememberMe ? localStorage : sessionStorage;
     storage.setItem("accessToken", tokens.accessToken);
     storage.setItem("refreshToken", tokens.refreshToken);
     storage.setItem("user", JSON.stringify(userWithDerivedName));
+
+    // Clear all existing queries to remove cached data from prior un-logged-out sessions
+    queryClient.clear();
 
     queryClient.setQueryData(USER_QUERY_KEY, userWithDerivedName);
     queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
@@ -76,19 +88,27 @@ export function useLogin() {
 
     onSuccess: (response: AuthResponse, variables: LoginVariables) => {
       console.log("Login Response Body:", response);
-      
+
       if (response.success === false) {
-        const msg = response.message || (response as any).error || "Invalid credentials. Please try again.";
+        const msg =
+          response.message ||
+          (response as any).error ||
+          "Invalid credentials. Please try again.";
         setError(new Error(msg));
         toast.error(msg);
         return;
       }
 
-      const is2FARequired = response.requires2FA
+      const is2FARequired = response.requires2FA;
 
       if (is2FARequired) {
         setTwoFactorRequired(true);
-        setUserId(response.userId || response.data?.userId || (response as any).user_id || null);
+        setUserId(
+          response.userId ||
+            response.data?.userId ||
+            (response as any).user_id ||
+            null,
+        );
         return;
       }
       handleLoginSuccess(response, variables.rememberMe);
@@ -96,26 +116,38 @@ export function useLogin() {
 
     onError: (error: any) => {
       console.error("Login Mutation Error:", error);
-      const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || "Invalid credentials. Please try again.";
+      const errorMessage =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message ||
+        "Invalid credentials. Please try again.";
       setError(new Error(errorMessage));
       toast.error(errorMessage);
     },
   });
 
-  const verify2FAMutation = useMutation<AuthResponse, Error, Verify2FAVariables>({
+  const verify2FAMutation = useMutation<
+    AuthResponse,
+    Error,
+    Verify2FAVariables
+  >({
     mutationFn: (variables: Verify2FAVariables) => {
       setError(null);
-      return AuthService.verify2FALogin({ userId: variables.userId, totpCode: variables.totpCode });
+      return AuthService.verify2FALogin({
+        userId: variables.userId,
+        totpCode: variables.totpCode,
+      });
     },
     onSuccess: (response, variables) => {
       console.log("2FA Verify Response:", response);
-      
+
       const hasError = response.success === false || (response as any).error;
       const user = response.data?.user || (response as any).user;
       const tokens = response.data?.tokens || (response as any).tokens;
 
       if (hasError || !user || !tokens) {
-        const msg = response.message || (response as any).error || "Invalid 2FA code.";
+        const msg =
+          response.message || (response as any).error || "Invalid 2FA code.";
         setError(new Error(msg));
         toast.error(msg);
         return;
@@ -125,7 +157,11 @@ export function useLogin() {
     },
     onError: (error: any) => {
       console.error("2FA Verify Mutation Error:", error);
-      const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || "Invalid 2FA code.";
+      const errorMessage =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message ||
+        "Invalid 2FA code.";
       setError(new Error(errorMessage));
       toast.error(errorMessage);
     },
