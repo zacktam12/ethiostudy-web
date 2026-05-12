@@ -28,35 +28,7 @@ export const getNotificationIcon = (type: NotificationType): React.ReactNode => 
 };
 
 export const getNotificationActionUrl = (type: NotificationType, data: Record<string, any> | null = {}, isAdmin: boolean = false): string => {
-  const safeData = data || {};
-  
-  if (isAdmin) {
-    switch (type) {
-      case 'ENROLLMENT':
-      case 'COURSE':
-        return safeData.courseId ? `/admin/course-moderation?courseId=${safeData.courseId}` : '/admin/course-moderation';
-      case 'PAYMENT':
-        return '/admin/payouts';
-      case 'VERIFICATION':
-        return '/admin/teacher-verification';
-      case 'SYSTEM':
-      default:
-        return '/admin/notifications';
-    }
-  }
-
-  switch (type) {
-    case 'ENROLLMENT':
-    case 'COURSE':
-      return safeData.courseId ? `/courses/${safeData.courseId}` : '/my-learning';
-    case 'PAYMENT':
-      return '/settings/billing';
-    case 'VERIFICATION':
-      return '/instructor';
-    case 'SYSTEM':
-    default:
-      return '/notifications';
-  }
+  return isAdmin ? '/admin/notifications' : '/notifications';
 };
 
 export const formatNotificationDate = (dateString: string): string => {
@@ -68,7 +40,6 @@ export const formatNotificationDate = (dateString: string): string => {
   }
 };
 
-// Groups notifications by a formatted date string for the full page view
 export const groupNotificationsByDate = (notifications: Notification[]) => {
   const groups: Record<string, Notification[]> = {};
   

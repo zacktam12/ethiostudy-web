@@ -24,7 +24,6 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 
 import { getFileUrl } from "@/lib/utils";
-// Dynamically import ReactPlayer to avoid hydration mismatch
 const ReactPlayer = dynamic(() => import("react-player"), {
   ssr: false,
   loading: () => (
@@ -207,10 +206,7 @@ export function CourseSidebar({
             This course includes:
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
-            <li className="flex items-center gap-3">
-              <PlayCircle className="h-4 w-4 shrink-0 text-primary" />
-              <span>{course.totalDuration || "Hours of"} on-demand video</span>
-            </li>
+            
             <li className="flex items-center gap-3">
               <FileText className="h-4 w-4 shrink-0 text-primary" />
               <span>{course.totalLessons || 0} lessons</span>
@@ -370,7 +366,6 @@ export function CourseSidebar({
               </div>
             </div>
 
-            {/* Enrollment Button Logic */}
             {!isAuthenticated ? (
               <Button
                 className="w-full h-12 text-md font-bold"
@@ -480,12 +475,7 @@ export function CourseSidebar({
             <div className="space-y-4 pt-4">
               <p className="font-bold text-sm">This course includes:</p>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-3">
-                  <PlayCircle className="h-4 w-4 shrink-0" />
-                  <span>
-                    {course.totalDuration || "Hours of"} on-demand video
-                  </span>
-                </li>
+                
                 <li className="flex items-center gap-3">
                   <FileText className="h-4 w-4 shrink-0" />
                   <span>{course.totalLessons || 0} lessons</span>

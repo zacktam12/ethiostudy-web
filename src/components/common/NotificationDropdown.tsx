@@ -15,18 +15,7 @@ export function NotificationDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const { role } = useAuth();
 
-  const isInstructorRole = role === "INSTRUCTOR" || role === "TEACHER";
   const isAdminRole = role === "ADMIN";
-
-  const isInstructorNotification = (n: Notification) =>
-    n.type === "PAYMENT" ||
-    (n.type === "COURSE" && n.data?.rating);
-
-  const studentNotifications = notifications.filter((n) => !isInstructorNotification(n));
-  const instructorNotifications = notifications.filter((n) => isInstructorNotification(n));
-
-  const studentUnreadCount = studentNotifications.filter((n) => !n.isRead).length;
-  const instructorUnreadCount = instructorNotifications.filter((n) => !n.isRead).length;
 
   const handleNotificationClick = (id: string, isRead: boolean) => {
     if (!isRead) markAsRead(id);
@@ -139,52 +128,9 @@ export function NotificationDropdown() {
               )}
             </div>
 
-            {isAdminRole ? (
-              <div className="max-h-[320px] overflow-y-auto">
-                {renderNotificationList(notifications, "No notifications")}
-              </div>
-            ) : (
-              <Tabs
-                defaultValue={isInstructorRole ? "instructor" : "student"}
-                className="w-full"
-              >
-                {isInstructorRole && (
-                  <TabsList className="grid grid-cols-2 rounded-none border-b bg-transparent">
-                    <TabsTrigger value="instructor" className="text-xs">
-                      Instructor
-                      {instructorUnreadCount > 0 && ` (${instructorUnreadCount})`}
-                    </TabsTrigger>
-
-                    <TabsTrigger value="student" className="text-xs">
-                      Student
-                      {studentUnreadCount > 0 && ` (${studentUnreadCount})`}
-                    </TabsTrigger>
-                  </TabsList>
-                )}
-
-                <div className="max-h-[320px] overflow-y-auto">
-                  {isInstructorRole ? (
-                    <>
-                      <TabsContent value="instructor" className="m-0">
-                        {renderNotificationList(
-                          instructorNotifications,
-                          "No instructor notifications"
-                        )}
-                      </TabsContent>
-
-                      <TabsContent value="student" className="m-0">
-                        {renderNotificationList(
-                          studentNotifications,
-                          "No student notifications"
-                        )}
-                      </TabsContent>
-                    </>
-                  ) : (
-                    renderNotificationList(studentNotifications, "No notifications")
-                  )}
-                </div>
-              </Tabs>
-            )}
+            <div className="max-h-[320px] overflow-y-auto">
+              {renderNotificationList(notifications, "No notifications")}
+            </div>
 
             <div className="border-t p-2">
               <Button

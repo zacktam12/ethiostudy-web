@@ -11,17 +11,6 @@ import { Notification } from "@/features/notifications/types/notification.types"
 
 export default function NotificationsPage() {
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
-  const { role } = useAuth();
-  
-  const isInstructorRole = role === 'INSTRUCTOR' || role === 'TEACHER';
-  const isInstructorNotification = (n: Notification) => 
-    n.type === 'PAYMENT' || (n.type === 'COURSE' && n.data?.rating);
-
-  const studentNotifications = notifications.filter(n => !isInstructorNotification(n));
-  const instructorNotifications = notifications.filter(n => isInstructorNotification(n));
-
-  const studentUnreadCount = studentNotifications.filter(n => !n.isRead).length;
-  const instructorUnreadCount = instructorNotifications.filter(n => !n.isRead).length;
 
   const renderNotificationList = (list: Notification[], emptyMsg: string) => {
     if (isLoading) {
@@ -137,39 +126,9 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      <Tabs defaultValue={isInstructorRole ? "instructor" : "student"} className="w-full">
-          {isInstructorRole && (
-            <TabsList className="mb-6 bg-muted/40 p-1 rounded-xl border border-border/50">
-              <TabsTrigger 
-                value="instructor" 
-                className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm px-6"
-              >
-                Instructor {instructorUnreadCount > 0 && `(${instructorUnreadCount})`}
-              </TabsTrigger>
-              <TabsTrigger 
-                value="student"
-                className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm px-6"
-              >
-                Student {studentUnreadCount > 0 && `(${studentUnreadCount})`}
-              </TabsTrigger>
-            </TabsList>
-          )}
-
-          <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-            {isInstructorRole ? (
-              <>
-                <TabsContent value="instructor" className="m-0 border-0 outline-none">
-                  {renderNotificationList(instructorNotifications, "No instructor notifications right now.")}
-                </TabsContent>
-                <TabsContent value="student" className="m-0 border-0 outline-none">
-                  {renderNotificationList(studentNotifications, "No student notifications right now.")}
-                </TabsContent>
-              </>
-            ) : (
-              renderNotificationList(studentNotifications, "You are all caught up. No new notifications in your inbox right now.")
-            )}
-          </div>
-      </Tabs>
+      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        {renderNotificationList(notifications, "You are all caught up. No new notifications in your inbox right now.")}
+      </div>
       
     </div>
   );

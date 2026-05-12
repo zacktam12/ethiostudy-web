@@ -7,6 +7,8 @@ import { Star, MessageSquare, Loader2, PenLine } from "lucide-react";
 import { useMyRating } from "@/features/ratings/hooks/useMyRating";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 
 interface CourseRatingsSectionProps {
   courseId: string;
@@ -16,6 +18,11 @@ interface CourseRatingsSectionProps {
 }
 
 export default function CourseRatingsSection({ courseId, onEdit, onDelete, onRateClick }: CourseRatingsSectionProps) {
+  const { user } = useAuth();
+  const { data: enrollmentData } = useEnrollmentStatus(courseId);
+  const isEnrolled = enrollmentData?.data?.isEnrolled || false;
+  const canReview = !!user && isEnrolled;
+
   const { data, isLoading } = useCourseRatings(courseId);
   const { data: myRatingData } = useMyRating(courseId);
   
@@ -39,13 +46,15 @@ export default function CourseRatingsSection({ courseId, onEdit, onDelete, onRat
         <p className="text-sm text-muted-foreground max-w-[280px] leading-relaxed mt-1 mb-6">
           Be the first student to share your learning experience and help others.
         </p>
-        <Button 
-          onClick={onRateClick}
-          className="rounded-xl font-bold text-xs uppercase tracking-wider px-6 h-11 shadow-lg shadow-primary/20"
-        >
-          <PenLine className="h-4 w-4 mr-2" />
-          Leave a Review
-        </Button>
+        {canReview && (
+          <Button 
+            onClick={onRateClick}
+            className="rounded-xl font-bold text-xs uppercase tracking-wider px-6 h-11 shadow-lg shadow-primary/20"
+          >
+            <PenLine className="h-4 w-4 mr-2" />
+            Leave a Review
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -69,14 +78,16 @@ export default function CourseRatingsSection({ courseId, onEdit, onDelete, onRat
           <Badge variant="outline" className="hidden sm:flex px-3 py-1 bg-background font-bold text-[10px] uppercase tracking-wider h-9 items-center">
             {totalRatings} {totalRatings === 1 ? 'Review' : 'Reviews'}
           </Badge>
-          <Button 
-            onClick={onRateClick}
-            size="sm"
-            className="flex-1 sm:flex-none rounded-xl font-bold text-[10px] sm:text-xs uppercase tracking-wider h-9 sm:h-10 px-4 sm:px-6 shadow-md shadow-primary/10"
-          >
-            <PenLine className="h-3.5 w-3.5 mr-2" />
-            {hasRated ? "Edit My Review" : "Leave a Review"}
-          </Button>
+          {canReview && (
+            <Button 
+              onClick={onRateClick}
+              size="sm"
+              className="flex-1 sm:flex-none rounded-xl font-bold text-[10px] sm:text-xs uppercase tracking-wider h-9 sm:h-10 px-4 sm:px-6 shadow-md shadow-primary/10"
+            >
+              <PenLine className="h-3.5 w-3.5 mr-2" />
+              {hasRated ? "Edit My Review" : "Leave a Review"}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -131,7 +142,6 @@ export default function CourseRatingsSection({ courseId, onEdit, onDelete, onRat
           </div>
         </div>
   
-        {/* Reviews List Header */}
         <div className="space-y-6">
           <div className="flex items-center justify-between border-b border-border/50 pb-4">
             <h4 className="text-sm sm:text-base font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
