@@ -50,7 +50,6 @@ export default function TeacherTopBar() {
 
   return (
     <div className="flex items-center justify-between px-4 md:px-10 py-3 bg-background border-b border-border md:bg-transparent md:border-none sticky top-0 z-30">        
-        {/* Mobile Hamburger & Logo */}
         <div className="flex items-center gap-2 md:hidden">
             <Sheet open={mobileMenuOpen} onOpenChange={(open) => {
                 setMobileMenuOpen(open);
@@ -68,7 +67,6 @@ export default function TeacherTopBar() {
                     
                     {mobileMenuView === 'MAIN' ? (
                         <>
-                            {/* Instructor Profile Header */}
                             <div className="p-4 border-b bg-muted/20">
                                 <button 
                                     onClick={() => setMobileMenuView('ACCOUNT')}
@@ -130,7 +128,6 @@ export default function TeacherTopBar() {
                         </>
                     ) : (
                         <>
-                            {/* Account/Profile Settings View */}
                             <div className="p-4 border-b flex items-center gap-3">
                                 <Button variant="ghost" size="icon" onClick={() => setMobileMenuView('MAIN')} className="-ml-2">
                                     <ChevronLeft className="h-6 w-6" />
@@ -139,7 +136,7 @@ export default function TeacherTopBar() {
                             </div>
                             <div className="flex-1 overflow-y-auto py-2">
                                 <div className="px-4 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Alerts</div>
-                                <Link href="/instructor/notifications" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors">
+                                <Link href="/notifications" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors">
                                     <div className="flex items-center gap-3">
                                         <Bell className="h-5 w-5 text-muted-foreground" />
                                         <span>Notifications</span>
@@ -171,7 +168,6 @@ export default function TeacherTopBar() {
                         </>
                     )}
 
-                    {/* Persistent Bottom Actions */}
                     <div className="mt-auto">
                         <div className="p-4 border-t bg-muted/5">
                             <button 
@@ -192,12 +188,10 @@ export default function TeacherTopBar() {
             </Sheet>
         </div>
 
-        {/* Logo - Centered on mobile, hidden on desktop */}
         <div className="absolute left-1/2 -translate-x-1/2 md:hidden flex items-center">
             <Logo showTextOnMobile={true} />
         </div>
 
-        {/* Right Actions / Desktop Switch */}
         <div className="flex items-center gap-2 md:gap-4 z-10 ml-auto">
             <div className="hidden md:flex items-center gap-4">
                 <Link 

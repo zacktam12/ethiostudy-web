@@ -279,7 +279,7 @@ export default function RegisterForm() {
                     <FormLabel className="font-medium text-xs text-muted-foreground cursor-pointer">
                       I agree to the{" "}
                       <Link href="/terms" className="underline text-foreground hover:text-primary transition-colors">
-                        Terms of Use
+                        Terms of Service
                       </Link>{" "}
                       and{" "}
                       <Link

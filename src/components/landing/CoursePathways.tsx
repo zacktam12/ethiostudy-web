@@ -18,7 +18,7 @@ export default function CoursePathways() {
       name: c.name,
       slug: c.slug,
     })),
-  ].slice(0, 6); // Show max 6 tabs to prevent overflow
+  ].slice(0, 6); 
 
   const { data: coursesData, isLoading } = useCourses({
     limit: 8,
@@ -59,7 +59,10 @@ export default function CoursePathways() {
     category: course.category?.name || course.category || "General",
     description:
       course.shortDescription || course.subtitle || course.description || "",
+    shortDescription:
+      course.shortDescription || course.subtitle || course.description || "",
     students: course.enrollments || course.students || 0,
+    enrollments: course.enrollments || course.students || 0,
   });
 
   return (

@@ -89,6 +89,8 @@ export interface TeacherCourseStat {
   enrollments: number;
   revenue: number;
   rating: number;
+  isPublished?: boolean;
+  status?: string;
 }
 
 export interface TeacherAnalyticsData {

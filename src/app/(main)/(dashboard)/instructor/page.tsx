@@ -95,16 +95,7 @@ export default function InstructorDashboard() {
     averageRating: analyticsData.averageRating || 0,
   };
 
-  const filteredCourses = (analyticsData.courseStats || []).filter(course => {
-    // Backend doesn't explicitly return course status in `courseStats` for TeacherAnalytics API,
-    // We assume they're generally published if they have enrollments/revenue, or we mock it.
-    // For now we treat them all as "Published" if revenue > 0 else "Draft" for demo if not provided.
-    const mockStatus = course.revenue > 0 ? "Published" : "Draft";
-    if (courseFilter === "All") return true;
-    if (courseFilter === "Published") return mockStatus === "Published";
-    if (courseFilter === "Drafts") return mockStatus === "Draft";
-    return true;
-  });
+  const recentCourses = (analyticsData.courseStats || []).slice(0, 5);
 
   const chartData = (analyticsData.revenueTrend || []).map((d) => ({
     name: d.date,
@@ -122,14 +113,12 @@ export default function InstructorDashboard() {
     <RoleGuard allowedRoles={["TEACHER", "INSTRUCTOR"]}>
       <div className="space-y-10 pb-14 ">
         
-        {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard Overview</h1>
             <p className="text-muted-foreground mt-1">Here is an overview of your performance and courses.</p>
           </div>
           <div className="flex flex-row items-start sm:items-center gap-3 w-full md:w-auto mt-4 md:mt-0">
-            {/* Period Dropdown Selector */}
             <Select value={chartPeriod} onValueChange={(val: any) => setChartPeriod(val)}>
               <SelectTrigger className="w-full sm:w-[140px] bg-muted/60 border-border/50 text-xs h-10 sm:h-9">
                 <SelectValue placeholder="Select range" />
@@ -280,7 +269,6 @@ export default function InstructorDashboard() {
           </Card>
         </div>
 
-        {/* Main Charts & Feedback Grid */}
         <div className="grid gap-6 md:grid-cols-7 lg:grid-cols-8">
           
           {/* Earnings Chart */}
@@ -296,22 +284,7 @@ export default function InstructorDashboard() {
       </p>
     </div>
     
-    <div className="flex items-center gap-2">
-      {/* More Options Dropdown */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
-            <MoreVertical className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-40">
-          <DropdownMenuItem className="text-xs">
-            <Download className="h-3.5 w-3.5 mr-2" />
-            Download CSV
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    
   </CardHeader>
 
   <CardContent className="pl-0 pb-0">
@@ -459,29 +432,6 @@ export default function InstructorDashboard() {
     </div>
 
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
-      {/* Filter Tabs */}
-      <div className="flex overflow-x-auto w-full sm:w-auto bg-muted/40 rounded-lg p-1 border border-border/50 no-scrollbar">
-        {[
-          { label: "All", value: "All" },
-          { label: "Published", value: "Published" },
-          { label: "Drafts", value: "Drafts" },
-        ].map((filter) => (
-          <button
-            key={filter.value}
-            onClick={() => setCourseFilter(filter.value as "All" | "Published" | "Drafts")}
-            className={`
-              flex-1 sm:flex-none flex justify-center items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-all whitespace-nowrap
-              ${courseFilter === filter.value 
-                ? "bg-primary text-primary-foreground shadow-sm" 
-                : "text-muted-foreground hover:text-foreground hover:bg-background/50"
-              }
-            `}
-          >
-            {filter.label}
-          </button>
-        ))}
-      </div>
-
       <div className="flex items-center w-full sm:w-auto">
         <Link href="/instructor/courses/create" className="w-full sm:w-auto">
         <Button size="sm" className="w-full sm:w-auto h-10 sm:h-9 gap-2 bg-primary hover:bg-primary/90 rounded-md px-5 text-sm font-bold shadow-sm">
@@ -507,9 +457,6 @@ export default function InstructorDashboard() {
             <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
               Students
             </TableHead>
-            <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
-              Status
-            </TableHead>
             <TableHead className="px-6 py-4 text-xs font-bold text-muted-foreground uppercase tracking-widest whitespace-nowrap text-right">
               Actions
             </TableHead>
@@ -517,9 +464,8 @@ export default function InstructorDashboard() {
         </TableHeader>
         
         <TableBody>
-          {filteredCourses.length > 0 ? (
-            filteredCourses.map((course) => {
-              const mockStatus = course.revenue > 0 ? "Published" : "Draft";
+          {recentCourses.length > 0 ? (
+            recentCourses.map((course) => {
               return (
               <TableRow 
                 key={course.courseId} 
@@ -551,12 +497,6 @@ export default function InstructorDashboard() {
                   <div className="flex flex-col">
                     <span className="text-sm text-muted-foreground font-medium">{formatNumber(course.enrollments)} enrolled</span>
                   </div>
-                </TableCell>
-                
-                <TableCell className="px-6 py-4">
-                  <Badge variant="outline" className="bg-muted/50 text-muted-foreground border-border/50 px-2 py-0.5 font-bold text-[9px] tracking-widest uppercase">
-                    {mockStatus}
-                  </Badge>
                 </TableCell>
                 
                 <TableCell className="px-6 py-4 text-right">

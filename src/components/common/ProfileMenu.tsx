@@ -172,15 +172,7 @@ function StudentMenu({
               </span>
             </Link>
           </DropdownMenuItem>
-          {/* <DropdownMenuItem asChild className="flex justify-between">
-                    <Link href="/messages">
-                        <span className="flex items-center">
-                             <MessageSquare className="mr-2 h-4 w-4" />
-                             Messages
-                        </span>
-                        <span className="bg-purple-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">1</span>
-                    </Link>
-                </DropdownMenuItem> */}
+          
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup className="space-y-2">

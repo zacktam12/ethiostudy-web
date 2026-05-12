@@ -400,6 +400,18 @@ export default function LoginForm() {
                 Sign up for free
               </Link>
             </div>
+            
+            <div className="text-center text-xs text-muted-foreground/80 mt-8">
+              By logging in, you agree to our{" "}
+              <Link href="/terms" className="underline hover:text-primary transition-colors">
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="underline hover:text-primary transition-colors">
+                Privacy Policy
+              </Link>
+              .
+            </div>
           </div>
         )}
       </div>

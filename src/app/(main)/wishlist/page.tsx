@@ -29,7 +29,6 @@ function WishlistContent() {
   const { wishlist, isLoaded } = useWishlist();
   const { enrolledCourses } = useMyLearning();
 
-  // Find the most frequent category in the wishlist
   const mostFrequentCategory = React.useMemo(() => {
     if (wishlist.length === 0) return undefined;
     const categoryCounts = wishlist.reduce((acc, course) => {
@@ -45,7 +44,6 @@ function WishlistContent() {
     }, undefined as string | undefined);
   }, [wishlist]);
 
-  // Fetch recommended courses
   const { data: recommendedResponse, isLoading: isLoadingRecommended } = useQuery({
     queryKey: ['recommended-courses', mostFrequentCategory],
     queryFn: () => CourseService.getAll({ 
@@ -55,7 +53,6 @@ function WishlistContent() {
     enabled: isLoaded,
   });
 
-  // Fetch popular courses to pad recommendations if needed
   const { data: popularResponse } = useQuery({
     queryKey: ['popular-courses-wishlist'],
     queryFn: () => CourseService.getAll({ sort: 'popularity', limit: 8 }),
@@ -69,7 +66,6 @@ function WishlistContent() {
     instructor: course.teacher?.name || course.instructor || "Unknown Instructor",
     thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
     rating: course.rating || 0,
-    ratingCount: course.ratingCount || 0,
     students: course.enrollments || course.students || 0,
     price: typeof course.price === 'number' ? course.price : 0,
     discountPrice: course.discountPrice,
@@ -78,6 +74,8 @@ function WishlistContent() {
     category: course.category?.name || course.category || "General",
     categorySlug: course.category?.slug || "",
     description: course.shortDescription || course.description || "",
+    shortDescription: course.shortDescription || course.description || "",
+    enrollments: course.enrollments || course.students || 0,
   });
 
   const rawRecommendedCourses = recommendedResponse?.courses || recommendedResponse || [];
@@ -86,12 +84,10 @@ function WishlistContent() {
     wishlist.some((item) => item.id === courseId) || 
     enrolledCourses.some((enrolled) => enrolled.id === courseId);
 
-  // Map API response to CourseCardProps and filter out already wishlisted or enrolled
   let recommendedCourses = (Array.isArray(rawRecommendedCourses) ? rawRecommendedCourses : [])
     .map(mapToCourseCardProps)
     .filter((course) => !isExcluded(course.id));
 
-  // If we have between 1 to 3 valid recommendations, pad with popular courses
   if (recommendedCourses.length > 0 && recommendedCourses.length < 4 && popularResponse) {
     const rawPopular = popularResponse.courses || popularResponse || [];
     const popularCourses = (Array.isArray(rawPopular) ? rawPopular : [])
@@ -102,7 +98,6 @@ function WishlistContent() {
   } else if (recommendedCourses.length >= 4) {
     recommendedCourses = recommendedCourses.slice(0, 4);
   } else {
-    // If it's zero, we display nothing
     recommendedCourses = [];
   }
 
@@ -128,7 +123,6 @@ function WishlistContent() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in duration-300">
-      {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-6">
           <Button variant="ghost" size="sm" asChild className="gap-2 rounded-full font-bold hover:bg-muted/50">
@@ -158,7 +152,6 @@ function WishlistContent() {
         </div>
       </div>
 
-      {/* Main Content */}
       {wishlistCount > 0 ? (
         <>
           <div className="mb-8">
@@ -184,8 +177,7 @@ function WishlistContent() {
             <CourseGrid courses={wishlist} />
           </div>
 
-          {/* Clear Wishlist Option */}
-          <div className="mt-12 pt-8 border-t border-border/50">
+            <div className="mt-12 pt-8 border-t border-border/50">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-muted/20 p-6 rounded-2xl border border-dashed border-border/50">
               <div>
                 <h3 className="font-bold mb-1">Manage your wishlist</h3>
@@ -219,7 +211,6 @@ function WishlistContent() {
         </div>
       )}
 
-      {/* Recommendations */}
       {recommendedCourses.length > 0 && (
         <div className="mt-16 pt-12 border-t border-border/50">
           <div className="flex items-center justify-between mb-8">
