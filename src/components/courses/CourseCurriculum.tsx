@@ -21,6 +21,14 @@ export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProp
     return `${minutes}m`;
   };
 
+  const getSectionDuration = (section: Section) => {
+    const totalMins = section.lessons?.reduce((acc, lecture) => acc + (Number(lecture.duration) || 0), 0) || 0;
+    const hours = Math.floor(totalMins / 60);
+    const remMinutes = totalMins % 60;
+    if (hours > 0) return `${hours}h ${remMinutes}m`;
+    return `${totalMins}m`;
+  };
+
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold">Course Content</h2>
@@ -33,7 +41,7 @@ export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProp
           <AccordionItem key={section.id} value={section.id} className="bg-muted/50 border-b last:border-0 px-2">
             <AccordionTrigger className="hover:no-underline hover:bg-accent/50 px-4 py-3 text-foreground">
               <span className="font-semibold text-left">{section.title}</span>
-              <span className="text-xs text-muted-foreground ml-auto pr-4">{section.duration}</span>
+              <span className="text-xs text-muted-foreground ml-auto pr-4">{getSectionDuration(section)}</span>
             </AccordionTrigger>
             <AccordionContent className="bg-background p-0">
                {section.lessons && section.lessons.map((lecture) => (
@@ -68,7 +76,7 @@ export function CourseCurriculum({ curriculum, onPreview }: CourseCurriculumProp
                         ) : (
                             <Lock className="h-4 w-4 text-muted-foreground/50" />
                         )}
-                        <span className="text-xs text-muted-foreground w-12 text-right">{formatDuration(lecture.duration)}</span>
+                        <span className="text-xs text-muted-foreground w-12 text-right">{lecture.duration} m</span>
                     </div>
                  </div>
                ))}

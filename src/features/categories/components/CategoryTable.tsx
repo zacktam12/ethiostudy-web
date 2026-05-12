@@ -199,13 +199,17 @@ export function CategoryTable({ categories }: CategoryTableProps) {
 
   return (
     <>
-      <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border/50 hover:shadow-md transition-shadow px-3">
-         <DataTable 
-            columns={columns} 
-            data={categories} 
-            headerClassName="bg-muted/30 border-y border-border/50"
-            hidePagination={true}
-         />
+      <div className="bg-card rounded-2xl shadow-sm border border-border/50 hover:shadow-md transition-all duration-300 overflow-hidden">
+         <div className="overflow-x-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:bg-muted-foreground/20 [&::-webkit-scrollbar-track]:bg-transparent">
+            <div className="min-w-[800px]">
+               <DataTable 
+                  columns={columns} 
+                  data={categories} 
+                  headerClassName="bg-muted/30 border-y border-border/50 text-[10px] font-black uppercase tracking-widest"
+                  hidePagination={true}
+               />
+            </div>
+         </div>
       </div>
 
       <Dialog open={!!viewingCategory} onOpenChange={(open) => !open && setViewingCategory(null)}>

@@ -171,7 +171,7 @@ export function FileUpload({
                 </div>
              )}
 
-            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
               <Button
                 type="button"
                 variant="destructive"
@@ -184,7 +184,7 @@ export function FileUpload({
             </div>
             
             {!isUploading && !error && (
-                <div className="absolute inset-x-0 bottom-0 bg-black/60 text-white p-2 text-xs text-center transform translate-y-full group-hover:translate-y-0 transition-transform">
+                <div className="absolute inset-x-0 bottom-0 bg-black/60 text-white p-2 text-xs text-center transform translate-y-0 md:translate-y-full md:group-hover:translate-y-0 transition-transform">
                     Click to replace
                 </div>
             )}

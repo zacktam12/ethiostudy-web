@@ -30,18 +30,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-primary">
+                <Link href="/certifications" className="hover:text-primary">
                   Certifications
-                </Link>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-primary">
-                  Career Paths
-                </Link>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-primary">
-                  Subscription Plans
                 </Link>
               </li>
             </ul>
@@ -56,13 +46,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-primary">
+                <Link href="/instructor-guidelines" className="hover:text-primary">
                   Instructor Guidelines
-                </Link>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-primary">
-                  Impact Stories
                 </Link>
               </li>
             </ul>
@@ -72,32 +57,17 @@ export default function Footer() {
             <h3 className="font-semibold mb-4">Support</h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
-                <Link href="#" className="hover:text-primary">
+                <Link href="/help-center" className="hover:text-primary">
                   Help Center
                 </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    const event = new KeyboardEvent("keydown", {
-                      key: "/",
-                      code: "Slash",
-                      shiftKey: false,
-                    });
-                    window.dispatchEvent(event);
-                  }}
-                  className="hover:text-primary text-left"
-                >
-                  Keyboard Shortcuts
-                </button>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-primary">
+                <Link href="/terms" className="hover:text-primary">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-primary">
+                <Link href="/privacy" className="hover:text-primary">
                   Privacy Policy
                 </Link>
               </li>

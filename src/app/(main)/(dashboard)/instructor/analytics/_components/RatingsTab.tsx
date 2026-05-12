@@ -1,121 +1,138 @@
 "use client";
 
-import { Star, BookOpen, MessageCircle } from "lucide-react";
+import React from "react";
+import { 
+  Star, 
+  BookOpen, 
+  TrendingUp, 
+  Users,
+  Award,
+  ArrowUpRight
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
+import { Badge } from "@/components/ui/badge";
 import { TeacherAnalyticsData } from "@/features/teacher/types";
-import { useNotifications } from "@/features/notifications/hooks/useNotifications";
-import { formatNotificationDate } from "@/utils/notification.utils";
-import { getAvatarUrl } from "@/lib/utils";
 
 export function RatingsTab({ analyticsData }: { analyticsData: TeacherAnalyticsData }) {
   const averageRating = analyticsData.stats?.averageRating ?? analyticsData.averageRating ?? 0;
   const courseStats = analyticsData.courseStats || [];
-  const { notifications } = useNotifications();
-
-  const reviews = notifications
-    .filter(n => n.type === 'COURSE' && n.data?.rating)
-    .map(n => ({
-      id: n.id,
-      name: n.data?.studentName || "Student",
-      avatar: n.data?.studentAvatar || null,
-      rating: n.data?.rating || 5,
-      comment: n.message,
-      date: formatNotificationDate(n.createdAt),
-    }));
+  const totalEnrollments = analyticsData.stats?.totalEnrollments ?? analyticsData.totalEnrollments ?? 0;
 
   return (
-    <div className="pt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
-      <Card className="pt-6 border-border/50 shadow-sm flex flex-col bg-card hover:shadow-md transition-shadow">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">Teacher Global Rating</CardTitle>
-          <CardDescription>Aggregate performance</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6 flex-1 flex flex-col">
-          <div className="flex flex-col items-center justify-center p-6 bg-yellow-500/5 rounded-2xl border border-yellow-500/10 mb-6 relative overflow-hidden group">
-            <div className="absolute inset-0 bg-yellow-500/5 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
-            <div className="text-6xl font-black text-foreground mb-2 tracking-tight group-hover:scale-110 transition-transform duration-500 relative z-10">{averageRating.toFixed(1)}</div>
-            <div className="flex items-center gap-1 mb-3 relative z-10">
-              {Array(5).fill(0).map((_, i) => (
-                <Star key={i} className={`h-6 w-6 transition-all duration-300 ${i < Math.floor(averageRating) ? 'fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]' : 'text-muted-foreground/20'}`} />
-              ))}
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
+          <CardHeader className="p-4 sm:p-6 pb-2">
+            <div className="flex items-center gap-3">
+              <div className="p-1.5 rounded-md bg-amber-500/10 shrink-0">
+                <Star className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 fill-amber-500" />
+              </div>
+              <CardTitle className="text-sm sm:text-base font-semibold">Global Instructor Rating</CardTitle>
             </div>
-            <span className="text-[10px] font-bold text-yellow-600/60 uppercase tracking-widest relative z-10">Lifetime Rating</span>
-          </div>
-
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-foreground">Course-wise Ratings</h4>
-            {courseStats
-              .sort((a,b) => b.rating - a.rating)
-              .map(course => (
-              <div key={course.courseId} className="flex items-center justify-between text-sm py-2 border-b border-border/50 last:border-0">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-foreground font-medium truncate w-32" title={course.title}>{course.title}</span>
+            <CardDescription className="text-xs sm:text-sm">Average across all courses</CardDescription>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-6 sm:pt-0">
+            <div className="flex items-center gap-4">
+              <div className="text-4xl font-bold text-foreground">{averageRating.toFixed(1)}</div>
+              <div className="flex flex-col">
+                <div className="flex gap-0.5">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star 
+                      key={star} 
+                      className={`h-4 w-4 ${star <= Math.floor(averageRating) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/20"}`} 
+                    />
+                  ))}
                 </div>
-                <div className="flex items-center gap-1 font-bold text-foreground">
-                  <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                  {course.rating.toFixed(1)}
-                </div>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Lifetime Score</span>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-      <Card className="pt-6 lg:col-span-2 border-border/50 shadow-sm bg-card hover:shadow-md transition-shadow">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">Recent Reviews</CardTitle>
-          <CardDescription>Latest feedback from your students across all courses</CardDescription>
+        <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
+          <CardHeader className="p-4 sm:p-6 pb-2">
+            <div className="flex items-center gap-3">
+              <div className="p-1.5 rounded-md bg-emerald-500/10 shrink-0">
+                <Award className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500" />
+              </div>
+              <CardTitle className="text-sm sm:text-base font-semibold">Instructor Status</CardTitle>
+            </div>
+            <CardDescription className="text-xs sm:text-sm">Current standing based on feedback</CardDescription>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-6 sm:pt-0">
+            <div className="flex items-center gap-2">
+              <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 hover:bg-emerald-500/20 px-3 py-1 font-bold text-xs uppercase tracking-wider">
+                {averageRating >= 4.5 ? "Top Rated" : averageRating >= 4.0 ? "Excellent" : "Professional"}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
+          <CardHeader className="p-4 sm:p-6 pb-2">
+            <div className="flex items-center gap-3">
+              <div className="p-1.5 rounded-md bg-blue-500/10 shrink-0">
+                <Users className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500" />
+              </div>
+              <CardTitle className="text-sm sm:text-base font-semibold">Student Reach</CardTitle>
+            </div>
+            <CardDescription className="text-xs sm:text-sm">Total interaction volume</CardDescription>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-6 sm:pt-0">
+            <div className="flex items-center gap-2">
+              <div className="text-2xl font-bold text-foreground">{totalEnrollments.toLocaleString()}</div>
+              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Active Learners</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Course Breakdown Table */}
+      <Card className="border-border/50 shadow-sm overflow-hidden">
+        <CardHeader className="p-4 sm:p-6 flex flex-row items-center justify-between gap-4 border-b border-border/50">
+          <div className="min-w-0">
+            <CardTitle className="text-sm sm:text-lg font-semibold truncate">Course-wise Ratings</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Detailed rating breakdown per course</CardDescription>
+          </div>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {reviews.length > 0 ? reviews.map((review) => (
-              <div key={review.id} className="p-5 rounded-2xl border border-transparent hover:border-border/50 bg-muted/20 hover:bg-muted/30 transition-all group">
-                <div className="flex gap-4">
-                  <Avatar className="h-10 w-10 border border-border/50 shadow-sm">
-                    <AvatarImage src={getAvatarUrl(review.avatar)} alt={review.name} />
-                    <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                      {review.name.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-foreground truncate group-hover:text-primary transition-colors">{review.name}</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">{review.date}</span>
-                    </div>
-                    <div className="flex items-center gap-0.5 mb-2">
-                      {Array(5).fill(0).map((_, i) => (
-                        <Star key={i} className={`h-3 w-3 ${i < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/20'}`} />
-                      ))}
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed italic line-clamp-2 italic">
-                      "{review.comment}"
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )) : (
-              <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 opacity-70">
-                <div className="p-4 rounded-full bg-muted/30">
-                  <MessageCircle className="h-10 w-10 text-muted-foreground/40" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">No global reviews yet</p>
-                  <p className="text-xs text-muted-foreground mt-1 max-w-[200px] mx-auto">
-                    Global student feedback will appear here as notifications.
-                  </p>
-                </div>
-              </div>
-            )}
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-xs text-muted-foreground uppercase bg-muted/30">
+                <tr>
+                  <th className="px-6 py-4 text-left font-bold tracking-widest uppercase">Course Title</th>
+                  <th className="px-6 py-4 text-center font-bold tracking-widest uppercase">Students</th>
+                  <th className="px-6 py-4 text-right font-bold tracking-widest uppercase">Rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                {courseStats.sort((a,b) => b.rating - a.rating).map((course, i) => (
+                  <tr key={course.courseId} className="border-b border-border/30 hover:bg-muted/10 transition-colors">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shrink-0">
+                          <BookOpen className="h-5 w-5 text-primary" />
+                        </div>
+                        <p className="font-semibold text-foreground truncate max-w-[200px] sm:max-w-md">{course.title}</p>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className="text-muted-foreground font-medium">{course.enrollments.toLocaleString()}</span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center gap-1.5 font-bold text-foreground bg-amber-500/5 px-3 py-1 rounded-full border border-amber-500/10">
+                          <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                          <span>{course.rating.toFixed(1)}</span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          {reviews.length > 5 && (
-            <Button variant="outline" className="w-full mt-6 border-border/50 text-primary hover:bg-primary/5 h-11 font-medium gap-2">
-              View All Global Notifications
-            </Button>
-          )}
         </CardContent>
       </Card>
     </div>

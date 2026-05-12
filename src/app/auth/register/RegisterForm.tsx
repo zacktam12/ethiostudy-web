@@ -73,17 +73,23 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 lg:p-24 bg-background">
-      <div className="w-full max-w-md space-y-8">
-        <div className="flex flex-col space-y-2">
-          <div className=" mb-6">
+    <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-10 md:p-12 lg:p-24 bg-background relative overflow-hidden">
+      {/* Decorative background elements for mobile */}
+      <div className="absolute top-0 right-0 w-full h-full lg:hidden pointer-events-none opacity-30">
+        <div className="absolute top-[-5%] left-[-10%] w-[300px] h-[300px] rounded-full bg-primary/20 blur-3xl"></div>
+        <div className="absolute bottom-[5%] right-[-10%] w-[250px] h-[250px] rounded-full bg-primary/10 blur-3xl"></div>
+      </div>
+
+      <div className="w-full max-w-md space-y-8 z-10">
+        <div className="flex flex-col space-y-3">
+          <div className="mb-2">
             <Logo />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
             Create Account
           </h1>
-          <p className="text-muted-foreground">
-            Join our community of learners and instructors today.
+          <p className="text-muted-foreground font-medium">
+            Join EthioStudy and start your learning journey today.
           </p>
         </div>
 
@@ -91,10 +97,10 @@ export default function RegisterForm() {
           type="button"
           onClick={handleGoogleLogin}
           variant="outline"
-          className="w-full h-12 text-base font-normal bg-background border-border hover:bg-muted text-foreground mb-6"
+          className="w-full h-12 text-base font-semibold bg-background border-border/60 hover:bg-muted/50 text-foreground rounded-xl transition-all duration-300 hover:border-primary/30 group"
         >
           <svg
-            className="mr-2 h-5 w-5"
+            className="mr-3 h-5 w-5 transition-transform group-hover:scale-110"
             aria-hidden="true"
             focusable="false"
             data-prefix="fab"
@@ -113,29 +119,29 @@ export default function RegisterForm() {
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border" />
+            <span className="w-full border-t border-border/50" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
+            <span className="bg-background px-4 text-muted-foreground font-medium tracking-widest">
               Or continue with email
             </span>
           </div>
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="firstName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>First Name</FormLabel>
+                    <FormLabel className="text-foreground/80">First Name</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="e.g. Dawit"
                         {...field}
-                        className="bg-background"
+                        className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 h-12 rounded-xl"
                         disabled={isPending}
                       />
                     </FormControl>
@@ -148,12 +154,12 @@ export default function RegisterForm() {
                 name="lastName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Last Name</FormLabel>
+                    <FormLabel className="text-foreground/80">Last Name</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="e.g. Tadesse"
                         {...field}
-                        className="bg-background"
+                        className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 h-12 rounded-xl"
                         disabled={isPending}
                       />
                     </FormControl>
@@ -168,16 +174,16 @@ export default function RegisterForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel className="text-foreground/80">Email Address</FormLabel>
                   <FormControl>
-                    <div className="relative">
+                    <div className="relative group">
                       <Input
                         placeholder="name@example.com"
                         {...field}
-                        className="bg-background pr-10"
+                        className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 pr-10 h-12 rounded-xl"
                         disabled={isPending}
                       />
-                      <Mail className="absolute right-3 top-2.5 h-5 w-5 text-muted-foreground" />
+                      <Mail className="absolute right-3 top-3.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -185,26 +191,26 @@ export default function RegisterForm() {
               )}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel className="text-foreground/80">Password</FormLabel>
                     <FormControl>
-                      <div className="relative">
+                      <div className="relative group">
                         <Input
                           type={showPassword ? "text" : "password"}
                           placeholder="Password"
                           {...field}
-                          className="bg-background pr-10"
+                          className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 pr-10 h-12 rounded-xl"
                           disabled={isPending}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                          className="absolute right-3 top-3.5 text-muted-foreground hover:text-foreground transition-colors"
                             aria-label={showPassword ? "Hide password" : "Show password"}
                         >
                           {showPassword ? (
@@ -225,14 +231,14 @@ export default function RegisterForm() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
+                    <FormLabel className="text-foreground/80">Confirm Password</FormLabel>
                     <FormControl>
-                      <div className="relative">
+                      <div className="relative group">
                         <Input
                           type={showConfirmPassword ? "text" : "password"}
-                          placeholder="Confirm Password"
+                          placeholder="Confirm"
                           {...field}
-                          className="bg-background pr-10"
+                          className="bg-background/50 border-border/50 focus:border-primary/50 transition-all duration-300 pr-10 h-12 rounded-xl"
                           disabled={isPending}
                         />
                         <button
@@ -240,7 +246,7 @@ export default function RegisterForm() {
                           onClick={() =>
                             setShowConfirmPassword(!showConfirmPassword)
                           }
-                          className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                          className="absolute right-3 top-3.5 text-muted-foreground hover:text-foreground transition-colors"
                           aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                         >
                           {showConfirmPassword ? (
@@ -257,31 +263,28 @@ export default function RegisterForm() {
               />
             </div>
 
-            <p className="text-xs text-primary">
-              Must be at least 8 characters.
-            </p>
-
             <FormField
               control={form.control}
               name="terms"
               render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-2">
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-1">
                   <FormControl>
                     <Checkbox
                       checked={field.value}
                       onCheckedChange={field.onChange}
+                      className="rounded-md"
                     />
                   </FormControl>
                   <div className="space-y-1 leading-none">
-                    <FormLabel className="font-normal text-muted-foreground">
+                    <FormLabel className="font-medium text-xs text-muted-foreground cursor-pointer">
                       I agree to the{" "}
-                      <Link href="/terms" className="underline text-foreground">
-                        Terms of Use
+                      <Link href="/terms" className="underline text-foreground hover:text-primary transition-colors">
+                        Terms of Service
                       </Link>{" "}
                       and{" "}
                       <Link
                         href="/privacy"
-                        className="underline text-foreground"
+                        className="underline text-foreground hover:text-primary transition-colors"
                       >
                         Privacy Policy
                       </Link>
@@ -296,12 +299,12 @@ export default function RegisterForm() {
             <Button
               type="submit"
               size="lg"
-              className="w-full h-12 text-base font-bold"
+              className="w-full h-12 text-base font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 transform active:scale-[0.98]"
               disabled={isPending}
             >
               {isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   Creating Account...
                 </>
               ) : (
@@ -311,13 +314,13 @@ export default function RegisterForm() {
           </form>
         </Form>
 
-        <div className="text-center text-sm">
+        <div className="text-center text-sm pt-2">
           <span className="text-muted-foreground">
             Already have an account?{" "}
           </span>
           <Link
             href="/auth/login"
-            className="font-bold text-primary hover:underline"
+            className="font-bold text-primary hover:text-primary/80 transition-colors"
           >
             Log in
           </Link>

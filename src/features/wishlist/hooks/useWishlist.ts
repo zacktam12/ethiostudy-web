@@ -15,7 +15,6 @@ export function useWishlist() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  // Fetch wishlist
   const { 
     data: wishlist = [], 
     isLoading: isLoaded 
@@ -26,7 +25,6 @@ export function useWishlist() {
       
       const courses = await wishlistService.getWishlist(user.id);
       
-      // Map the API response to match CourseCardProps expectations
       return courses.map((course: any) => ({
         id: course.id,
         slug: course.slug,
@@ -43,23 +41,22 @@ export function useWishlist() {
         category: course.category?.name || course.category || "General",
         categorySlug: course.category?.slug || "",
         description: course.shortDescription || course.description || "",
+        shortDescription: course.shortDescription || course.description || "",
+        enrollments: course.enrollments || course.students || 0,
       })) as WishlistItem[];
     },
     enabled: !!user?.id,
   });
 
-  // Add to wishlist mutation
   const addMutation = useMutation({
     mutationFn: (item: WishlistItem) => {
       if (!user?.id) throw new Error("User not authenticated");
       return wishlistService.addToWishlist(user.id, item.id);
     },
     onMutate: async (item) => {
-      // Optimistic update
       await queryClient.cancelQueries({ queryKey: [...WISHLIST_QUERY_KEY, user?.id] });
       const previousWishlist = queryClient.getQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id]);
       
-      // Update cache with full item to avoid crashes in CourseCard
       queryClient.setQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id], (old = []) => [
         ...old,
         item
@@ -79,18 +76,15 @@ export function useWishlist() {
     },
   });
 
-  // Remove from wishlist mutation
   const removeMutation = useMutation({
     mutationFn: (courseId: string) => {
       if (!user?.id) throw new Error("User not authenticated");
       return wishlistService.removeFromWishlist(user.id, courseId);
     },
     onMutate: async (courseId) => {
-      // Optimistic update
       await queryClient.cancelQueries({ queryKey: [...WISHLIST_QUERY_KEY, user?.id] });
       const previousWishlist = queryClient.getQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id]);
       
-      // Update cache
       queryClient.setQueryData<WishlistItem[]>([...WISHLIST_QUERY_KEY, user?.id], (old = []) => 
         old.filter(item => item.id !== courseId)
       );
@@ -155,6 +149,6 @@ export function useWishlist() {
     removeFromWishlist,
     toggleWishlist,
     isInWishlist,
-    isLoaded: !isLoaded, // isLoaded from React Query means isLoading, so flip it
+    isLoaded: !isLoaded,
   };
 }

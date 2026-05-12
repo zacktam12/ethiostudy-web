@@ -44,19 +44,19 @@ export default function MyCoursesDashboard() {
   }, [filter]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-8 space-y-10 animate-in fade-in">
+    <div className="pb-12 space-y-8 animate-in fade-in">
       {/* 1️⃣ Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">My Courses</h1>
-          <p className="text-muted-foreground mt-1 text-sm font-medium">Manage your courses and view detailed performance metrics.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">My Courses</h1>
+          <p className="text-muted-foreground mt-1">Manage your courses and view detailed performance metrics.</p>
         </div>
         
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
           {/* 2️⃣ Status Filter Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="w-[160px] justify-between shadow-sm rounded-xl border-border/50 font-bold">
+              <Button variant="outline" className="w-full sm:w-[160px] justify-between shadow-sm rounded-md border-border/50 font-bold h-10 sm:h-9">
                 <span className="flex items-center gap-2 text-muted-foreground">
                   <Filter className="h-4 w-4" />
                   {filter}
@@ -64,7 +64,7 @@ export default function MyCoursesDashboard() {
                 <ChevronDown className="h-4 w-4 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[160px]">
+            <DropdownMenuContent align="end" className="w-full sm:w-[160px]">
               {["All", "Draft", "Published", "Pending Review", "Rejected"].map((status) => (
                 <DropdownMenuItem 
                   key={status} 
@@ -77,7 +77,7 @@ export default function MyCoursesDashboard() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm rounded-full px-6 font-bold transition-all hover:-translate-y-0.5">
+          <Button asChild className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm px-6 font-bold h-10 sm:h-9">
             <Link href="/instructor/courses/create">
               <Plus className="mr-2 h-4 w-4" /> Create Course
             </Link>
@@ -101,28 +101,28 @@ export default function MyCoursesDashboard() {
 
           {/* Pagination UI */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-border pt-6 mt-6">
-              <span className="text-sm text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between border-t border-border pt-6 mt-6 gap-4 sm:gap-0">
+              <span className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left w-full sm:w-auto">
                 Showing <span className="font-semibold text-foreground">{(currentPage - 1) * itemsPerPage + 1}</span> to <span className="font-semibold text-foreground">{Math.min(currentPage * itemsPerPage, totalItems)}</span> of <span className="font-semibold text-foreground">{totalItems}</span> courses
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto">
                 <Button 
                    variant="outline" 
                    size="sm" 
                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                    disabled={currentPage === 1}
-                   className="gap-1 h-8 px-3"
+                   className="gap-1 h-8 px-3 flex-1 sm:flex-none"
                 >
                   <ChevronLeft className="h-4 w-4" /> Previous
                 </Button>
                 
-                <div className="flex gap-1 bg-muted/40 p-1 rounded-md border border-border/50">
+                <div className="flex gap-1 bg-muted/40 p-1 rounded-md border border-border/50 order-first sm:order-none w-full sm:w-auto justify-center">
                   {Array.from({ length: totalPages }).map((_, i) => (
                     <Button
                       key={i}
                       variant={currentPage === i + 1 ? "default" : "ghost"}
                       size="sm"
-                      className={cn("h-6 w-6 p-0 text-xs", currentPage === i + 1 ? "shadow-sm" : "hover:bg-background")}
+                      className={cn("h-8 w-8 sm:h-6 sm:w-6 p-0 text-sm sm:text-xs", currentPage === i + 1 ? "shadow-sm" : "hover:bg-background")}
                       onClick={() => setCurrentPage(i + 1)}
                     >
                       {i + 1}
@@ -135,7 +135,7 @@ export default function MyCoursesDashboard() {
                    size="sm" 
                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                    disabled={currentPage === totalPages}
-                   className="gap-1 h-8 px-3"
+                   className="gap-1 h-8 px-3 flex-1 sm:flex-none"
                 >
                   Next <ChevronRight className="h-4 w-4" />
                 </Button>

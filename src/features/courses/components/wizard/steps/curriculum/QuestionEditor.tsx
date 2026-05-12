@@ -26,38 +26,41 @@ export function QuestionEditor({ questionIndex, onDelete }: QuestionEditorProps)
 
     return (
         <div className="group bg-card border border-border rounded-xl shadow-sm hover:shadow-md transition-all duration-200">
-            <div className="p-4 flex gap-4">
-                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center font-medium text-sm group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+        <div className="p-3 sm:p-4 flex flex-col sm:flex-row gap-3 sm:gap-4">
+            <div className="flex items-center gap-3 sm:block">
+                <div className="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center font-bold text-xs sm:text-sm group-hover:bg-primary/10 group-hover:text-primary transition-colors">
                     {questionIndex + 1}
                 </div>
-                
-                <div className="flex-1 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-[1fr,180px] gap-4">
-                        <FormField
-                            control={control}
-                            name={`questions.${questionIndex}.question`}
-                            render={({ field }) => (
-                                <FormItem className="flex-1">
-                                    <FormControl>
-                                        <Input 
-                                            placeholder="Enter your question here..." 
-                                            {...field} 
-                                            value={field.value || ""}
-                                            className="font-medium text-base border-0 border-b rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary placeholder:text-muted-foreground/50 transition-colors bg-transparent" 
-                                        />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={control}
-                            name={`questions.${questionIndex}.type`}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Select 
-                                        onValueChange={(value) => {
-                                            field.onChange(value);
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground sm:hidden">Question {questionIndex + 1}</span>
+            </div>
+            
+            <div className="flex-1 space-y-5">
+                <div className="flex flex-col md:flex-row gap-4">
+                    <FormField
+                        control={control}
+                        name={`questions.${questionIndex}.question`}
+                        render={({ field }) => (
+                            <FormItem className="flex-1">
+                                <FormControl>
+                                    <Input 
+                                        placeholder="Enter your question here..." 
+                                        {...field} 
+                                        value={field.value || ""}
+                                        className="font-bold text-sm sm:text-base border-0 border-b rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary placeholder:text-muted-foreground/30 transition-colors bg-transparent py-1 h-auto" 
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={control}
+                        name={`questions.${questionIndex}.type`}
+                        render={({ field }) => (
+                            <FormItem className="w-full md:w-[180px]">
+                                <Select 
+                                    onValueChange={(value) => {
+                                        field.onChange(value);
                                             if (value === "TRUE_FALSE") {
                                                 setValue(`questions.${questionIndex}.choices`, [
                                                     { text: "True", isCorrect: true },

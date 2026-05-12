@@ -150,51 +150,51 @@ export default function CourseAnalyticsPage() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 pb-8 space-y-8 animate-in fade-in duration-300">
+    <div className="w-full max-w-7xl mx-auto sm:px-2 pb-8 space-y-8 animate-in fade-in duration-300">
       
       {/* 1️⃣ Page Header with Actions */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-4">
           <Button 
             variant="outline" 
             size="icon" 
-            className="h-10 w-10 rounded-full border-border/50 hover:bg-primary/5 hover:text-primary transition-all"
+            className="h-8 w-8 sm:h-10 sm:w-10 mt-0.5 sm:mt-0 rounded-full border-border/50 hover:bg-primary/5 hover:text-primary transition-all shrink-0"
             asChild
           >
             <Link href="/instructor/courses">
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </Link>
           </Button>
           
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">{course.title}</h1>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 sm:gap-3 mb-1.5 sm:mb-1 flex-wrap">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-foreground truncate">{course.title}</h1>
               <Badge variant="outline" className={`
                 ${course.status === 'PUBLISHED' 
                   ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' 
                   : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-                }
+                } shrink-0
               `}>
                 {course.status}
               </Badge>
             </div>
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" />
-                Created {new Date(course.createdAt).toLocaleDateString()}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Created {new Date(course.createdAt).toLocaleDateString()}</span>
               </span>
-              <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                Last updated {new Date(course.updatedAt).toLocaleDateString()}
+              <span className="flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Updated {new Date(course.updatedAt).toLocaleDateString()}</span>
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 w-full lg:w-auto mt-4 lg:mt-0">
           {/* Time Range Selector */}
           <Select value={timeRange} onValueChange={(val: AnalyticsTimeRange) => setTimeRange(val)}>
-            <SelectTrigger className="w-[140px] h-10 bg-background border-border/50">
+            <SelectTrigger className="flex-1 sm:flex-none sm:w-[140px] h-10 bg-background border-border/50">
               <SelectValue placeholder="Select range" />
             </SelectTrigger>
             <SelectContent>
@@ -206,38 +206,12 @@ export default function CourseAnalyticsPage() {
             </SelectContent>
           </Select>
 
-          {/* Export Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" className="h-10 w-10 border-border/50">
-                <Download className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem className="text-xs gap-2">
-                <Download className="h-3.5 w-3.5" />
-                Export as CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-xs gap-2">
-                <Download className="h-3.5 w-3.5" />
-                Export as PDF
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-xs gap-2">
-                <Share2 className="h-3.5 w-3.5" />
-                Share Report
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button className="h-10 gap-2 bg-primary hover:bg-primary/90">
-            <Eye className="h-4 w-4" />
-            Preview Course
-          </Button>
+       
         </div>
       </div>
 
       {/* 2️⃣ Quick Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <StatWidget 
           label="Total Enrollments" 
           value={stats.totalEnrollments.toLocaleString()} 
@@ -293,27 +267,27 @@ export default function CourseAnalyticsPage() {
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Enrollment Trend Card */}
-            <Card className="pt-6 border-border/50 shadow-sm hover:shadow-md transition-all">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
+            <Card className="pt-2 sm:pt-6 border-border/50 shadow-sm hover:shadow-md transition-all">
+              <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-2">
+                <div className="flex items-start sm:items-center justify-between sm:gap-0">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-500/10">
-                      <Users className="h-5 w-5 text-blue-500" />
+                    <div className="p-2 rounded-lg bg-blue-500/10 shrink-0">
+                      <Users className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500" />
                     </div>
                     <div>
-                      <CardTitle className="text-base font-semibold">Enrollment Growth</CardTitle>
-                      <CardDescription>Daily enrollments over time</CardDescription>
+                      <CardTitle className="text-sm sm:text-base font-semibold">Enrollment Growth</CardTitle>
+                      <CardDescription className="text-xs sm:text-sm">Daily enrollments over time</CardDescription>
                     </div>
                   </div>
-                  <Badge variant="outline" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">
+                  <Badge variant="outline" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20  justify-center sm:justify-start">
                     <TrendingUp className="h-3 w-3 mr-1" />
-                    {comparison.enrollmentGrowthRate > 0 ? "+" : ""}{comparison.enrollmentGrowthRate}% vs last period
+                    {comparison.enrollmentGrowthRate > 0 ? "+" : ""}{comparison.enrollmentGrowthRate} <span className="sm:hidden">%</span><span className="hidden sm:block">% vs last period</span>
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="h-[250px] w-full mt-2">
-                  <ResponsiveContainer width="100%" height={250}>
+              <CardContent className="p-2 sm:p-6 sm:pt-0">
+                <div className="h-[200px] sm:h-[250px] w-full mt-2">
+                  <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={chartEnrollmentData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorEnrollment" x1="0" y1="0" x2="0" y2="1">
@@ -351,27 +325,27 @@ export default function CourseAnalyticsPage() {
             </Card>
 
             {/* Revenue Trend Card */}
-            <Card className="pt-6 border-border/50 shadow-sm hover:shadow-md transition-all">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
+            <Card className="pt-2 sm:pt-6 border-border/50 shadow-sm hover:shadow-md transition-all">
+              <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-2">
+                <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-0">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-emerald-500/10">
-                      <DollarSign className="h-5 w-5 text-emerald-500" />
+                    <div className="p-2 rounded-lg bg-emerald-500/10 shrink-0">
+                      <DollarSign className="h-4 w-4 sm:h-5 w-5 text-emerald-500" />
                     </div>
                     <div>
-                      <CardTitle className="text-base font-semibold">Revenue Trend</CardTitle>
-                      <CardDescription>Daily revenue performance</CardDescription>
+                      <CardTitle className="text-sm sm:text-base font-semibold">Revenue Trend</CardTitle>
+                      <CardDescription className="text-xs sm:text-sm">Daily revenue performance</CardDescription>
                     </div>
                   </div>
-                  <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                  <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20  justify-center sm:justify-start">
                     <TrendingUp className="h-3 w-3 mr-1" />
-                    {comparison.revenueGrowthRate > 0 ? "+" : ""}{comparison.revenueGrowthRate}% vs last period
+                    {comparison.revenueGrowthRate > 0 ? "+" : ""}{comparison.revenueGrowthRate} <span className="sm:hidden">%</span><span className="hidden sm:block">% vs last period</span>
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="h-[250px] w-full mt-2">
-                  <ResponsiveContainer width="100%" height={250}>
+              <CardContent className="p-2 sm:p-6 sm:pt-0">
+                <div className="h-[200px] sm:h-[250px] w-full mt-2">
+                  <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartRevenueData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <XAxis 
                         dataKey="week" 
@@ -464,7 +438,7 @@ export default function CourseAnalyticsPage() {
             <div className="lg:col-span-2">
               <Card className="pt-6 border-border/50 shadow-sm h-full">
                 <CardHeader>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-pink-500/10">
                     <MessageCircle className="h-5 w-5 text-pink-500" />
@@ -474,7 +448,7 @@ export default function CourseAnalyticsPage() {
                     <CardDescription>Latest feedback from your students</CardDescription>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="gap-2">
+                <Button variant="outline" size="sm" className="gap-2 w-full sm:w-auto">
                   View All
                   <ArrowRight className="h-4 w-4" />
                 </Button>

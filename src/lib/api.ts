@@ -1,7 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
 
 export const api = axios.create({
   baseURL: BASE_URL,
@@ -30,6 +29,21 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
+let isRefreshing = false;
+let failedQueue: any[] = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+
+  failedQueue = [];
+};
+
 api.interceptors.response.use(
   (response) => response,
 
@@ -45,9 +59,28 @@ api.interceptors.response.use(
       !originalRequest._retry &&
       !originalRequest.url?.includes("/auth/refresh")
     ) {
-      originalRequest._retry = true;
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            if (originalRequest.headers) {
+              (originalRequest.headers as Record<string, string>).Authorization = `Bearer ${token}`;
+            }
+            return api(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
+      }
 
-      if (typeof window === "undefined") return Promise.reject(error);
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      if (typeof window === "undefined") {
+        isRefreshing = false;
+        return Promise.reject(error);
+      }
 
       const refreshToken =
         localStorage.getItem("refreshToken") ||
@@ -57,57 +90,60 @@ api.interceptors.response.use(
         try {
           const response = await axios.post(
             `${BASE_URL}/auth/refresh`,
-
             {},
-
             { headers: { Authorization: `Bearer ${refreshToken}` } },
           );
 
           const accessToken =
             response.data.access_token ||
             response.data.tokens?.accessToken ||
-            response.data.accessToken;
+            response.data.accessToken ||
+            (response.data as any).data?.tokens?.accessToken ||
+            (response.data as any).data?.accessToken;
 
           const newRefreshToken =
             response.data.refresh_token ||
             response.data.tokens?.refreshToken ||
-            response.data.refreshToken;
+            response.data.refreshToken ||
+            (response.data as any).data?.tokens?.refreshToken ||
+            (response.data as any).data?.refreshToken;
 
-          if (accessToken && newRefreshToken) {
+          if (accessToken) {
             const storage = localStorage.getItem("refreshToken")
               ? localStorage
               : sessionStorage;
 
             storage.setItem("accessToken", accessToken);
+            if (newRefreshToken) {
+              storage.setItem("refreshToken", newRefreshToken);
+            }
 
-            storage.setItem("refreshToken", newRefreshToken);
+            api.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+            if (originalRequest.headers) {
+              (originalRequest.headers as Record<string, string>).Authorization = `Bearer ${accessToken}`;
+            }
 
-            originalRequest.headers = originalRequest.headers ?? {};
-
-            (originalRequest.headers as Record<string, string>).Authorization =
-              `Bearer ${accessToken}`;
+            processQueue(null, accessToken);
+            isRefreshing = false;
 
             return api(originalRequest);
           } else {
-            console.error(
-              "Token refresh failed: response format unexpected",
-              response.data,
-            );
-
+            processQueue(new Error("Token refresh failed: response format unexpected"), null);
+            isRefreshing = false;
             logoutUser();
+            return Promise.reject(error);
           }
         } catch (refreshError) {
-          console.error("Token refresh failed:", refreshError);
-
+          processQueue(refreshError, null);
+          isRefreshing = false;
           logoutUser();
+          return Promise.reject(refreshError);
         }
       } else {
+        isRefreshing = false;
         logoutUser();
+        return Promise.reject(error);
       }
-    }
-
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      logoutUser();
     }
 
     return Promise.reject(error);
@@ -116,9 +152,13 @@ api.interceptors.response.use(
 
 function logoutUser() {
   if (typeof window !== "undefined") {
-    localStorage.clear();
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("refreshToken");
 
-    sessionStorage.clear();
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
 
     window.location.href = "/auth/login";
   }

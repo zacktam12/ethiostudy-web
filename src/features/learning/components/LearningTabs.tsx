@@ -38,6 +38,7 @@ interface LearningTabsProps {
   onToggleComplete: () => void;
   isMarkingComplete?: boolean;
   onEditRating?: () => void;
+  onRateClick?: () => void;
   onDeleteRating?: (ratingId: string) => void;
 }
 
@@ -51,6 +52,7 @@ export default function LearningTabs({
   onToggleComplete,
   isMarkingComplete,
   onEditRating,
+  onRateClick,
   onDeleteRating
 }: LearningTabsProps) {
   const { data: sectionData } = useGetSection(sectionId);
@@ -116,31 +118,31 @@ export default function LearningTabs({
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0 h-auto overflow-x-auto scrollbar-none flex-nowrap">
+        <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0 h-auto overflow-x-auto no-scrollbar flex-nowrap">
           <TabsTrigger
             value="overview"
-            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm"
           >
             <BookOpen className="h-4 w-4 mr-2" />
             Overview
           </TabsTrigger>
           <TabsTrigger
             value="notes"
-            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm"
           >
             <PenTool className="h-4 w-4 mr-2" />
             Notes
           </TabsTrigger>
           <TabsTrigger
             value="resources"
-            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm"
           >
             <FileText className="h-4 w-4 mr-2" />
             Resources
           </TabsTrigger>
           <TabsTrigger
             value="qa"
-            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm"
           >
             <HelpCircle className="h-4 w-4 mr-2" />
             Q&A
@@ -153,7 +155,7 @@ export default function LearningTabs({
           {lesson.article && (
             <TabsTrigger
               value="article"
-              className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
+              className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm"
             >
               <File className="h-4 w-4 mr-2" />
               Article
@@ -161,18 +163,18 @@ export default function LearningTabs({
           )}
           <TabsTrigger
             value="reviews"
-            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap"
+            className="rounded-none border-b-2 border-transparent px-4 sm:px-6 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground data-[state=active]:text-primary whitespace-nowrap text-sm"
           >
             <Star className="h-4 w-4 mr-2" />
             Reviews
           </TabsTrigger>
         </TabsList>
 
-        <div className="py-6">
+        <div className="py-6 sm:py-8">
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-6">
-            <div className="bg-muted/30 rounded-xl p-6 border border-border">
-              <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+          <TabsContent value="overview" className="space-y-6 sm:space-y-8">
+            <div className="bg-muted/30 rounded-xl p-4 sm:p-6 border border-border">
+              <h3 className="font-bold text-foreground mb-3 sm:mb-4 flex items-center gap-2">
                 <Target className="h-4 w-4 text-primary" />
                 Section: {section?.title || "Overview"}
               </h3>
@@ -181,13 +183,13 @@ export default function LearningTabs({
               </p>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="font-semibold text-foreground">About this lesson</h3>
-              <p className="text-muted-foreground leading-relaxed">
+            <div className="space-y-3 sm:space-y-4">
+              <h3 className="font-bold text-foreground">About this lesson</h3>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                 {lesson.description || "In this lesson, we will explore the core concepts and practical applications of " + lesson.title + "."}
               </p>
             </div>
-                </TabsContent>
+          </TabsContent>
 
           {/* Notes Tab */}
           <TabsContent value="notes">
@@ -204,75 +206,94 @@ export default function LearningTabs({
           </TabsContent>
 
           {/* Resources Tab */}
-          <TabsContent value="resources">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-foreground">Lesson Materials</h3>
+          <TabsContent value="resources" className="mt-0 outline-none">
+            <div className="bg-card rounded-2xl border border-border p-5 sm:p-8">
+              {/* Article-style Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border/50">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/10">
+                    <FileDown className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-foreground">Lesson Materials</h3>
+                    <p className="text-xs sm:text-sm text-muted-foreground">Downloadable resources and useful links</p>
+                  </div>
+                </div>
                 {lesson.resources && lesson.resources.length > 0 && (
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Download className="h-4 w-4" />
+                  <Button variant="outline" size="sm" className="h-10 px-4 rounded-xl font-bold text-xs uppercase tracking-wider gap-2">
+                    <Download className="h-3.5 w-3.5" />
                     Download All
                   </Button>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-3">
-                {!lesson.resources || lesson.resources.length === 0 ? (
-                  <div className="text-center py-12 border border-dashed rounded-xl border-border bg-muted/10">
-                    <FileDown className="h-8 w-8 text-muted-foreground/30 mx-auto mb-3" />
-                    <p className="text-sm text-muted-foreground">No resources available for this lesson.</p>
-                  </div>
-                ) : (
-                  lesson.resources.map((resource) => (
-                    <div 
-                      key={resource.id} 
-                      className="group flex items-center justify-between p-4 rounded-xl border border-border hover:border-primary hover:shadow-sm transition-all cursor-pointer bg-card"
-                      onClick={() => window.open(resource.url, "_blank")}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="p-2.5 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                          {resource.type === 'file' ? (
-                            <FileDown className="h-5 w-5 text-primary" />
-                          ) : (
-                            <ExternalLink className="h-5 w-5 text-primary" />
-                          )}
-                        </div>
-                        <div>
-                          <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                            {resource.title}
-                          </p>
-                          <div className="flex items-center gap-3 mt-1">
-                            <span className="text-xs text-muted-foreground/70">
-                              {resource.type === 'file' ? 'File' : 'External Link'}
-                            </span>
-                            {resource.fileSize && (
-                              <>
-                                <span className="text-muted-foreground/30 text-xs">•</span>
-                                <span className="text-xs text-muted-foreground/70">{resource.fileSize}</span>
-                              </>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-3">
+                  {!lesson.resources || lesson.resources.length === 0 ? (
+                    <div className="text-center py-12 border border-dashed rounded-2xl border-border bg-muted/10">
+                      <FileDown className="h-8 w-8 text-muted-foreground/30 mx-auto mb-3" />
+                      <p className="text-sm font-bold text-muted-foreground uppercase tracking-wide">No resources yet</p>
+                      <p className="text-xs text-muted-foreground/60 mt-1">Materials for this lesson will appear here.</p>
+                    </div>
+                  ) : (
+                    lesson.resources.map((resource) => (
+                      <div 
+                        key={resource.id} 
+                        className="group flex items-center justify-between p-4 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-primary/[0.02] transition-all cursor-pointer bg-muted/20"
+                        onClick={() => window.open(resource.url, "_blank")}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="p-2.5 rounded-lg bg-background border border-border/50 group-hover:border-primary/20 transition-colors">
+                            {resource.type === 'file' ? (
+                              <FileDown className="h-5 w-5 text-primary" />
+                            ) : (
+                              <ExternalLink className="h-5 w-5 text-primary" />
                             )}
                           </div>
+                          <div>
+                            <p className="font-bold text-sm sm:text-base text-foreground group-hover:text-primary transition-colors">
+                              {resource.title}
+                            </p>
+                            <div className="flex items-center gap-3 mt-0.5">
+                              <span className="text-[10px] sm:text-xs text-muted-foreground/50 uppercase font-bold tracking-widest">
+                                {resource.type === 'file' ? 'File' : 'Link'}
+                              </span>
+                              {resource.fileSize && (
+                                <>
+                                  <span className="text-muted-foreground/20 text-[10px]">•</span>
+                                  <span className="text-[10px] sm:text-xs text-muted-foreground/50 font-medium">{resource.fileSize}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
                         </div>
+                        <Button variant="ghost" size="icon" className="sm:opacity-0 group-hover:opacity-100 h-10 w-10 text-muted-foreground/50 group-hover:text-primary transition-all">
+                          {resource.type === 'file' ? (
+                            <Download className="h-4 w-4" />
+                          ) : (
+                            <ExternalLink className="h-4 w-4" />
+                          )}
+                        </Button>
                       </div>
-                      <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100">
-                        {resource.type === 'file' ? (
-                          <Download className="h-4 w-4" />
-                        ) : (
-                          <ExternalLink className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                  ))
-                )}
-              </div>
+                    ))
+                  )}
+                </div>
 
-              {/* Additional Resources */}
-              <div className="mt-6 p-4 bg-muted/30 rounded-xl border border-border">
-                <h4 className="text-sm font-medium text-foreground mb-2">Additional Resources</h4>
-                <p className="text-xs text-muted-foreground/70">
-                  These materials are supplementary and will help reinforce your learning.
-                  Feel free to download and reference them later.
-                </p>
+                {/* Additional Info / Pro Tip */}
+                <div className="p-4 sm:p-5 bg-primary/5 rounded-2xl border border-primary/10">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 p-1.5 rounded-lg bg-primary/10">
+                      <BookOpen className="h-3.5 w-3.5 text-primary" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-primary mb-1 uppercase tracking-[0.15em]">Learning Guide</h4>
+                      <p className="text-[11px] sm:text-xs text-muted-foreground/80 leading-relaxed font-medium">
+                        These materials are supplementary and will help reinforce your learning.
+                        Feel free to download and reference them later for better retention.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </TabsContent>
@@ -281,18 +302,18 @@ export default function LearningTabs({
           {lesson.article && (
             <TabsContent value="article">
               <div className="prose prose-slate max-w-none dark:prose-invert">
-                <div className="bg-card rounded-xl border border-border p-8">
+                <div className="bg-card rounded-xl border border-border p-5 sm:p-8">
                   <div className="flex items-center gap-3 mb-6 pb-6 border-b">
                     <div className="p-2.5 rounded-lg bg-primary/5">
                       <FileText className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-foreground">Lesson Article</h3>
-                      <p className="text-sm text-muted-foreground">Comprehensive written guide for this lesson</p>
+                      <h3 className="text-lg font-bold text-foreground">Lesson Article</h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Comprehensive written guide for this lesson</p>
                     </div>
                   </div>
                   
-                  <div className="text-foreground/90 leading-relaxed space-y-4">
+                  <div className="text-sm sm:text-base text-foreground/90 leading-relaxed space-y-4">
                     {lesson.article.split('\n').map((paragraph, idx) => (
                       <p key={idx}>{paragraph}</p>
                     ))}
@@ -302,10 +323,14 @@ export default function LearningTabs({
             </TabsContent>
           )}
           
-          {/* Reviews Tab */}
           <TabsContent value="reviews">
-            <div className="bg-card rounded-2xl border border-border p-8">
-              <CourseRatingsSection courseId={courseId} onEdit={onEditRating} onDelete={onDeleteRating} />
+            <div className="bg-card rounded-2xl border border-border p-4 sm:p-8">
+              <CourseRatingsSection 
+                courseId={courseId} 
+                onEdit={onEditRating} 
+                onDelete={onDeleteRating}
+                onRateClick={onRateClick}
+              />
             </div>
           </TabsContent>
         </div>

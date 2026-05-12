@@ -81,7 +81,6 @@ export default function CoursesListContainer() {
     id: course.id,
     slug: course.slug,
     title: course.title,
-    // Handle both 'instructor' string and 'teacher' object
     instructor:
       course.instructor || course.teacher?.name || "Unknown Instructor",
     thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
@@ -102,23 +101,26 @@ export default function CoursesListContainer() {
           ? Number(course.discount_price)
           : undefined,
     currency: course.currency,
-    // Derived or existing flags
     isPremium: course.isPremium ?? course.price > 0,
     isBestseller:
       course.isBestseller ??
       (course.rating >= 4.0 &&
         (course.enrollments || course.students || 0) > 10),
     category: course.category?.name || course.category || "General",
-    // Prioritize shortDescription, then subtitle, then description
     description:
       course.shortDescription || course.subtitle || course.description || "",
+    shortDescription:
+      course.shortDescription || course.subtitle || course.description || "",
     students: course.enrollments || course.students || 0,
+    enrollments: course.enrollments || course.students || 0,
   });
 
   const mappedCourses = courses.map(mapToCardProps);
   const ratingFilteredCourses =
     rating !== undefined
-      ? mappedCourses.filter((course) => Number(course.rating || 0) >= rating)
+      ? mappedCourses.filter(
+          (course: any) => Number(course.rating || 0) >= rating,
+        )
       : mappedCourses;
 
   const totalCoursesForDisplay =
@@ -140,7 +142,6 @@ export default function CoursesListContainer() {
         <CourseFilters totalResults={totalCoursesForDisplay} />
       </Suspense>
 
-      {/* Loading State or Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {[...Array(8)].map((_, i) => (
@@ -154,7 +155,6 @@ export default function CoursesListContainer() {
         <CourseGrid courses={ratingFilteredCourses} />
       )}
 
-      {/* Pagination */}
       {!isLoading && totalPages > 1 && rating === undefined && (
         <Pagination currentPage={page} totalPages={totalPages} />
       )}

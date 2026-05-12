@@ -17,6 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +38,7 @@ import {
   BarChart, 
   Globe, 
   FolderTree,
+  LayoutDashboard,
   Type,
   AlignLeft,
   Languages,
@@ -59,22 +67,37 @@ export function CourseStructureStep() {
   const { data: categories } = useCategories();
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      
-      <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-5 h-5 text-primary" />
-          </div>
+    <div className="space-y-8 animate-in fade-in duration-300">
+      {/* Premium Header Card */}
+      <Card className="border-0 shadow-md bg-gradient-to-br from-primary/10 via-background to-background relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+          <BookOpen className="w-48 h-48" />
+        </div>
+        <CardHeader className="p-6 sm:p-8 pb-6">
+          <CardTitle className="text-2xl sm:text-3xl font-bold flex items-center gap-3">
+            <div className="p-2.5 bg-primary/20 rounded-xl">
+              <LayoutDashboard className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+            </div>
+            Basic Information
+          </CardTitle>
+          <CardDescription className="text-sm sm:text-base max-w-2xl mt-2 leading-relaxed">
+            Edit the foundational details about your course. This is the first impression students will have, so make sure your title and short description clearly communicate the value you are providing.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      <Card className="border border-border/50 shadow-sm overflow-hidden">
+        <div className="bg-muted/30 px-6 py-4 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Course Identity</h3>
-            <p className="text-sm text-muted-foreground">The core information that defines your course</p>
+            <CardTitle className="text-lg font-semibold">Course Identity</CardTitle>
+            <CardDescription className="text-sm">
+              The core information that defines your course
+            </CardDescription>
           </div>
         </div>
-
-        <Separator />
-
-        <div className="space-y-5">
+        
+        <CardContent className="p-6 sm:p-8">
+          <div className="space-y-5">
           <FormField
             control={control}
             name="title"
@@ -135,23 +158,25 @@ export function CourseStructureStep() {
             )}
           />
         </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Classification Card */}
-      <div className="bg-card rounded-xl border border-border p-6 space-y-6">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-course-skill/10 flex items-center justify-center flex-shrink-0">
-            <FolderTree className="w-5 h-5 text-course-skill" />
-          </div>
+      <Card className="border border-border/50 shadow-sm overflow-hidden">
+        <div className="bg-muted/30 px-6 py-4 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Course Classification</h3>
-            <p className="text-sm text-muted-foreground">Help students discover your course</p>
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                <FolderTree className="h-5 w-5 text-primary" />
+                Course Classification
+            </CardTitle>
+            <CardDescription className="text-sm">
+              Help students discover your course by categorizing it.
+            </CardDescription>
           </div>
         </div>
-
-        <Separator />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <CardContent className="p-6 sm:p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Category */}
           <FormField
             control={control}
@@ -402,8 +427,9 @@ export function CourseStructureStep() {
               </FormItem>
             )}
           />
-        </div>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

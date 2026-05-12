@@ -147,12 +147,16 @@ interface CourseModerationTableProps {
 
 export default function CourseModerationTable({ data }: CourseModerationTableProps) {
   return (
-    <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border/50 hover:shadow-md transition-shadow px-3">
-       <DataTable 
-          columns={columns} 
-          data={data} 
-          headerClassName="bg-muted/30 border-y border-border/50"
-       />
+    <div className="bg-card rounded-xl shadow-sm border border-border/50 hover:shadow-md transition-shadow">
+      <div className="overflow-x-auto">
+        <div className="min-w-[1000px]">
+           <DataTable 
+              columns={columns} 
+              data={data} 
+              headerClassName="bg-muted/30 border-y border-border/50"
+           />
+        </div>
+      </div>
     </div>
   );
 }
