@@ -138,7 +138,6 @@ export default function StudentDashboardPage() {
     instructor: course.instructor || course.teacher?.name || "Unknown Instructor",
     thumbnailUrl: course.thumbnailUrl || "/placeholder-course.jpg",
     rating: course.rating || 0,
-    ratingCount: course.ratingCount || 0,
     price: typeof course.price === 'number' ? course.price : (course.price ? Number(course.price) : 0),
     discountPrice: course.discountPrice !== undefined ? (course.discountPrice === null ? undefined : Number(course.discountPrice)) : (course.discount_price ? Number(course.discount_price) : undefined),
     currency: course.currency,
@@ -146,7 +145,9 @@ export default function StudentDashboardPage() {
     isBestseller: course.isBestseller ?? (course.rating >= 4.0 && (course.enrollments || course.students || 0) > 10),
     category: course.category?.name || course.category || "General",
     description: course.shortDescription || course.description || "",
-    students: course.enrollments || course.students || 0
+    shortDescription: course.shortDescription || course.description || "",
+    students: course.enrollments || course.students || 0,
+    enrollments: course.enrollments || course.students || 0
     };
   };
 
