@@ -23,12 +23,22 @@ import Logo from "@/components/common/Logo";
 
 const formSchema = z
   .object({
-    firstName: z.string().min(2, {
-      message: "First name must be at least 2 characters.",
-    }),
-    lastName: z.string().min(2, {
-      message: "Last name must be at least 2 characters.",
-    }),
+    firstName: z
+      .string()
+      .min(2, {
+        message: "First name must be at least 2 characters.",
+      })
+      .regex(/^[^0-9]*$/, {
+        message: "First name should not contain numbers.",
+      }),
+    lastName: z
+      .string()
+      .min(2, {
+        message: "Last name must be at least 2 characters.",
+      })
+      .regex(/^[^0-9]*$/, {
+        message: "Last name should not contain numbers.",
+      }),
     email: z.string().email({
       message: "Please enter a valid email address.",
     }),
@@ -74,7 +84,6 @@ export default function RegisterForm() {
 
   return (
     <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-10 md:p-12 lg:p-24 bg-background relative overflow-hidden">
-      {/* Decorative background elements for mobile */}
       <div className="absolute top-0 right-0 w-full h-full lg:hidden pointer-events-none opacity-30">
         <div className="absolute top-[-5%] left-[-10%] w-[300px] h-[300px] rounded-full bg-primary/20 blur-3xl"></div>
         <div className="absolute bottom-[5%] right-[-10%] w-[250px] h-[250px] rounded-full bg-primary/10 blur-3xl"></div>

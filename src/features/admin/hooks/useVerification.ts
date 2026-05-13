@@ -17,6 +17,7 @@ export const useApproveVerification = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-pending-verifications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-teacher-verification"] });
+      queryClient.invalidateQueries({ queryKey: ["teacher-profile"] });
       toast.success("Instructor application approved!");
     },
     onError: (error: any) => {
@@ -32,6 +33,7 @@ export const useRejectVerification = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-pending-verifications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-teacher-verification"] });
+      queryClient.invalidateQueries({ queryKey: ["teacher-profile"] });
       toast.error("Instructor application rejected.");
     },
     onError: (error: any) => {

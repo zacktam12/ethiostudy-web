@@ -12,7 +12,6 @@ import { useState, useEffect } from "react";
 import { getFileUrl } from "@/lib/utils";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 
-// Dynamically import ReactPlayer to avoid hydration mismatch
 const ReactPlayer = dynamic(() => import("react-player"), { 
     ssr: false,
     loading: () => <div className="h-full w-full flex items-center justify-center bg-black/10"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
@@ -30,7 +29,7 @@ interface PreviewModalProps {
 export function PreviewModal({ isOpen, onClose, videoUrl, title, courseId, price = 0 }: PreviewModalProps) {
   const [mounted, setMounted] = useState(false);
   const { data: enrollmentData } = useEnrollmentStatus(courseId || "");
-  const isEnrolled = enrollmentData?.success && enrollmentData?.data?.isEnrolled;
+  const isEnrolled = enrollmentData?.data?.enrolled && enrollmentData?.data?.status === 'active';
 
   useEffect(() => {
     setMounted(true);

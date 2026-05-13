@@ -11,5 +11,12 @@ export function useEnrollmentStatus(courseId: string) {
     queryKey: ["enrollment-status", courseId, user?.id],
     queryFn: () => CourseService.checkEnrollmentStatus(courseId),
     enabled: !!courseId && !!user?.id,
+    refetchInterval: (query) => {
+      const data = query.state.data as any;
+      if (data?.data?.status === 'pending_payment') {
+        return 30000;
+      }
+      return false;
+    },
   });
 }

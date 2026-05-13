@@ -154,13 +154,7 @@ export default function TeacherTopBar() {
                                     </div>
                                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
                                 </Link>
-                                <Link href="/instructor/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors">
-                                    <div className="flex items-center gap-3">
-                                        <Settings className="h-5 w-5 text-muted-foreground" />
-                                        <span>Settings</span>
-                                    </div>
-                                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                                </Link>
+                                
                                 
                                 <div className="h-px bg-border my-4" />
                                

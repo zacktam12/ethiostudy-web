@@ -1,10 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Globe, Banknote, Clock, Rocket, ArrowRight, ShieldCheck, Video, User } from "lucide-react";
+import { usePlatformStats } from "@/features/public/hooks/usePlatformStats";
 
 export default function TeacherIntroPage() {
+    const { data: statsData } = usePlatformStats();
+
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       
@@ -65,7 +70,7 @@ export default function TeacherIntroPage() {
                             ))}
                         </div>
                         <div className="text-sm font-semibold leading-tight text-foreground">
-                            Joined by 500+ <br/> Expert Teachers
+                            Joined by {statsData?.expertInstructors}+ <br/> Expert Teachers
                         </div>
                     </div>
                 </div>
@@ -203,8 +208,8 @@ export default function TeacherIntroPage() {
                         "I'm proud to wake up knowing my work is helping people around the world improve their careers and build great things. While being a full-time instructor is hard work, it lets you work when, where, and how you want."
                     </p>
                     <div>
-                        <div className="font-bold text-lg text-foreground">Frank Kane</div>
-                        <div className="text-primary font-medium">Data Science & IT Certifications</div>
+                        <div className="font-bold text-lg text-foreground">Daniel Mengistu</div>
+                        <div className="text-primary font-medium">Physics & Mathematics Instructor</div>
                     </div>
                 </div>
             </div>

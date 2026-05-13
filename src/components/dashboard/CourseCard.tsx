@@ -17,7 +17,6 @@ export interface CourseCardProps {
   price: number;
   discountPrice?: number;
   currency?: string;
-  isPremium?: boolean;
   isBestseller?: boolean;
   category?: string;
   categorySlug?: string;
@@ -70,11 +69,6 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
           {course.isBestseller && (
             <span className="inline-flex items-center gap-1 bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 text-[10px] font-semibold tracking-wide uppercase px-2 py-1 rounded-md backdrop-blur-md border border-yellow-500/20">
               ⭐ Bestseller
-            </span>
-          )}
-          {course.isPremium && (
-            <span className="inline-flex items-center bg-primary text-primary-foreground text-[10px] font-semibold tracking-wide uppercase px-2 py-1 rounded-md shadow-sm">
-              Premium
             </span>
           )}
         </div>

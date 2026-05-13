@@ -87,5 +87,15 @@ export const AdminService = {
     }
     const response = await api.get(`/admin/users?${query.toString()}`);
     return response.data.data;
+  },
+
+  suspendUser: async (id: string): Promise<any> => {
+    const response = await api.post(`/admin/users/${id}/suspend`);
+    return response.data;
+  },
+
+  unsuspendUser: async (id: string): Promise<any> => {
+    const response = await api.post(`/admin/users/${id}/unsuspend`);
+    return response.data;
   }
 };

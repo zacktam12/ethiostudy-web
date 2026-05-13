@@ -126,15 +126,14 @@ const columns: ColumnDef<AdminCourse>[] = [
     cell: ({ row }) => {
       const course = row.original;
       return (
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex items-center justify-end gap-1 pr-5">
           <Link href={`/admin/course-moderation/${course.id}`}>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted/50">
-              <Eye className="h-4 w-4" />
+              <span className="flex items-center gap-2 text-primary">
+                Review
+              </span>
             </Button>
           </Link>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
         </div>
       );
     },
