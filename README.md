@@ -97,7 +97,6 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 - `npm run build`: Compiles the application for production deployment.
 - `npm run start`: Runs the compiled production build locally.
 - `npm run lint`: Analyzes the codebase using ESLint to spot potential issues.
-
 ---
 
 ## 🤝 Contribution Guidelines
