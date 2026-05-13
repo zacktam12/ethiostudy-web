@@ -15,7 +15,7 @@ import {
 import { useLearningCourse } from "@/features/learning/hooks/useLearningCourse";
 import { useLearningSections } from "@/features/learning/hooks/useLearningSections";
 import { useMarkLessonComplete } from "@/features/learning/hooks/useMarkLessonComplete";
-import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
+import { useEnrollmentStatus, useCheckEnrollment } from "@/features/courses/hooks/useEnrollmentStatus";
 import { useEnrollmentProgress } from "@/features/learning/hooks/useEnrollmentProgress";
 import { useCourseRatings } from "@/features/ratings/hooks/useCourseRatings";
 import { useCreateRating } from "@/features/ratings/hooks/useCreateRating";
@@ -64,13 +64,14 @@ export default function LearnPage() {
   const { mutate: markComplete, isPending: isMarkingComplete } =
     useMarkLessonComplete();
   const { data: enrollmentStatus, isLoading: isEnrollmentLoading, refetch: refetchStatus } =
-    useEnrollmentStatus(courseId);
+    useCheckEnrollment(courseId);
   const initializePayment = useInitializePayment();
 
-  const enrollment = enrollmentStatus?.data;
-  const enrollmentId = enrollment?.id || enrollment?.enrollmentId;
-  const isEnrolled = enrollment?.enrolled;
-  const status = enrollment?.status;
+  const enrollmentData = enrollmentStatus?.data;
+  const isEnrolled = enrollmentData?.isEnrolled;
+  const enrollment = enrollmentData?.enrollment;
+  const enrollmentId = enrollment?.id || enrollment?._id || enrollment?.enrollmentId;
+  const status = enrollmentData?.status;
 
   const { data: progressData, isLoading: isProgressLoading } =
     useEnrollmentProgress(enrollmentId, !!enrollmentId);
@@ -305,15 +306,16 @@ export default function LearnPage() {
   ]);
 
   const progress = useMemo(() => {
+    const backendProgress = progressData?.data?.progress ?? progressData?.progress ?? 0;
+    
     if (optimisticProgress !== null) {
-      return Math.max(optimisticProgress, computedProgress);
+      return Math.max(optimisticProgress, backendProgress);
     }
 
-    return Math.max(progressData?.data?.progress ?? 0, computedProgress);
+    return Math.max(backendProgress, computedProgress);
   }, [optimisticProgress, progressData, computedProgress]);
 
-  // 4. ALL EFFECT HOOKS
-  // Auto-open modal on completion
+  
   useEffect(() => {
     if (progress === 100 && !hasRated) {
       const alreadyShown = localStorage.getItem(`rated_prompt_${courseId}`);
@@ -325,22 +327,51 @@ export default function LearnPage() {
   }, [progress, courseId, hasRated, isRatingModalOpen]);
 
   useEffect(() => {
-    if (sections.length > 0 && !activeLessonId) {
-      const firstSectionWithLectures = sections.find(
-        (s) => s.lectures.length > 0,
-      );
-      if (
-        firstSectionWithLectures &&
-        firstSectionWithLectures.lectures.length > 0
-      ) {
-        setActiveLessonId(firstSectionWithLectures.lectures[0].id);
+    if (courseId) {
+      const savedProgress = localStorage.getItem(`course_timestamp_${courseId}`);
+      if (savedProgress) {
+        try {
+          setLessonProgress(JSON.parse(savedProgress));
+        } catch (e) {
+          console.error("Failed to parse saved lesson progress", e);
+        }
       }
     }
-  }, [sections, activeLessonId]);
+  }, [courseId]);
 
   useEffect(() => {
-    if (progressData?.data?.lessons) {
-      const completedIds = progressData.data.lessons
+    if (activeLessonId && courseId) {
+      localStorage.setItem(`last_lesson_${courseId}`, activeLessonId);
+    }
+  }, [activeLessonId, courseId]);
+
+  useEffect(() => {
+    if (sections.length > 0 && !activeLessonId) {
+      const savedLessonId = localStorage.getItem(`last_lesson_${courseId}`);
+      const lessonExists = sections.some((s) =>
+        s.lectures.some((l) => l.id === savedLessonId),
+      );
+
+      if (savedLessonId && lessonExists) {
+        setActiveLessonId(savedLessonId);
+      } else {
+        const firstSectionWithLectures = sections.find(
+          (s) => s.lectures.length > 0,
+        );
+        if (
+          firstSectionWithLectures &&
+          firstSectionWithLectures.lectures.length > 0
+        ) {
+          setActiveLessonId(firstSectionWithLectures.lectures[0].id);
+        }
+      }
+    }
+  }, [sections, activeLessonId, courseId]);
+
+  useEffect(() => {
+    const lessons = progressData?.data?.lessons ?? progressData?.lessons;
+    if (lessons) {
+      const completedIds = lessons
         .filter((l: any) => l.status === "COMPLETED")
         .map((l: any) => l.lessonId);
       setCompletedLessonIds(completedIds);
@@ -654,6 +685,7 @@ export default function LearnPage() {
             onComplete={handleQuizComplete}
             onContinue={goToNextLesson}
             onCertificateClick={handleGetCertificate}
+            overallProgress={progress}
           />
         ) : (
           <VideoPlayer

@@ -31,6 +31,7 @@ interface QuizReviewProps {
   onContinue?: () => void;
   onCertificateClick?: () => void;
   onReviewAnswers?: () => void;
+  overallProgress?: number;
 }
 
 export default function QuizReview({
@@ -47,9 +48,10 @@ export default function QuizReview({
   onContinue,
   onCertificateClick,
   onReviewAnswers,
+  overallProgress = 0,
 }: QuizReviewProps) {
   const isFinalExam = quiz.type === "FINAL_EXAM";
-  const showCertificateActions = isFinalExam && passed;
+  const showCertificateActions = isFinalExam && passed && overallProgress >= 100;
   const showRetakeOnly = isFinalExam && !passed;
 
   return (
@@ -189,12 +191,14 @@ export default function QuizReview({
                         )}
                       </div>
 
-                      <div className="p-3 bg-muted/30 rounded-lg text-sm text-muted-foreground italic border-l-2 border-primary/30">
-                        <span className="font-medium text-foreground text-xs uppercase tracking-wider block mb-1 not-italic">
-                          Question Type
-                        </span>
-                        {resultQ.questionType}
-                      </div>
+                      {resultQ.explanation && (
+                        <div className="p-3 bg-muted/30 rounded-lg text-sm text-muted-foreground italic border-l-2 border-primary/30">
+                          <span className="font-medium text-foreground text-xs uppercase tracking-wider block mb-1 not-italic">
+                            Explanation
+                          </span>
+                          {resultQ.explanation}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -320,7 +324,7 @@ export default function QuizReview({
               Review Answers
             </Button>
             <Button onClick={onCertificateClick} className="flex-1 h-12">
-              Get Certificate
+              View Certificate
             </Button>
           </>
         ) : (

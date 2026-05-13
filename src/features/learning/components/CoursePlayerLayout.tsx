@@ -31,7 +31,7 @@ interface CoursePlayerLayoutProps {
   onMobileSidebarToggle?: (open: boolean) => void;
 }
 
-export default function CoursePlayerLayout({
+export default function CoursePlayerLayout({ 
   children,
   sidebar,
   courseTitle,
@@ -85,8 +85,8 @@ export default function CoursePlayerLayout({
               ) : (
                 <>
                   <Award className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Get Certificate</span>
-                  <span className="sm:hidden">Cert</span>
+                  <span className="hidden sm:inline">View Certificate</span>
+                  <span className="sm:hidden">Certificate</span>
                 </>
               )}
             </Button>

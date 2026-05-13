@@ -34,6 +34,7 @@ interface QuizTakingProps {
   onComplete: (score: number, passed: boolean, newProgress?: number) => void;
   onContinue?: () => void;
   onCertificateClick?: () => void;
+  overallProgress?: number;
 }
 
 export default function QuizTaking({
@@ -41,6 +42,7 @@ export default function QuizTaking({
   onComplete,
   onContinue,
   onCertificateClick,
+  overallProgress = 0,
 }: QuizTakingProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<
@@ -233,6 +235,7 @@ export default function QuizTaking({
         onContinue={onContinue}
         onCertificateClick={onCertificateClick}
         onReviewAnswers={scrollToReview}
+        overallProgress={overallProgress}
       />
     );
   }
@@ -493,6 +496,7 @@ export default function QuizTaking({
                 onContinue={onContinue}
                 onCertificateClick={onContinue}
                 onReviewAnswers={scrollToReview}
+                overallProgress={overallProgress}
               />
             </div>
           )}

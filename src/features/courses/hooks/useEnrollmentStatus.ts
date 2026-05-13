@@ -20,3 +20,13 @@ export function useEnrollmentStatus(courseId: string) {
     },
   });
 }
+
+export function useCheckEnrollment(courseId: string) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["enrollment-check", courseId, user?.id],
+    queryFn: () => CourseService.checkEnrollment(courseId),
+    enabled: !!courseId && !!user?.id,
+  });
+}

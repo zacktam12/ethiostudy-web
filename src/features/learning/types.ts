@@ -79,6 +79,7 @@ export interface QuizAttemptQuestionReview {
   id: string;
   question: string;
   questionType: string;
+  explanation?: string;
   choices: QuizAttemptChoice[];
   userAnswer: QuizAttemptUserAnswer | null;
 }
