@@ -57,6 +57,7 @@ export interface AdminTeacherVerification {
       lastName: string;
       email: string;
       avatarUrl?: string | null;
+      isSuspended: boolean;
     };
   };
 }

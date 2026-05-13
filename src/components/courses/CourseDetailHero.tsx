@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { Star, Globe, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { Course } from "@/features/courses/types";
-// import { format } from "date-fns"; // Removed due to missing module
 
 interface CourseDetailHeroProps {
   course: Course;
@@ -15,7 +14,6 @@ export function CourseDetailHero({ course }: CourseDetailHeroProps) {
     <div className="bg-course-hero-bg text-course-hero-text py-8 md:py-12 border-b">
       <div className="container mx-auto px-4 md:px-6 lg:px-8">
         <div className="max-w-4xl space-y-4">
-          {/* Breadcrumbs */}
           <div className="flex items-center gap-2 text-sm text-primary mb-4 font-medium">
             <Link href="/" className="hover:text-primary/80 transition-colors">Home</Link>
             <span>/</span>
@@ -41,12 +39,7 @@ export function CourseDetailHero({ course }: CourseDetailHeroProps) {
                     </Badge>
                 )}
 
-                {/* Premium Badge */}
-                {(course.price > 0) && (
-                     <Badge className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold rounded-sm px-2 py-0.5 text-xs">
-                        Premium
-                    </Badge>
-                )}
+                
             </div>
             
             <div className="flex items-center gap-1 text-yellow-400">
@@ -58,7 +51,6 @@ export function CourseDetailHero({ course }: CourseDetailHeroProps) {
               </div>
             </div>
             
-            {/* Rating count is not explicitly in new type, using totalEnrollments as a proxy or hiding */}
              <span className="text-course-hero-text">{course.totalEnrollments.toLocaleString()} students</span>
           </div>
 
@@ -73,7 +65,7 @@ export function CourseDetailHero({ course }: CourseDetailHeroProps) {
               </div>
               <div className="flex items-center gap-1">
                   <Globe className="h-4 w-4" />
-                  <span>English</span> 
+                  <span>English, Amharic</span> 
               </div>
            </div>
         </div>

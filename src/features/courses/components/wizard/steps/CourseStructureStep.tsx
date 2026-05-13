@@ -26,22 +26,14 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { 
   ChevronsUpDown, 
   BookOpen, 
   BarChart, 
-  Globe, 
   FolderTree,
   LayoutDashboard,
   Type,
   AlignLeft,
-  Languages,
   Check,
 } from "lucide-react";
 import {
@@ -342,91 +334,6 @@ export function CourseStructureStep() {
             }}
           />
 
-          <FormField
-            control={control}
-            name="language"
-            render={({ field }) => (
-              <FormItem className="md:col-span-2">
-                <FormLabel className="text-sm font-medium text-foreground flex items-center gap-1.5">
-                  <Globe className="w-4 h-4 text-muted-foreground" />
-                  Course Languages
-                </FormLabel>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant="outline"
-                        role="combobox"
-                        className={cn(
-                          "w-full h-11 justify-between bg-background border-input border-gray-300 dark:border-gray-600 text-sm font-normal",
-                          "hover:bg-accent hover:text-accent-foreground",
-                          !field.value?.length && "text-muted-foreground"
-                        )}
-                      >
-                        <span className="flex items-center gap-2">
-                          <Languages className="w-4 h-4 text-muted-foreground" />
-                          {field.value?.length > 0
-                            ? field.value.join(", ")
-                            : "Select languages"}
-                        </span>
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" />
-                      </Button>
-                    </FormControl>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-[300px] p-2" align="start">
-                    <p className="text-xs font-medium text-muted-foreground px-2 py-1.5">
-                      Select one or more languages
-                    </p>
-                    {["Amharic", "English", "Oromiffa", "Tigrinya", "Somali"].map((lang) => (
-                      <DropdownMenuCheckboxItem
-                        key={lang}
-                        className="capitalize text-sm py-2"
-                        checked={field.value?.includes(lang)}
-                        onCheckedChange={(checked) => {
-                          if (checked) {
-                            field.onChange([...(field.value || []), lang]);
-                          } else {
-                            field.onChange(
-                              field.value?.filter((value: string) => value !== lang)
-                            );
-                          }
-                        }}
-                      >
-                        {lang}
-                      </DropdownMenuCheckboxItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <FormDescription className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  Select all languages your course is taught in
-                </FormDescription>
-                {field.value?.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {field.value.map((lang: string) => (
-                      <span
-                        key={lang}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-accent/50 text-xs font-medium text-accent-foreground border border-border"
-                      >
-                        {lang}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            field.onChange(
-                              field.value?.filter((v: string) => v !== lang)
-                            );
-                          }}
-                          className="ml-1 hover:text-destructive transition-colors"
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
           </div>
         </CardContent>
       </Card>

@@ -4,20 +4,20 @@ import { Quote } from "lucide-react";
 export default function Testimonials() {
   const testimonials = [
     {
-      name: "Abigail P.",
-      initial: "AP",
+      name: "Kubsa Melkamu",
+      initial: "KM",
       quote:
         "I have a full-time job and 3 kids. I needed the flexibility offered by EthioStudy to achieve my goals. My subscription motivated me to keep learning.",
     },
     {
-      name: "Shi Jie F.",
-      initial: "SF",
+      name: "Oriemi Obang",
+      initial: "OO",
       quote:
         "EthioStudy keeps me motivated to learn. With each course, I'm getting more value out of my subscription. I can access almost anything with EthioStudy!",
     },
     {
-      name: "Inés K.",
-      initial: "IK",
+      name: "Kenenisa Gizaw",
+      initial: "KG",
       quote:
         "I really appreciate the flexibility I get with EthioStudy. I can try any course and switch to another one for no additional cost. This motivates me to learn even more!",
     },

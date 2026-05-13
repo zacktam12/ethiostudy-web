@@ -20,7 +20,7 @@ interface CourseRatingsSectionProps {
 export default function CourseRatingsSection({ courseId, onEdit, onDelete, onRateClick }: CourseRatingsSectionProps) {
   const { user } = useAuth();
   const { data: enrollmentData } = useEnrollmentStatus(courseId);
-  const isEnrolled = enrollmentData?.data?.isEnrolled || false;
+  const isEnrolled = enrollmentData?.data?.enrolled && enrollmentData?.data?.status === 'active';
   const canReview = !!user && isEnrolled;
 
   const { data, isLoading } = useCourseRatings(courseId);

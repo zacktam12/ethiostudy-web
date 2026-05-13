@@ -12,7 +12,6 @@ export const courseSchema = z
       .optional()
       .or(z.literal("")),
     category: z.string().min(1, "Please select a category"),
-    language: z.array(z.string()).min(1, "Please select at least one language"),
     educationalLevel: z.enum(["UNIVERSITY", "HIGH_SCHOOL", "GENERAL"]),
     gradeLevel: z.string().min(1, "Please select a grade/level"),
     description: z
@@ -154,7 +153,6 @@ export const defaultCourseValues: Partial<CourseFormValues> = {
   title: "",
   shortDescription: "",
   category: "",
-  language: [],
   educationalLevel: "GENERAL",
   gradeLevel: "",
   description: "",
