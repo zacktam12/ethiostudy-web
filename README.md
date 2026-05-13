@@ -8,7 +8,7 @@ EthioStudy is a comprehensive e-learning platform designed to bridge the gap bet
 - **Instructor Dashboard**: Course uploading with drag-and-drop (`react-dropzone`, `@dnd-kit/core`), lesson management, payout tracking, and student analytics (`recharts`).
 - **Admin Panel**: User moderation, category management, financial overviews (payments and payouts), and platform-wide configurations.
 - **Smart Learning Assistant**: Integrated chatbot powered by AI to assist students with their coursework.
-- **E-commerce & Payments**: Cart functionality, wishlist, and secure payment processing.
+- **Cart & Payments**: Cart functionality, wishlist, and secure payment processing.
 - **Accessibility (a11y)**: Built-in screen reader support, keyboard shortcuts, and `axe-core` compliant UI elements.
 
 ---
@@ -111,4 +111,3 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## 📞 Support & Communication
 
 - **Backend API:** [https://github.com/Tesfatsion-Gudeta/ethiostudy-api](https://github.com/Tesfatsion-Gudeta/ethiostudy-api)
-- **Design Mockups:** [Figma Link](https://stitch.withgoogle.com/projects/14448191042368031106)
