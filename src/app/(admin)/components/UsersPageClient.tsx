@@ -1,11 +1,30 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { Search, UserPlus, Users, UserCog, ChevronRight, ChevronLeft, TrendingUp, TrendingDown } from "lucide-react";
+import {
+  Search,
+  UserPlus,
+  Users,
+  UserCog,
+  ChevronRight,
+  ChevronLeft,
+  TrendingUp,
+  TrendingDown,
+  MoreVertical,
+  Shield,
+  UserX,
+  UserCheck,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
@@ -26,9 +45,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import { useUsers } from "@/features/admin/hooks/useUsers";
-import { useSuspendUser, useUnsuspendUser } from "@/features/admin/hooks/useUserActions";
+import {
+  useSuspendUser,
+  useUnsuspendUser,
+  usePromoteUserToAdmin,
+} from "@/features/admin/hooks/useUserActions";
 import { useAdminStats } from "@/features/admin/hooks/useAdminStats";
 import { useAdminAnalytics } from "@/features/admin/hooks/useAdminAnalytics";
 import { format } from "date-fns";
@@ -45,7 +74,7 @@ export default function UsersPageClient() {
   const [currentPage, setCurrentPage] = useState(1);
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
-    type: "status" | null;
+    type: "status" | "promote" | null;
     user: any | null;
     newValue: any;
   }>({
@@ -76,8 +105,12 @@ export default function UsersPageClient() {
   });
 
   const { data: statsData } = useAdminStats();
-  const { data: analyticsData } = useAdminAnalytics(undefined, undefined, "monthly");
-  
+  const { data: analyticsData } = useAdminAnalytics(
+    undefined,
+    undefined,
+    "monthly",
+  );
+
   const { data: suspendedData } = useUsers({
     isSuspended: "true",
     limit: 1,
@@ -90,12 +123,13 @@ export default function UsersPageClient() {
 
   const suspendMutation = useSuspendUser();
   const unsuspendMutation = useUnsuspendUser();
+  const promoteUserMutation = usePromoteUserToAdmin();
 
   const totalUsers = usersData?.pagination?.total || 0;
   const totalPages = usersData?.pagination?.totalPages || 1;
   const startIndex = (currentPage - 1) * pageSize;
   const endIndex = Math.min(startIndex + pageSize, totalUsers);
-  
+
   const paginatedUsers = useMemo(() => {
     if (!usersData?.users) return [];
     if (statusFilter === "Active") {
@@ -104,16 +138,22 @@ export default function UsersPageClient() {
     return usersData.users;
   }, [usersData?.users, statusFilter]);
 
-  const instructorsCount = analyticsData?.platformStats?.totalTeachers ?? instructorsData?.pagination?.total ?? 0;
-  const allUsersCount = analyticsData?.platformStats ? 
-    (analyticsData.platformStats.totalStudents + analyticsData.platformStats.totalTeachers) : 
-    totalUsers;
+  const instructorsCount =
+    analyticsData?.platformStats?.totalTeachers ??
+    instructorsData?.pagination?.total ??
+    0;
+  const allUsersCount = analyticsData?.platformStats
+    ? analyticsData.platformStats.totalStudents +
+      analyticsData.platformStats.totalTeachers
+    : totalUsers;
 
   const newRegistersCount = useMemo(() => {
     if (!usersData?.users) return 0;
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    return usersData.users.filter((u: any) => new Date(u.createdAt) >= thirtyDaysAgo).length;
+    return usersData.users.filter(
+      (u: any) => new Date(u.createdAt) >= thirtyDaysAgo,
+    ).length;
   }, [usersData]);
 
   const suspendedCount = suspendedData?.pagination?.total || 0;
@@ -127,6 +167,15 @@ export default function UsersPageClient() {
     });
   };
 
+  const promoteToAdmin = (user: any) => {
+    setConfirmModal({
+      isOpen: true,
+      type: "promote",
+      user,
+      newValue: "Admin",
+    });
+  };
+
   const handleConfirm = () => {
     if (!confirmModal.user) return;
 
@@ -136,18 +185,20 @@ export default function UsersPageClient() {
       } else {
         unsuspendMutation.mutate(confirmModal.user.id);
       }
+    } else if (confirmModal.type === "promote") {
+      promoteUserMutation.mutate(confirmModal.user.id);
     }
 
     setConfirmModal((prev) => ({ ...prev, isOpen: false }));
   };
 
-
-
   return (
     <div className="space-y-6 pb-10 px-0 sm:px-0">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 px-4 sm:px-0">
         <div className="w-full md:w-auto">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">Users</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            Users
+          </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
             Manage, monitor and audit all student and teacher accounts.
           </p>
@@ -156,30 +207,30 @@ export default function UsersPageClient() {
 
       {/* Stat Cards */}
       <div className="grid gap-3 md:gap-6 grid-cols-2 lg:grid-cols-4 px-4 sm:px-0">
-        <UserStatCard 
-          title="All Users" 
-          value={allUsersCount.toLocaleString()} 
-          icon={<Users className="h-3.5 w-3.5 md:h-5 md:w-5" />} 
-          color="bg-blue-500" 
+        <UserStatCard
+          title="All Users"
+          value={allUsersCount.toLocaleString()}
+          icon={<Users className="h-3.5 w-3.5 md:h-5 md:w-5" />}
+          color="bg-blue-500"
         />
-        <UserStatCard 
-          title="Instructors" 
-          value={instructorsCount.toLocaleString()} 
-          icon={<UserCog className="h-3.5 w-3.5 md:h-5 md:w-5" />} 
-          color="bg-emerald-500" 
+        <UserStatCard
+          title="Instructors"
+          value={instructorsCount.toLocaleString()}
+          icon={<UserCog className="h-3.5 w-3.5 md:h-5 md:w-5" />}
+          color="bg-emerald-500"
         />
-        <UserStatCard 
-          title="New (30d)" 
-          value={newRegistersCount.toString()} 
-          isNew 
-          icon={<UserPlus className="h-3.5 w-3.5 md:h-5 md:w-5" />} 
-          color="bg-amber-500" 
+        <UserStatCard
+          title="New (30d)"
+          value={newRegistersCount.toString()}
+          isNew
+          icon={<UserPlus className="h-3.5 w-3.5 md:h-5 md:w-5" />}
+          color="bg-amber-500"
         />
-        <UserStatCard 
-          title="Suspended" 
-          value={suspendedCount.toString()} 
-          icon={<Users className="h-3.5 w-3.5 md:h-5 md:w-5" />} 
-          color="bg-red-500" 
+        <UserStatCard
+          title="Suspended"
+          value={suspendedCount.toString()}
+          icon={<Users className="h-3.5 w-3.5 md:h-5 md:w-5" />}
+          color="bg-red-500"
         />
       </div>
 
@@ -198,7 +249,10 @@ export default function UsersPageClient() {
                 />
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v as Role)}>
+                <Select
+                  value={roleFilter}
+                  onValueChange={(v) => setRoleFilter(v as Role)}
+                >
                   <SelectTrigger className="w-full sm:w-40 h-11 lg:h-10">
                     <SelectValue placeholder="All Roles" />
                   </SelectTrigger>
@@ -210,7 +264,10 @@ export default function UsersPageClient() {
                   </SelectContent>
                 </Select>
 
-                <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as Status)}>
+                <Select
+                  value={statusFilter}
+                  onValueChange={(v) => setStatusFilter(v as Status)}
+                >
                   <SelectTrigger className="w-full sm:w-40 h-11 lg:h-10">
                     <SelectValue placeholder="All Status" />
                   </SelectTrigger>
@@ -230,7 +287,11 @@ export default function UsersPageClient() {
       <Card className="border-border/50 shadow-sm overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between bg-muted/40 border-b border-border/50 py-4 px-6">
           <CardTitle className="text-base font-semibold">User List</CardTitle>
-          <Button variant="outline" size="sm" onClick={() => alert("Export feature coming soon")}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => alert("Export feature coming soon")}
+          >
             Export
           </Button>
         </CardHeader>
@@ -267,7 +328,10 @@ export default function UsersPageClient() {
                     </TableRow>
                   ) : !paginatedUsers || paginatedUsers.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="py-16 text-center text-muted-foreground text-sm">
+                      <TableCell
+                        colSpan={5}
+                        className="py-16 text-center text-muted-foreground text-sm"
+                      >
                         No users found matching your filters.
                       </TableCell>
                     </TableRow>
@@ -281,14 +345,25 @@ export default function UsersPageClient() {
                           <div className="flex items-center gap-4">
                             <div className="w-10 h-10 rounded-full bg-muted shrink-0 flex items-center justify-center overflow-hidden font-bold text-muted-foreground border border-border/50">
                               {user.avatarUrl ? (
-                                <img src={user.avatarUrl} alt={user.firstName} className="w-full h-full object-cover" />
+                                <img
+                                  src={user.avatarUrl}
+                                  alt={user.firstName}
+                                  className="w-full h-full object-cover"
+                                />
                               ) : (
-                                <span>{user.firstName?.[0]}{user.lastName?.[0]}</span>
+                                <span>
+                                  {user.firstName?.[0]}
+                                  {user.lastName?.[0]}
+                                </span>
                               )}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-foreground truncate">{user.firstName} {user.lastName}</p>
-                              <p className="text-sm text-muted-foreground truncate">{user.email}</p>
+                              <p className="text-sm font-semibold text-foreground truncate">
+                                {user.firstName} {user.lastName}
+                              </p>
+                              <p className="text-sm text-muted-foreground truncate">
+                                {user.email}
+                              </p>
                             </div>
                           </div>
                         </TableCell>
@@ -307,7 +382,7 @@ export default function UsersPageClient() {
                               "font-medium px-3 py-1 text-[10px] tracking-widest uppercase",
                               !user.isSuspended
                                 ? "bg-emerald-500/10 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/50"
-                                : "bg-red-500/10 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/50"
+                                : "bg-red-500/10 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/50",
                             )}
                           >
                             {!user.isSuspended ? "Active" : "Suspended"}
@@ -319,19 +394,56 @@ export default function UsersPageClient() {
                           </span>
                         </TableCell>
                         <TableCell className="px-6 py-4 text-right">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className={cn(
-                              !user.isSuspended
-                                ? "text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
-                                : "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-                            )}
-                            disabled={user.role === "ADMIN" || suspendMutation.isPending || unsuspendMutation.isPending}
-                            onClick={() => toggleStatus(user)}
-                          >
-                            {!user.isSuspended ? "Suspend" : "Activate"}
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-full hover:bg-muted"
+                              >
+                                <MoreVertical className="h-4 w-4 text-muted-foreground" />
+                                <span className="sr-only">Open menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              {user.role !== "ADMIN" && (
+                                <DropdownMenuItem
+                                  onClick={() => promoteToAdmin(user)}
+                                  className="text-purple-600 focus:text-purple-700 focus:bg-purple-50 dark:focus:bg-purple-950/30 cursor-pointer"
+                                  disabled={promoteUserMutation.isPending}
+                                >
+                                  <Shield className="mr-2 h-4 w-4" />
+                                  <span>Promote to Admin</span>
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                onClick={() => toggleStatus(user)}
+                                className={cn(
+                                  "cursor-pointer",
+                                  !user.isSuspended
+                                    ? "text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/30"
+                                    : "text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50 dark:focus:bg-emerald-950/30"
+                                )}
+                                disabled={
+                                  user.role === "ADMIN" ||
+                                  suspendMutation.isPending ||
+                                  unsuspendMutation.isPending
+                                }
+                              >
+                                {!user.isSuspended ? (
+                                  <>
+                                    <UserX className="mr-2 h-4 w-4" />
+                                    <span>Suspend User</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserCheck className="mr-2 h-4 w-4" />
+                                    <span>Activate User</span>
+                                  </>
+                                )}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     ))
@@ -345,7 +457,8 @@ export default function UsersPageClient() {
             <div className="text-center sm:text-left">
               Showing <span className="font-medium">{startIndex + 1}</span> to{" "}
               <span className="font-medium">{endIndex}</span> of{" "}
-              <span className="font-medium">{totalUsers.toLocaleString()}</span> users
+              <span className="font-medium">{totalUsers.toLocaleString()}</span>{" "}
+              users
             </div>
 
             {totalPages > 1 && (
@@ -355,33 +468,42 @@ export default function UsersPageClient() {
                   size="icon"
                   className="h-8 w-8"
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                  }
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
 
-                {generatePageNumbers(currentPage, totalPages).map((page, idx) => (
-                  <Button
-                    key={idx}
-                    variant={page === currentPage ? "default" : "outline"}
-                    size="icon"
-                    className={cn(
-                      "h-8 w-8",
-                      page === currentPage && "bg-orange-600 hover:bg-orange-600 text-white border-orange-600"
-                    )}
-                    disabled={page === "..."}
-                    onClick={() => typeof page === "number" && setCurrentPage(page)}
-                  >
-                    {page}
-                  </Button>
-                ))}
+                {generatePageNumbers(currentPage, totalPages).map(
+                  (page, idx) => (
+                    <Button
+                      key={idx}
+                      variant={page === currentPage ? "default" : "outline"}
+                      size="icon"
+                      className={cn(
+                        "h-8 w-8",
+                        page === currentPage &&
+                          "bg-orange-600 hover:bg-orange-600 text-white border-orange-600",
+                      )}
+                      disabled={page === "..."}
+                      onClick={() =>
+                        typeof page === "number" && setCurrentPage(page)
+                      }
+                    >
+                      {page}
+                    </Button>
+                  ),
+                )}
 
                 <Button
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                  }
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
@@ -400,29 +522,46 @@ export default function UsersPageClient() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-xl font-bold">
-              Confirm Status Change
+              {confirmModal.type === "status"
+                ? "Confirm Status Change"
+                : "Confirm Promotion to Admin"}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-muted-foreground pt-2">
-              <>
-                Are you sure you want to{" "}
-                <span
-                  className={cn(
-                    "font-bold uppercase",
-                    confirmModal.newValue === "Active"
-                      ? "text-emerald-600"
-                      : "text-red-600"
-                  )}
-                >
-                  {confirmModal.newValue === "Active"
-                    ? "Activate"
-                    : "Suspend"}
-                </span>{" "}
-                account for{" "}
-                <span className="font-bold text-foreground">
-                  {confirmModal.user?.firstName} {confirmModal.user?.lastName}
-                </span>
-                ?
-              </>
+              {confirmModal.type === "status" ? (
+                <>
+                  Are you sure you want to{" "}
+                  <span
+                    className={cn(
+                      "font-bold uppercase",
+                      confirmModal.newValue === "Active"
+                        ? "text-emerald-600"
+                        : "text-red-600",
+                    )}
+                  >
+                    {confirmModal.newValue === "Active"
+                      ? "Activate"
+                      : "Suspend"}
+                  </span>{" "}
+                  account for{" "}
+                  <span className="font-bold text-foreground">
+                    {confirmModal.user?.firstName} {confirmModal.user?.lastName}
+                  </span>
+                  ?
+                </>
+              ) : (
+                <>
+                  Are you sure you want to promote{" "}
+                  <span className="font-bold text-foreground">
+                    {confirmModal.user?.firstName} {confirmModal.user?.lastName}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-bold uppercase text-purple-600">
+                    Admin
+                  </span>
+                  ? This will grant them full access to all admin-level
+                  endpoints and dashboard capabilities.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-6">
@@ -434,10 +573,19 @@ export default function UsersPageClient() {
                 confirmModal.type === "status" &&
                   confirmModal.newValue === "Suspended"
                   ? "bg-red-600 hover:bg-red-700 text-white"
-                  : "bg-primary hover:bg-primary/90"
+                  : confirmModal.type === "promote"
+                    ? "bg-purple-600 hover:bg-purple-700 text-white"
+                    : "bg-primary hover:bg-primary/90",
               )}
+              disabled={
+                promoteUserMutation.isPending ||
+                suspendMutation.isPending ||
+                unsuspendMutation.isPending
+              }
             >
-              Confirm Changes
+              {confirmModal.type === "promote"
+                ? "Promote to Admin"
+                : "Confirm Changes"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -464,44 +612,59 @@ function UserStatCard({
   return (
     <Card className="pt-3 md:pt-6 border-border/50 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow bg-card text-card-foreground">
       <CardHeader className="flex flex-row items-center justify-between pb-1 md:pb-2 z-10 relative px-4 md:px-6">
-        <CardTitle className="text-[10px] md:text-sm font-medium text-muted-foreground uppercase tracking-wider">{title}</CardTitle>
+        <CardTitle className="text-[10px] md:text-sm font-medium text-muted-foreground uppercase tracking-wider">
+          {title}
+        </CardTitle>
       </CardHeader>
       <CardContent className="z-10 relative px-4 md:px-6 pb-4 md:pb-6">
         <div className="text-xl md:text-2xl font-bold">{value}</div>
         {change && (
-          <p className={cn(
-            "text-[10px] md:text-xs font-medium mt-1 flex items-center",
-            isNew 
-              ? "text-amber-600 dark:text-amber-400" 
-              : change.startsWith("-") 
-                ? "text-red-600 dark:text-red-400" 
-                : "text-emerald-600 dark:text-emerald-400"
-          )}>
+          <p
+            className={cn(
+              "text-[10px] md:text-xs font-medium mt-1 flex items-center",
+              isNew
+                ? "text-amber-600 dark:text-amber-400"
+                : change.startsWith("-")
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-emerald-600 dark:text-emerald-400",
+            )}
+          >
             {isNew ? null : change.startsWith("-") ? (
               <TrendingDown className="h-3 w-3 mr-1" />
             ) : (
               <TrendingUp className="h-3 w-3 mr-1" />
             )}
             {change.replace("-", "").replace("+", "")}
-            <span className="hidden sm:inline ml-1 text-muted-foreground/70">vs last month</span>
+            <span className="hidden sm:inline ml-1 text-muted-foreground/70">
+              vs last month
+            </span>
           </p>
         )}
       </CardContent>
-      <div className={`absolute right-3 md:right-6 top-3 md:top-6 p-1.5 md:p-3 text-white ${color} rounded-md md:rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}>
+      <div
+        className={`absolute right-3 md:right-6 top-3 md:top-6 p-1.5 md:p-3 text-white ${color} rounded-md md:rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}
+      >
         {icon}
       </div>
     </Card>
   );
 }
 
-function generatePageNumbers(current: number, total: number): (number | string)[] {
+function generatePageNumbers(
+  current: number,
+  total: number,
+): (number | string)[] {
   const delta = 2;
   const range: number[] = [];
   const rangeWithDots: (number | string)[] = [];
   let l: number | undefined;
 
   for (let i = 1; i <= total; i++) {
-    if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+    if (
+      i === 1 ||
+      i === total ||
+      (i >= current - delta && i <= current + delta)
+    ) {
       range.push(i);
     }
   }

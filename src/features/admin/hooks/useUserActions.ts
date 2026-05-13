@@ -31,3 +31,20 @@ export const useUnsuspendUser = () => {
     },
   });
 };
+
+export const usePromoteUserToAdmin = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => AdminService.promoteUserToAdmin(id),
+    onSuccess: (data) => {
+      toast.success(data?.message || "User promoted to admin successfully");
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message || "Failed to promote user to admin",
+      );
+    },
+  });
+};
