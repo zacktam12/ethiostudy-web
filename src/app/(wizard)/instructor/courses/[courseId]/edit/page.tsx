@@ -75,11 +75,6 @@ export default function EditCoursePage() {
       typeof course.category === "object"
         ? course.category?.id
         : course.categoryId || course.category || "",
-    language: Array.isArray(course.language)
-      ? course.language
-      : course.language
-        ? [course.language]
-        : [],
     educationalLevel: normalizeEducationLevel(course.educationalLevel),
     gradeLevel: course.gradeLevel || "",
     description: course.description || "",

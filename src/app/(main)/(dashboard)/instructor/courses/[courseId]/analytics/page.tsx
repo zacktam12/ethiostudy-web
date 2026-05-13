@@ -458,7 +458,7 @@ export default function CourseAnalyticsPage() {
               <div className="space-y-4">
                 {reviews.length > 0 ? (
                   <>
-                    {reviews.map((review) => (
+                    {reviews.map((review: any) => (
                       <div key={review.id} className="flex gap-4 p-5 rounded-2xl bg-muted/20 hover:bg-muted/40 transition-all border border-transparent hover:border-border/50 group">
                         <Avatar className="h-11 w-11 border border-border/50 shadow-sm group-hover:scale-105 transition-transform">
                           <AvatarImage src={getAvatarUrl(review.student.avatarUrl)} alt={review.student.name} />

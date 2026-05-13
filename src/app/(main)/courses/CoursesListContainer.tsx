@@ -101,7 +101,6 @@ export default function CoursesListContainer() {
           ? Number(course.discount_price)
           : undefined,
     currency: course.currency,
-    isPremium: course.isPremium ?? course.price > 0,
     isBestseller:
       course.isBestseller ??
       (course.rating >= 4.0 &&

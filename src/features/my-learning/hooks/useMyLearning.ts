@@ -92,7 +92,6 @@ export function useMyLearning() {
             // Extra mock fields to satisfy EnrolledCourse extends Course
             learningObjectives: courseData.learningOutcomes || [],
             lastUpdated: courseData.updatedAt || new Date().toISOString(),
-            language: courseData.language || ["English"],
             curriculum: [],
           } as EnrolledCourse;
         });

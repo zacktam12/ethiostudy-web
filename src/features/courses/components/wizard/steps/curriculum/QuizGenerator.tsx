@@ -34,7 +34,6 @@ export function QuizGenerator({ sectionIndex, onGenerate }: QuizGeneratorProps) 
             const questions = await CourseService.generateQuizFromDocument(file, {
                 count: numQuestions[0],
                 difficulty,
-                language
             });
             setGeneratedQuestions(questions);
             toast.success("Questions generated! Please review.");

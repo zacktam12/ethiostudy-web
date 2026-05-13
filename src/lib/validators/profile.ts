@@ -7,7 +7,6 @@ export const profileSchema = z.object({
   
   country: z.string().optional(),
   state: z.string().optional(),
-  language: z.string().optional(),
   
   email: z.string().email(), 
   phoneNumber: z.string().optional(),
