@@ -95,13 +95,11 @@ export interface Course {
   price: number;
   discountPrice?: number;
   isBestseller?: boolean;
-  isPremium?: boolean;
   category: string;
   level: string;
   description: string;
   learningObjectives: string[];
   lastUpdated: string;
-  language: string;
   curriculum: CurriculumSection[];
   reviews?: Review[];
 }
@@ -144,7 +142,6 @@ export const MOCK_COURSES: Course[] = [
       "Learn professional developer best practices",
     ],
     lastUpdated: "10/2023",
-    language: "English",
     curriculum: [
       {
         id: "s1",
@@ -282,7 +279,6 @@ export const MOCK_COURSES: Course[] = [
     ratingCount: 8900,
     price: 129.99,
     discountPrice: 24.99,
-    isPremium: true,
     category: "Data Science",
     level: "Intermediate",
     description:
@@ -295,7 +291,6 @@ export const MOCK_COURSES: Course[] = [
       "Use Machine Learning for personal purpose",
     ],
     lastUpdated: "11/2023",
-    language: "English",
     curriculum: [
       {
         id: "s1",
@@ -351,7 +346,6 @@ export const MOCK_COURSES: Course[] = [
       "Work from home as a freelance marketer",
     ],
     lastUpdated: "09/2023",
-    language: "English",
     curriculum: [],
   },
   {
@@ -377,13 +371,11 @@ export const MOCK_COURSES: Course[] = [
     ratingCount: 3200,
     price: 49.99,
     discountPrice: 49.99,
-    isPremium: true,
     category: "Finance",
     level: "Beginner",
     description: "A complete guide to financial analysis.",
     learningObjectives: ["Understand Balance Sheets", "Analyze Cash Flows"],
     lastUpdated: "08/2023",
-    language: "English",
     curriculum: [],
   },
   {
@@ -416,7 +408,6 @@ export const MOCK_COURSES: Course[] = [
       "Take better photos today with this complete photography course.",
     learningObjectives: ["Master your camera", "Edit photos like a pro"],
     lastUpdated: "07/2023",
-    language: "English",
     curriculum: [],
   },
   {
@@ -447,7 +438,6 @@ export const MOCK_COURSES: Course[] = [
     description: "Learn iOS Development from scratch.",
     learningObjectives: ["Build iOS apps", "Master Swift"],
     lastUpdated: "12/2023",
-    language: "English",
     curriculum: [],
   },
   {
@@ -479,7 +469,6 @@ export const MOCK_COURSES: Course[] = [
     description: "Learn graphic design principles.",
     learningObjectives: ["Photoshop", "Illustrator"],
     lastUpdated: "06/2023",
-    language: "English",
     curriculum: [],
   },
   {
@@ -510,7 +499,6 @@ export const MOCK_COURSES: Course[] = [
     description: "Master Excel.",
     learningObjectives: ["Formulas", "Pivot Tables"],
     lastUpdated: "05/2023",
-    language: "English",
     curriculum: [],
   },
 ];

@@ -18,7 +18,7 @@ export default function CoursePathways() {
       name: c.name,
       slug: c.slug,
     })),
-  ].slice(0, 6); 
+  ].slice(0, 6);
 
   const { data: coursesData, isLoading } = useCourses({
     limit: 8,
@@ -51,7 +51,6 @@ export default function CoursePathways() {
           ? Number(course.discount_price)
           : undefined,
     currency: course.currency || "ETB",
-    isPremium: course.isPremium ?? course.price > 0,
     isBestseller:
       course.isBestseller ??
       ((course.rating || 0) >= 4.0 &&
@@ -68,7 +67,6 @@ export default function CoursePathways() {
   return (
     <div className="py-20 md:py-28 bg-background border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-primary uppercase mb-3 bg-primary/10 px-3 py-1.5 rounded-full">
@@ -78,7 +76,7 @@ export default function CoursePathways() {
               Featured Courses
             </h2>
           </div>
-          
+
           <Link
             href="/courses"
             className="hidden md:inline-flex items-center text-sm font-bold text-primary hover:text-primary/80 transition-colors group"
@@ -94,8 +92,8 @@ export default function CoursePathways() {
               key={cat.id}
               onClick={() => setActiveCategory(cat.slug)}
               className={`pb-4 text-sm font-bold tracking-wide transition-colors border-b-2 -mb-[1px] ${
-                activeCategory === cat.slug 
-                  ? "text-foreground border-primary" 
+                activeCategory === cat.slug
+                  ? "text-foreground border-primary"
                   : "text-muted-foreground border-transparent hover:text-foreground"
               }`}
             >

@@ -25,7 +25,6 @@ export const CourseService = {
     formData.append("currency", data.currency);
     formData.append("isPublished", String(data.isPublished));
 
-    data.language.forEach((lang) => formData.append("language", lang));
     data.objectives.forEach((obj) => formData.append("learningOutcomes", obj));
     if (data.requirements && data.requirements.length > 0) {
       const validRequirements = data.requirements.filter(
@@ -80,9 +79,6 @@ export const CourseService = {
     if (data.isPublished !== undefined)
       formData.append("isPublished", String(data.isPublished));
 
-    if (data.language) {
-      data.language.forEach((lang) => formData.append("language", lang));
-    }
     if (data.objectives) {
       data.objectives.forEach((obj) =>
         formData.append("learningOutcomes", obj),
@@ -298,14 +294,13 @@ export const CourseService = {
 
   generateQuizFromDocument: async (
     file: File,
-    options?: { count: number; difficulty: string; language: string },
+    options?: { count: number; difficulty: string },
   ): Promise<any[]> => {
     const formData = new FormData();
     formData.append("file", file);
     if (options) {
       formData.append("count", options.count.toString());
       formData.append("difficulty", options.difficulty);
-      formData.append("language", options.language);
     }
 
     // In a real application, you would send this to the backend:

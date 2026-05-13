@@ -98,7 +98,6 @@ export interface Course {
   teacher: Teacher;
   categoryId?: string;
   category: Category;
-  language?: string | string[];
   welcomeMessage?: string;
   congratulationsMessage?: string;
   sections: Section[];
