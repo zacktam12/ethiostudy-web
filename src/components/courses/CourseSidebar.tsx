@@ -61,7 +61,7 @@ export function CourseSidebar({
   const { isAuthenticated } = useAuth();
   const initializePayment = useInitializePayment();
   const enrollMutation = useEnrollCourse();
-  const { data: enrollmentData, isLoading: isCheckingEnrollment } =
+  const { data: enrollmentData, isLoading: isCheckingEnrollment, refetch: refetchEnrollment } =
     useEnrollmentStatus(course.id);
   const { isInCart } = useCart();
   const addToCartMutation = useAddToCart();
@@ -75,7 +75,9 @@ export function CourseSidebar({
     : 0;
 
   // Check if user is already enrolled
-  const isEnrolled = enrollmentData?.data?.isEnrolled || false;
+  const isEnrolled = enrollmentData?.data?.enrolled || false;
+  const enrollmentStatus = enrollmentData?.data?.status || null;
+  const isPendingPayment = enrollmentStatus === "pending_payment";
 
   useEffect(() => {
     setMounted(true);
@@ -162,7 +164,7 @@ export function CourseSidebar({
         </div>
 
         <div className="px-4 flex flex-col gap-4">
-          {!isEnrolled && course.price > 0 && (
+          {!isEnrolled && !isPendingPayment && course.price > 0 && (
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <span className="text-3xl font-black text-foreground">
@@ -252,10 +254,26 @@ export function CourseSidebar({
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Checking...
           </Button>
-        ) : isEnrolled ? (
+        ) : isEnrolled && enrollmentStatus === 'active' ? (
           <Button className="w-full h-11 text-sm font-bold rounded-xl" asChild>
             <Link href={`/learn/${course.id}`}>Start Learning</Link>
           </Button>
+        ) : isPendingPayment ? (
+          <div className="space-y-2">
+             <Button className="w-full h-11 text-sm font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white" disabled>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Processing...
+             </Button>
+             <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full h-9 text-[10px] font-bold uppercase tracking-wider border-amber-200 text-amber-700 hover:bg-amber-50"
+                onClick={() => initializePayment.mutate({ courseId: course.id })}
+                disabled={initializePayment.isPending}
+             >
+                Retry Payment
+             </Button>
+          </div>
         ) : course.price > 0 ? (
           <Button
             className="w-full h-11 text-sm font-bold rounded-xl"
@@ -385,7 +403,7 @@ export function CourseSidebar({
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Checking...
               </Button>
-            ) : isEnrolled ? (
+            ) : isEnrolled && enrollmentStatus === 'active' ? (
               <Button
                 className="w-full h-12 text-md font-bold"
                 size="lg"
@@ -396,6 +414,36 @@ export function CourseSidebar({
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
+            ) : isPendingPayment ? (
+               <div className="space-y-4">
+                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col items-center text-center gap-2">
+                     <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+                     <h4 className="font-bold text-amber-900 text-sm">Payment Processing</h4>
+                     <p className="text-xs text-amber-700">
+                        We're verifying your transaction with Chapa. This page will update automatically once confirmed.
+                     </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button 
+                      variant="outline"
+                      className="h-12 font-bold border-amber-200 text-amber-700 hover:bg-amber-50"
+                      onClick={() => refetchEnrollment()}
+                    >
+                      Refresh
+                    </Button>
+                    <Button 
+                      className="h-12 font-bold bg-amber-500 hover:bg-amber-600 text-white"
+                      onClick={() => initializePayment.mutate({ courseId: course.id })}
+                      disabled={initializePayment.isPending}
+                    >
+                      {initializePayment.isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        "Retry"
+                      )}
+                    </Button>
+                  </div>
+               </div>
             ) : course.price > 0 ? (
               <div className="flex flex-col gap-3">
                 <Button

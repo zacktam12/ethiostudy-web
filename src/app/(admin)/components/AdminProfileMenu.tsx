@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Settings, HelpCircle } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -85,10 +85,6 @@ export default function AdminProfileMenu({
             asChild
             className="cursor-pointer hover:bg-muted focus:bg-muted"
           >
-            <Link href="/admin/help">
-              <HelpCircle className="mr-2 h-4 w-4" />
-              <span>Help and Support</span>
-            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

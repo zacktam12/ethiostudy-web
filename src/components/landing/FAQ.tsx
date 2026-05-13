@@ -32,7 +32,6 @@ export default function FAQ() {
       <div className="w-full max-w-7xl mx-auto px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-start">
           
-          {/* Left Text Column */}
           <div className="lg:sticky lg:top-24">
             <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase mb-4">
               <span className="w-6 h-[1px] bg-border"></span>
@@ -54,14 +53,15 @@ export default function FAQ() {
               <div>
                 <h4 className="font-bold text-foreground">Still have questions?</h4>
                 <p className="text-sm text-muted-foreground mb-2">We're happy to help.</p>
-                <Link href="/contact" className="text-sm font-bold text-primary hover:underline">
+                <a
+                  href="mailto:support@ethiostudy.com"
+                  className="text-sm font-bold text-primary hover:underline"
+                >
                   Contact Support &rarr;
-                </Link>
+                </a>
               </div>
             </div>
           </div>
-
-          {/* Right Accordion Column */}
           <div className="w-full">
             <Accordion type="single" collapsible className="w-full space-y-4">
               {faqs.map((faq, index) => (

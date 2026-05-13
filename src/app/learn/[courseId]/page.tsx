@@ -24,6 +24,7 @@ import { useDeleteRating } from "@/features/ratings/hooks/useDeleteRating";
 import { useMyRating } from "@/features/ratings/hooks/useMyRating";
 import { LearningService } from "@/services/learning.service";
 import { useQuizAttemptsByQuizIds } from "@/features/learning/hooks/useQuizAttemptsByQuizIds";
+import { useInitializePayment } from "@/features/payments/hooks/useInitializePayment";
 import CourseRatingModal from "@/features/learning/components/CourseRatingModal";
 import {
   AlertDialog,
@@ -62,13 +63,14 @@ export default function LearnPage() {
     useLearningSections(courseId);
   const { mutate: markComplete, isPending: isMarkingComplete } =
     useMarkLessonComplete();
-  const { data: enrollmentStatus, isLoading: isEnrollmentLoading } =
+  const { data: enrollmentStatus, isLoading: isEnrollmentLoading, refetch: refetchStatus } =
     useEnrollmentStatus(courseId);
+  const initializePayment = useInitializePayment();
 
-  const enrollment = enrollmentStatus?.data?.enrollment;
-  const enrollmentId = enrollment?.id;
-  const isEnrolled = enrollmentStatus?.data?.isEnrolled;
-  const status = enrollmentStatus?.data?.status;
+  const enrollment = enrollmentStatus?.data;
+  const enrollmentId = enrollment?.id || enrollment?.enrollmentId;
+  const isEnrolled = enrollment?.enrolled;
+  const status = enrollment?.status;
 
   const { data: progressData, isLoading: isProgressLoading } =
     useEnrollmentProgress(enrollmentId, !!enrollmentId);
@@ -565,12 +567,34 @@ export default function LearnPage() {
               ? "Your payment is currently being processed. You will gain access to the course content as soon as it is approved."
               : "You are not actively enrolled in this course. Please enroll to access the learning materials."}
           </p>
-          <button
-            onClick={() => router.push(`/courses/${courseId}`)}
-            className="px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
-          >
-            Go to Course Details
-          </button>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            {isPending && (
+              <button
+                onClick={() => initializePayment.mutate({ courseId })}
+                disabled={initializePayment.isPending}
+                className="px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 order-first sm:order-none"
+              >
+                {initializePayment.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  "Retry Payment"
+                )}
+              </button>
+            )}
+            <button
+              onClick={() => refetchStatus()}
+              className="px-6 py-3 bg-amber-500 text-white rounded-lg font-medium hover:bg-amber-600 transition-colors flex items-center justify-center gap-2"
+            >
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Refresh Status
+            </button>
+            <button
+              onClick={() => router.push(`/courses/${courseId}`)}
+              className="px-6 py-3 bg-muted text-muted-foreground rounded-lg font-medium hover:bg-muted/80 transition-colors"
+            >
+              Go to Course Details
+            </button>
+          </div>
         </div>
       </div>
     );

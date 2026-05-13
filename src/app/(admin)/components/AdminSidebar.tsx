@@ -63,7 +63,6 @@ export default function AdminSidebar() {
   const bottomNavItems: NavItem[] = [
     { title: "Notifications", href: "/admin/notifications", icon: Bell, badge: unreadCount > 0 ? unreadCount : undefined, badgeColor: "bg-primary text-primary-foreground" },
     { title: "Profile", href: "/admin/profile", icon: User },
-    { title: "Settings", href: "/admin/settings", icon: Settings },
   ];
 
   const isActive = (href: string) => pathname?.startsWith(href);

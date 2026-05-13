@@ -192,7 +192,7 @@ function StudentMenu({
             asChild
             className="cursor-pointer hover:bg-muted focus:bg-muted"
           >
-            <Link href="/help">
+            <Link href="/help-center">
               <HelpCircle className="mr-2 h-4 w-4" />
               <span>Help and Support</span>
             </Link>
@@ -325,19 +325,7 @@ function InstructorMenu({
             asChild
             className="cursor-pointer hover:bg-muted focus:bg-muted"
           >
-            <Link href="/instructor/profile">
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Edit profile</span>
-            </Link>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem
-            asChild
-            className="cursor-pointer hover:bg-muted focus:bg-muted"
-          >
-            <Link href="/help">
+            <Link href="/help-center">
               <HelpCircle className="mr-2 h-4 w-4" />
               <span>Help and Support</span>
             </Link>

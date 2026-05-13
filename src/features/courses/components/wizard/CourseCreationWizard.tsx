@@ -83,7 +83,6 @@ export function CourseCreationWizard({
   const router = useRouter();
   const [createdCourseId, setCreatedCourseId] = useState<string | null>(null);
 
-  // Use either the prop id (edit mode) or the locally created id (create flow)
   const activeCourseId = courseId || createdCourseId;
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -144,7 +143,6 @@ export function CourseCreationWizard({
         "category",
         "educationalLevel",
         "gradeLevel",
-        "language",
       ];
     if (step === 1) return ["description", "thumbnail", "promoVideo"];
     if (step === 2) return ["objectives", "requirements"];
@@ -179,15 +177,13 @@ export function CourseCreationWizard({
         setIsSaving(false);
         setLastSaved(new Date());
       } else if (activeCourseId && isDirty) {
-        // Auto-save on every step transition if we have a course ID AND changes
         setIsSaving(true);
         try {
           await updateCourse({ id: activeCourseId, data: getValues() });
           setLastSaved(new Date());
-          methods.reset(getValues()); // Reset dirty state after successful save
+          methods.reset(getValues()); 
         } catch (error) {
           console.error("Failed to auto-save", error);
-          // We still allow moving to the next step, but we log the error
         }
         setIsSaving(false);
       }
@@ -205,7 +201,7 @@ export function CourseCreationWizard({
         const currentValues = getValues();
         await updateCourse({ id: activeCourseId, data: currentValues });
         toast.success("Changes saved successfully");
-        methods.reset(currentValues); // Reset form state to mark as not dirty
+        methods.reset(currentValues);
         setLastSaved(new Date());
       } catch (error) {
         console.error("Failed to save", error);
@@ -508,7 +504,6 @@ export function CourseCreationWizard({
               </Button>
             )}
 
-            {/* Only show "Save Draft" if the course is NOT published yet AND we are in create mode (in update mode, we have Save Changes) */}
             {currentStep >= 3 &&
               !methods.watch("isPublished") &&
               mode === "create" && (

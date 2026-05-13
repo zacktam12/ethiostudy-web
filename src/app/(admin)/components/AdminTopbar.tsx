@@ -12,7 +12,7 @@ import {
     Book, 
     Activity, 
     DollarSign, 
-    Bell, 
+    Bell,
     User, 
     Settings, 
     LogOut, 
@@ -158,18 +158,11 @@ export default function AdminTopBar() {
                                     </div>
                                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
                                 </Link>
-                                <Link href="/admin/settings" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors">
-                                    <div className="flex items-center gap-3">
-                                        <Settings className="h-5 w-5 text-muted-foreground" />
-                                        <span>System settings</span>
-                                    </div>
-                                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                                </Link>
+                                
                             </div>
                         </>
                     )}
 
-                    {/* Persistent Bottom Actions */}
                     <div className="mt-auto">
                         <div className="p-4 border-t bg-muted/5">
                             <button 

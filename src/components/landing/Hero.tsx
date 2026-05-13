@@ -3,8 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, GraduationCap, BookOpen, Monitor } from "lucide-react";
+import { usePlatformStats } from "@/features/public/hooks/usePlatformStats";
 
 export default function Hero() {
+    const { data: statsData, isLoading } = usePlatformStats();
+  
   return (
     <div className="relative font-sans bg-background">
       <section className="relative overflow-hidden bg-course-hero-bg flex flex-col md:block min-h-[100dvh] md:min-h-[700px]">
@@ -47,16 +50,15 @@ export default function Hero() {
               </Link>
             </div>
             <div className="mt-12 text-sm text-course-hero-subtext flex flex-wrap gap-x-4 gap-y-2">
-              <span><strong className="text-course-hero-text font-semibold">10,000+</strong> students</span>
+              <span><strong className="text-course-hero-text font-semibold">{statsData?.activeStudents}+</strong> students</span>
               <span className="hidden sm:inline">•</span>
-              <span><strong className="text-course-hero-text font-semibold">150+</strong> courses</span>
+              <span><strong className="text-course-hero-text font-semibold">{statsData?.professionalsUpskilled}+</strong> courses</span>
               <span className="hidden sm:inline">•</span>
               <span><strong className="text-course-hero-text font-semibold">4.8★</strong> rating</span>
             </div>
           </div>
         </div>
 
-        {/* Feature Cards - Flow normally on mobile, absolute on desktop */}
         <div className="w-full z-20 relative md:absolute md:bottom-0 md:left-0 border-t border-border/10 md:border-none bg-card/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none">
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 divide-border/20 md:divide-none">
             

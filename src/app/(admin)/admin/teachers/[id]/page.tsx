@@ -121,22 +121,6 @@ export default function AdminTeacherPage({ params }: AdminTeacherPageProps) {
             <aside className="w-full md:w-64 lg:w-72 shrink-0">
               <div className="md:sticky md:top-24">
                 <TeacherSidebar teacher={teacher} />
-                
-                {/* Admin Actions placeholder */}
-                <div className="mt-8 p-4 rounded-xl border border-dashed border-border/60 bg-muted/20">
-                   <h3 className="text-sm font-bold mb-3">Admin Controls</h3>
-                   <div className="space-y-2">
-                      <Button variant="outline" size="sm" className="w-full justify-start h-9" disabled>
-                        Verify Instructor
-                      </Button>
-                      <Button variant="outline" size="sm" className="w-full justify-start h-9 text-red-600 hover:text-red-700 hover:bg-red-50" disabled>
-                        Deactivate Account
-                      </Button>
-                   </div>
-                   <p className="text-[10px] text-muted-foreground mt-3 italic text-center">
-                     Full admin controls coming soon
-                   </p>
-                </div>
               </div>
             </aside>
           </div>
