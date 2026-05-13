@@ -11,6 +11,8 @@ import {
 } from "@/components/dashboard/ResumeCourseCard";
 import { CourseProgressCard } from "@/components/dashboard/CourseProgressCard";
 import { CourseCard, CourseCardProps } from "@/components/dashboard/CourseCard";
+import { RecommendedCourseCard } from "@/components/dashboard/RecommendedCourseCard";
+import { TrendingCourseCard } from "@/components/dashboard/TrendingCourseCard";
 import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -235,11 +237,11 @@ export default function StudentDashboardPage() {
                   View All <span className="ml-1">›</span>
                 </Link>
               </div>
-              <div className="flex md:grid overflow-x-auto md:overflow-visible gap-4 md:gap-6 pb-6 md:pb-0 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth md:grid-cols-2 lg:grid-cols-3">
+              <div className="flex md:grid overflow-x-auto md:overflow-visible gap-4 md:gap-6 pb-6 md:pb-0 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth md:grid-cols-2 lg:grid-cols-4">
                 {completedCourses.slice(0, 3).map((course) => (
                   <div
                     key={course.id}
-                    className="min-w-[320px] md:min-w-0 flex-shrink-0"
+                    className="min-w-[280px] md:min-w-0 flex-shrink-0"
                   >
                     <CourseProgressCard course={course} />
                   </div>
@@ -276,11 +278,11 @@ export default function StudentDashboardPage() {
                 View All <span className="ml-1">›</span>
               </Link>
             </div>
-            <div className="flex md:grid overflow-x-auto md:overflow-visible gap-4 md:gap-6 pb-6 md:pb-0 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth md:grid-cols-2 lg:grid-cols-3">
+            <div className="flex md:grid overflow-x-auto md:overflow-visible gap-4 md:gap-6 pb-6 md:pb-0 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth md:grid-cols-2 lg:grid-cols-4">
               {activeCourses.slice(0, 3).map((course) => (
                 <div
                   key={course.id}
-                  className="min-w-[320px] md:min-w-0 flex-shrink-0"
+                  className="min-w-[280px] md:min-w-0 flex-shrink-0"
                 >
                   <CourseProgressCard key={course.id} course={course} />
                 </div>
