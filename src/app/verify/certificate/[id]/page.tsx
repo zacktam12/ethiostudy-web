@@ -74,68 +74,117 @@ export default function CertificateVerificationPage() {
             </CardContent>
           </Card>
         ) : data ? (
-          <Card className="border-green-100 shadow-xl overflow-hidden">
-            <div className="bg-green-600 h-2 w-full"></div>
-            <CardHeader className="text-center pb-2">
-              <div className="flex justify-center mb-4">
-                <div className="bg-green-100 p-3 rounded-full">
-                  <CheckCircle2 className="h-8 w-8 text-green-600" />
-                </div>
-              </div>
-              <CardTitle className="text-2xl font-bold text-gray-900">Verified Certificate</CardTitle>
-              <CardDescription>This certificate is authentic and was issued by Ethio Study</CardDescription>
-            </CardHeader>
-
-            <CardContent className="pt-6">
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="flex items-start gap-3">
-                    <User className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Recipient</p>
-                      <p className="text-lg font-semibold text-gray-900">{data.studentName}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <BookOpen className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Course</p>
-                      <p className="text-lg font-semibold text-gray-900">{data.courseName}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Issue Date</p>
-                      <p className="text-lg font-semibold text-gray-900">{data.completionDate}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Award className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Certificate ID</p>
-                      <p className="text-lg font-mono text-gray-900">{data.certificateId}</p>
-                    </div>
+          <div className="space-y-6">
+            <Card className="border-green-100 shadow-xl overflow-hidden">
+              <div className="bg-green-600 h-2 w-full"></div>
+              <CardHeader className="text-center pb-2">
+                <div className="flex justify-center mb-4">
+                  <div className="bg-green-100 p-3 rounded-full">
+                    <CheckCircle2 className="h-8 w-8 text-green-600" />
                   </div>
                 </div>
+                <CardTitle className="text-2xl font-bold text-gray-900">Verified Certificate</CardTitle>
+                <CardDescription>This certificate is authentic and was issued by Ethio Study</CardDescription>
+              </CardHeader>
 
-                <div className="mt-8 pt-8 border-t border-gray-100 flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button asChild className="gap-2">
-                    <a href={data.certificateUrl} target="_blank" rel="noopener noreferrer">
-                      <Download className="h-4 w-4" />
-                      Download Certificate
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline">
-                    <Link href="/courses">Browse More Courses</Link>
-                  </Button>
+              <CardContent className="pt-6">
+                {/* Visual Certificate Preview (Mock) */}
+                <div className="mb-8 flex justify-center">
+                  <div className="relative w-full max-w-[500px] aspect-[1.414/1] bg-[#fdfbf7] shadow-lg border p-6 flex flex-col items-center justify-center text-center overflow-hidden rounded-sm">
+                    {/* Decorative Borders */}
+                    <div className="absolute inset-2 border-[0.5px] border-gray-800 opacity-20"></div>
+                    <div className="absolute inset-3 border-[1px] border-[#c41e3a] opacity-30"></div>
+
+                    <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-800 mb-1">
+                      Certificate
+                    </div>
+                    <div className="text-[6px] uppercase tracking-widest text-gray-500 mb-4">
+                      of Completion
+                    </div>
+
+                    <div className="text-[6px] italic text-gray-400 mb-2">
+                      THIS IS PROUDLY PRESENTED TO
+                    </div>
+                    <div className="text-[20px] font-serif italic text-[#c41e3a] mb-2 leading-none">
+                      {data.studentName}
+                    </div>
+
+                    <div className="w-24 border-b border-gray-100 my-2"></div>
+
+                    <div className="text-[5px] uppercase text-gray-400 mb-1">
+                      FOR SUCCESSFULLY COMPLETING THE COURSE
+                    </div>
+                    <div className="text-[12px] font-bold uppercase text-gray-800 line-clamp-2 px-6">
+                      {data.courseName}
+                    </div>
+
+                    <div className="mt-auto w-full flex flex-col items-center pb-2">
+                      <div className="text-[6px] text-gray-400 uppercase mb-1 tracking-widest">
+                        Official Signature
+                      </div>
+                      {/* Compact SVG Scribble */}
+                      <svg className="w-16 h-6 mb-1 text-[#003366] opacity-90" viewBox="0 0 100 40" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                        <path d="M10 25C15 5 25 5 30 20C35 35 45 10 55 15C65 20 70 35 90 25" />
+                        <path d="M5 32C35 28 65 35 95 30" />
+                      </svg>
+                      <div className="w-32 border-b-[1px] border-gray-300 mb-1"></div>
+                      <div className="text-[6px] text-gray-400 uppercase tracking-widest">
+                        Authorized Certification Board
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="flex items-start gap-3">
+                      <User className="h-5 w-5 text-gray-400 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Recipient</p>
+                        <p className="text-lg font-semibold text-gray-900">{data.studentName}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <BookOpen className="h-5 w-5 text-gray-400 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Course</p>
+                        <p className="text-lg font-semibold text-gray-900">{data.courseName}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <Calendar className="h-5 w-5 text-gray-400 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Issue Date</p>
+                        <p className="text-lg font-semibold text-gray-900">{data.completionDate}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <Award className="h-5 w-5 text-gray-400 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Certificate ID</p>
+                        <p className="text-lg font-mono text-gray-900">{data.certificateId}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-8 border-t border-gray-100 flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button asChild className="gap-2">
+                      <a href={data.certificateUrl} target="_blank" rel="noopener noreferrer">
+                        <Download className="h-4 w-4" />
+                        Download PDF
+                      </a>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href="/courses">Browse More Courses</Link>
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         ) : null}
         
         <div className="mt-12 text-center text-sm text-gray-500">
