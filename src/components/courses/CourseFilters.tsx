@@ -89,16 +89,6 @@ export function CourseFilters({ totalResults }: { totalResults: number }) {
                     <DropdownMenuItem onClick={() => handleFilterChange("sort", "price-desc")}>Price: High to Low</DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
-
-            <div className="flex items-center border rounded-md ml-4 border-border">
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-none rounded-l-md bg-muted">
-                    <LayoutGrid className="h-4 w-4" />
-                </Button>
-                <Separator orientation="vertical" className="h-9" />
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-none rounded-r-md">
-                    <List className="h-4 w-4 text-muted-foreground" />
-                </Button>
-            </div>
         </div>
       </div>
 

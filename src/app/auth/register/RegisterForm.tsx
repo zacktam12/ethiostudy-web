@@ -28,23 +28,37 @@ const formSchema = z
       .min(2, {
         message: "First name must be at least 2 characters.",
       })
-      .regex(/^[^0-9]*$/, {
-        message: "First name should not contain numbers.",
+      .regex(/^[a-zA-Z]+$/, {
+        message: "First name should only contain letters.",
       }),
     lastName: z
       .string()
       .min(2, {
         message: "Last name must be at least 2 characters.",
       })
-      .regex(/^[^0-9]*$/, {
-        message: "Last name should not contain numbers.",
+      .regex(/^[a-zA-Z]+$/, {
+        message: "Last name should only contain letters.",
       }),
     email: z.string().email({
       message: "Please enter a valid email address.",
     }),
-    password: z.string().min(8, {
-      message: "Password must be at least 8 characters.",
-    }),
+    password: z
+      .string()
+      .min(8, {
+        message: "Password must be at least 8 characters.",
+      })
+      .regex(/[A-Z]/, {
+        message: "Password must contain at least one uppercase letter.",
+      })
+      .regex(/[a-z]/, {
+        message: "Password must contain at least one lowercase letter.",
+      })
+      .regex(/[0-9]/, {
+        message: "Password must contain at least one number.",
+      })
+      .regex(/[^a-zA-Z0-9]/, {
+        message: "Password must contain at least one special character.",
+      }),
     confirmPassword: z.string(),
     terms: z.boolean().refine((val) => val === true, {
       message: "You must agree to the terms and privacy policy.",

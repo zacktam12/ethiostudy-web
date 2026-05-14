@@ -237,6 +237,24 @@ export const CourseService = {
     return response.data;
   },
 
+  checkEnrollment: async (courseId: string) => {
+    // Get all enrollments and check if the course is in the list
+    const response = await api.get(`/enrollments?limit=1000`);
+    const enrollments = response.data?.data?.enrollments || [];
+    const enrollment = enrollments.find(
+      (e: any) => e.course?.id === courseId || e.courseId === courseId,
+    );
+
+    return {
+      success: true,
+      data: {
+        isEnrolled: !!enrollment,
+        enrollment: enrollment || null,
+        status: enrollment?.status || null,
+      },
+    };
+  },
+
   checkEnrollmentStatus: async (courseId: string) => {
     const response = await api.get(`/payments/check-enrollment/${courseId}`);
     return response.data;
