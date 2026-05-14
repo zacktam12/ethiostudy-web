@@ -71,7 +71,12 @@ export function ApplicationSuccess() {
 
         <CardFooter className="flex flex-col items-center border-t bg-muted/5 p-6 space-y-4">
            <div className="text-sm text-muted-foreground text-center">
-              Need help? <Link href="/support" className="text-primary hover:underline">Visit our Help Center</Link> or <Link href="/contact" className="text-primary hover:underline">Contact Support</Link>
+              Need help? <Link href="/help-center" className="text-primary hover:underline">Visit our Help Center</Link> or<a
+  href="mailto:support.ethiostudy@gmail.com?subject=Support Request"
+  className="text-primary hover:underline"
+>
+  Contact Support
+</a>
            </div>
            <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-widest">
               Powered by EthioStudy Global

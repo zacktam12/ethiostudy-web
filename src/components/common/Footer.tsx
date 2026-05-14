@@ -46,8 +46,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/instructor-guidelines" className="hover:text-primary">
-                  Instructor Guidelines
+                <Link href="/teacher-guidelines" className="hover:text-primary">
+                  Teacher Guidelines
                 </Link>
               </li>
             </ul>

@@ -36,20 +36,24 @@ export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionRea
 
                     <div className="flex flex-col items-center justify-center p-8 pt-12 pb-6 text-center">                 
                         <div className="relative mb-6">
-                             <div className="relative">
-                                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-zinc-900 shadow-xl relative z-10 bg-amber-100 flex items-center justify-center">
-                                    <Avatar className="h-28 w-28 border-4 border-[#1F6B6D] bg-white">
-                                        <AvatarImage src={getAvatarUrl(user?.avatarUrl)} alt={user?.name || "User"} />
-                                        <AvatarFallback className="text-3xl font-bold text-[#0E4F51]">
-                                            {(user?.name || user?.firstName || "U").charAt(0).toUpperCase()}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                </div>
-                                <div className="absolute bottom-0 right-0 z-20 bg-primary text-primary-foreground rounded-full p-1 border-4 border-white dark:border-zinc-900 shadow-sm">
-                                    <Check className="w-4 h-4 stroke-[4]" />
-                                </div>
-                             </div>
-                        </div>
+  <div className="relative w-24 h-24">
+    <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-zinc-900 shadow-xl bg-amber-100">
+      <Avatar className="h-full w-full">
+        <AvatarImage 
+          src={getAvatarUrl(user?.avatarUrl)} 
+          alt={user?.name || "User"} 
+          className="h-full w-full object-cover"
+        />
+        <AvatarFallback className="h-full w-full flex items-center justify-center text-3xl font-bold text-[#0E4F51] bg-amber-100">
+          {(user?.name || user?.firstName || "U").charAt(0).toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+    </div>
+    <div className="absolute bottom-0 right-0 bg-primary text-primary-foreground rounded-full p-1 border-4 border-white dark:border-zinc-900 shadow-sm">
+      <Check className="w-4 h-4 stroke-[4]" />
+    </div>
+  </div>
+</div>
 
                         <DialogTitle className="text-2xl font-bold tracking-tight text-foreground mb-3 leading-tight">
                             Congratulations, {firstName}!<br />
@@ -123,8 +127,8 @@ export function ApplicationDecisionModal({ status, isOpen, onClose, rejectionRea
                             Close
                         </Button>
                         <div className="text-xs text-muted-foreground text-center">
-                            You can update your profile and re-apply in 30 days. <br/>
-                            <Link href="/support/teacher-guidelines" className="text-primary hover:underline font-medium">Read our guidelines</Link>
+                            You can update your profile and re-apply. <br/>
+                            <Link href="/teacher-guidelines" className="text-primary hover:underline font-medium">Read our guidelines</Link>
                         </div>
                     </div>
                  </div>
