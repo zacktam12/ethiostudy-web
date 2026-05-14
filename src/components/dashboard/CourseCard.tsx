@@ -165,7 +165,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
           <div className="flex items-center gap-2 flex-shrink-0">
             {hasDiscount && (
               <span className="bg-destructive/10 text-destructive dark:text-red-400 text-[9px] md:text-[10px] font-bold tracking-wide px-1.5 py-0.5 md:px-2 md:py-1 rounded-full border border-destructive/20">
-                {discountPct}%
+                {discountPct}% OFF
               </span>
             )}
             <span className="inline-flex items-center gap-1 bg-primary text-primary-foreground text-[10px] md:text-[11px] font-semibold tracking-wide px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg hover:bg-primary/90 transition-all duration-300 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0">
