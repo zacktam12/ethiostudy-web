@@ -15,6 +15,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { profileSchema, ProfileFormValues } from "@/lib/validators/profile";
@@ -126,6 +127,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
                           <FormControl>
                             <Input placeholder="+251 91 234 5678" {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -149,6 +151,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
                           <FormControl>
                             <Input {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -162,6 +165,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
                           <FormControl>
                             <Input {...field} className="group-disabled:bg-muted/50 group-disabled:text-muted-foreground" />
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -180,6 +184,7 @@ export function GeneralTab({ user }: GeneralTabProps) {
                                 className="min-h-[120px] group-disabled:bg-muted/50 group-disabled:text-muted-foreground"
                               />
                             </FormControl>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
