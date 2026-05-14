@@ -9,11 +9,16 @@ export function useEnrollCourse() {
 
   return useMutation({
     mutationFn: CourseService.enrollInCourse,
-    onSuccess: (data, courseId) => {
-      // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: ["enrollments"] });
-      queryClient.invalidateQueries({ queryKey: ["enrollment-status", courseId] });
-      queryClient.invalidateQueries({ queryKey: ["my-learning"] });
+    onSuccess: async (data, courseId) => {
+      // Invalidate relevant queries and await them
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["enrollments"] }),
+        queryClient.invalidateQueries({ queryKey: ["enrollment-status", courseId] }),
+        queryClient.invalidateQueries({ queryKey: ["enrollment-check", courseId] }),
+        queryClient.invalidateQueries({ queryKey: ["learning-course", courseId] }),
+        queryClient.invalidateQueries({ queryKey: ["learning-sections", courseId] }),
+        queryClient.invalidateQueries({ queryKey: ["my-learning"] })
+      ]);
       
       toast.success("Enrollment successful! You can now start learning.");
     },
