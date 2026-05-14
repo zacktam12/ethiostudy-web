@@ -35,9 +35,11 @@ interface BadgeItem {
 interface CertificateItem {
   id: string;
   courseName: string;
+  studentName: string;
   completedAt: string;
   certificateId: string;
   status: "verified";
+  url: string;
 }
 
 export function BadgesTab() {
@@ -53,6 +55,7 @@ export function BadgesTab() {
           const certs = response.data.data.map((c: any) => ({
             id: c.certificateId,
             courseName: c.courseName,
+            studentName: c.studentName,
             completedAt: c.completionDate,
             certificateId: c.certificateId,
             status: "verified",
@@ -137,27 +140,48 @@ export function BadgesTab() {
               >
                 <div className="flex flex-col sm:flex-row h-full">
                   {/* Certificate Preview (Left Side) */}
-                  <div className="sm:w-[200px] bg-[#fdfbf7] p-6 flex items-center justify-center border-r border-border/50 shrink-0">
-                    <div className="relative w-full aspect-[4/3] bg-white shadow-sm border p-3 flex flex-col items-center justify-center text-center">
-                      <div className="w-full border-b border-gray-200 pb-1 mb-1">
-                        <div className="text-[6px] uppercase tracking-widest text-gray-500 font-serif">
-                          Certificate
-                        </div>
+                  <div className="sm:w-[260px] bg-[#fdfbf7] p-4 flex items-center justify-center border-r border-border/50 shrink-0">
+                    <div className="relative w-full aspect-[1.414/1] bg-white shadow-sm border p-3 flex flex-col items-center justify-center text-center overflow-hidden">
+                      {/* Decorative Borders */}
+                      <div className="absolute inset-1 border-[0.5px] border-gray-800 opacity-20"></div>
+                      <div className="absolute inset-1.5 border-[0.5px] border-[#c41e3a] opacity-30"></div>
+
+                      <div className="text-[7px] font-bold uppercase tracking-[0.2em] text-gray-800 mb-0.5">
+                        Certificate
                       </div>
-                      <div className="text-[8px] font-serif italic text-gray-600 mb-1">
-                        Presented to User
+                      <div className="text-[4px] uppercase tracking-widest text-gray-500 mb-2">
+                        of Completion
                       </div>
-                      <div className="text-[4px] text-gray-400">
+
+                      <div className="text-[4px] italic text-gray-400 mb-1">
+                        Presented to
+                      </div>
+                      <div className="text-[10px] font-serif italic text-[#c41e3a] mb-1 leading-none">
+                        {cert.studentName}
+                      </div>
+
+                      <div className="w-12 border-b border-gray-100 my-1"></div>
+
+                      <div className="text-[3px] uppercase text-gray-400 mb-0.5">
                         For completing
                       </div>
-                      <div className="text-[5px] font-bold uppercase my-1 leading-tight">
-                        {cert.courseName.slice(0, 30)}...
+                      <div className="text-[6px] font-bold uppercase text-gray-800 line-clamp-1 px-2">
+                        {cert.courseName}
                       </div>
-                      <div className="mt-auto pt-2 w-full flex justify-between items-end">
-                        <div className="h-3 w-3 rounded-full border border-gray-300 flex items-center justify-center">
-                          <div className="h-1 w-1 bg-gray-300 rounded-full"></div>
+
+                      <div className="mt-auto w-full flex flex-col items-center pb-1">
+                        <div className="text-[3px] text-gray-300 uppercase mb-0.5 tracking-tighter">
+                          Official Signature
                         </div>
-                        <div className="h-0.5 w-8 bg-gray-300"></div>
+                        {/* Compact SVG Scribble */}
+                        <svg className="w-8 h-3 mb-0.5 text-[#003366] opacity-80" viewBox="0 0 100 40" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                          <path d="M10 25C15 5 25 5 30 20C35 35 45 10 55 15C65 20 70 35 90 25" />
+                          <path d="M5 32C35 28 65 35 95 30" />
+                        </svg>
+                        <div className="w-16 border-b-[0.5px] border-gray-300 mb-0.5"></div>
+                        <div className="text-[3px] text-gray-400 uppercase tracking-tighter">
+                          Authorized Certification Board
+                        </div>
                       </div>
                     </div>
                   </div>
