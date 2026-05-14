@@ -38,7 +38,7 @@ export function CourseCard({ course }: { course: CourseCardProps }) {
 
   const currency = course.currency || "ETB";
   const hasDiscount =
-    course.discountPrice !== null && course.discountPrice < course.price;
+    !!course.discountPrice && course.discountPrice < course.price;
   const mainPrice = hasDiscount ? course.discountPrice! : course.price;
   const discountPct = hasDiscount
     ? Math.round(((course.price - course.discountPrice!) / course.price) * 100)
