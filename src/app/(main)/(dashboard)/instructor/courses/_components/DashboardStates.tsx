@@ -42,7 +42,7 @@ export function EmptyState({ filter }: { filter: CourseStatus }) {
         {filter !== "All" ? `You don't have any courses with the status "${filter}". Try changing your filters.` : "Start earning by sharing your knowledge. Create your first course in minutes."}
       </p>
       <Button asChild className="bg-primary hover:bg-primary/90">
-        <Link href="/instructor/courses/new">
+        <Link href="/instructor/courses/create">
           <Plus className="mr-2 h-4 w-4" /> Create Course
         </Link>
       </Button>
