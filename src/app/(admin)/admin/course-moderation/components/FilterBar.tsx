@@ -34,18 +34,6 @@ export default function FilterBar({
           </SelectContent>
         </Select>
 
-        <Select defaultValue="newest">
-          <SelectTrigger className="w-full sm:w-[180px] bg-card border-border border-2 shadow-sm h-11 text-muted-foreground focus:ring-1 focus:ring-primary/20">
-             <div className="flex items-center gap-2">
-              <ListFilter className="h-4 w-4" />
-              <SelectValue placeholder="Newest First" />
-            </div>
-          </SelectTrigger>
-          <SelectContent className="bg-popover border-border">
-            <SelectItem value="newest">Newest First</SelectItem>
-            <SelectItem value="oldest">Oldest First</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
       <Button 

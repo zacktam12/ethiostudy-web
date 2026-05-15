@@ -96,17 +96,6 @@ export const courseSchema = z
               })
               .optional(),
           })
-          .superRefine((section, ctx) => {
-            const quizType =
-              section.quiz?.type || (section.quiz ? "SECTION_QUIZ" : undefined);
-            if (quizType !== "FINAL_EXAM" && section.lessons.length < 1) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "At least one lecture is required per section",
-                path: ["lessons"],
-              });
-            }
-          }),
       )
       .min(1, "At least one section is required"),
 
