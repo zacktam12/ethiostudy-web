@@ -86,21 +86,7 @@ export default function CoursePathways() {
           </Link>
         </div>
 
-        <div className="flex flex-wrap gap-x-8 gap-y-4 mb-10 border-b border-border">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.slug)}
-              className={`pb-4 text-sm font-bold tracking-wide transition-colors border-b-2 -mb-[1px] ${
-                activeCategory === cat.slug
-                  ? "text-foreground border-primary"
-                  : "text-muted-foreground border-transparent hover:text-foreground"
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
+        
 
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -656,8 +656,6 @@ export default function LearnPage() {
       progress={progress}
       hasRated={hasRated}
       onRatingClick={() => setIsRatingModalOpen(true)}
-      onCertificateClick={handleGetCertificate}
-      isGeneratingCertificate={isGeneratingCertificate}
       isSidebarCollapsed={isSidebarCollapsed}
       onToggleSidebarCollapse={() =>
         setIsSidebarCollapsed((current) => !current)
@@ -674,6 +672,8 @@ export default function LearnPage() {
           overallProgress={progress}
           collapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed((current) => !current)}
+          onCertificateClick={handleGetCertificate}
+          isGeneratingCertificate={isGeneratingCertificate}
         />
       }
     >

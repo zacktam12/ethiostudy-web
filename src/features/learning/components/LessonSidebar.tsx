@@ -12,6 +12,8 @@ import {
   Clock,
   PanelLeftClose,
   PanelLeftOpen,
+  Award,
+  Loader2,
 } from "lucide-react";
 import {
   Accordion,
@@ -40,6 +42,8 @@ interface LessonSidebarProps {
   overallProgress?: number;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
+  onCertificateClick?: () => void;
+  isGeneratingCertificate?: boolean;
 }
 
 export default function LessonSidebar({
@@ -51,6 +55,8 @@ export default function LessonSidebar({
   overallProgress,
   collapsed = false,
   onToggleCollapse,
+  onCertificateClick,
+  isGeneratingCertificate = false,
 }: LessonSidebarProps) {
   const totalLessons = sections.reduce(
     (acc, section) =>
@@ -375,6 +381,37 @@ export default function LessonSidebar({
           </Accordion>
         )}
       </div>
+
+      {progressValue >= 100 && onCertificateClick && (
+        <div className={cn(
+          "p-4 border-t bg-muted/5 mt-auto",
+          collapsed && "flex justify-center px-2"
+        )}>
+          <Button
+            variant="default"
+            className={cn(
+              "w-full flex items-center gap-2 font-semibold shadow-sm transition-all hover:shadow-md",
+              collapsed ? "h-10 w-10 p-0 rounded-full" : "rounded-xl py-6"
+            )}
+            onClick={onCertificateClick}
+            disabled={isGeneratingCertificate}
+            title="View Certificate"
+          >
+            {isGeneratingCertificate ? (
+              <Loader2 className={cn("animate-spin", collapsed ? "h-5 w-5" : "h-4 w-4")} />
+            ) : (
+              <>
+                <Award className={cn(collapsed ? "h-5 w-5" : "h-4 w-4")} />
+                {!collapsed && (
+                  <>
+                    <span className="inline">View Certificate</span>
+                  </>
+                )}
+              </>
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

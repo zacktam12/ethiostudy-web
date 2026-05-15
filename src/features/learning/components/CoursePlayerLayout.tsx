@@ -7,8 +7,6 @@ import {
   Menu,
   X,
   Star,
-  Award,
-  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -23,8 +21,6 @@ interface CoursePlayerLayoutProps {
   progress: number;
   hasRated?: boolean;
   onRatingClick?: () => void;
-  onCertificateClick?: () => void;
-  isGeneratingCertificate?: boolean;
   isSidebarCollapsed?: boolean;
   onToggleSidebarCollapse?: () => void;
   isMobileSidebarOpen?: boolean;
@@ -38,8 +34,6 @@ export default function CoursePlayerLayout({
   progress,
   hasRated = false,
   onRatingClick,
-  onCertificateClick,
-  isGeneratingCertificate = false,
   isSidebarCollapsed = false,
   onToggleSidebarCollapse,
   isMobileSidebarOpen = false,
@@ -60,37 +54,16 @@ export default function CoursePlayerLayout({
             <h1 className="text-sm font-semibold lg:text-base truncate max-w-[200px] md:max-w-md">
               {courseTitle}
             </h1>
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <Progress value={progress} className="h-1.5 w-24 md:w-32" />
               <span className="text-[10px] text-muted-foreground md:text-xs">
                 {progress}% Complete
               </span>
-            </div>
+            </div> */}
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {progress >= 100 && onCertificateClick && (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="flex items-center gap-2"
-              onClick={onCertificateClick}
-              disabled={isGeneratingCertificate}
-            >
-              {isGeneratingCertificate ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span className="hidden sm:inline">Generating...</span>
-                </>
-              ) : (
-                <>
-                  <Award className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">View Certificate</span>
-                  <span className="sm:hidden">Certificate</span>
-                </>
-              )}
-            </Button>
-          )}
+
 
 
           <ModeToggle />

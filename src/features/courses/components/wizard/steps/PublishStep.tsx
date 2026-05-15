@@ -24,8 +24,6 @@ export function PublishStep({ courseStatus }: { courseStatus?: string }) {
   const hasSections = values.sections && values.sections.length > 0;
   if (!hasSections) missingFields.push("At least one section");
   
-  const hasLessons = hasSections && values.sections.every(s => s.lessons && s.lessons.length > 0);
-  if (hasSections && !hasLessons) missingFields.push("All sections must have lessons");
 
   const isComplete = missingFields.length === 0;
 
