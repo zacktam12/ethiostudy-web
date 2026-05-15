@@ -282,7 +282,7 @@ export default function StudentDashboardPage() {
               {activeCourses.slice(0, 3).map((course) => (
                 <div
                   key={course.id}
-                  className="min-w-[280px] md:min-w-0 w-[80%] mx-auto flex-shrink-0"
+                  className="min-w-[280px] md:min-w-0 w-[80%] sm:w-full mx-auto flex-shrink-0"
                 >
                   <CourseProgressCard key={course.id} course={course} />
                 </div>
@@ -337,7 +337,7 @@ export default function StudentDashboardPage() {
               {recommendedCourses.map((course: Course) => (
                 <div
                   key={course.id}
-                  className="min-w-[280px] md:min-w-0 w-[80%] mx-auto flex-shrink-0"
+                  className="min-w-[280px] md:min-w-0 w-[80%] sm:w-full mx-auto flex-shrink-0"
                 >
                   <CourseCard course={mapToCardProps(course)} />
                 </div>
@@ -363,7 +363,7 @@ export default function StudentDashboardPage() {
               {trendingCourses.map((course: Course) => (
                 <div
                   key={course.id}
-                  className="min-w-[280px] md:min-w-0 w-[80%] mx-auto flex-shrink-0"
+                  className="min-w-[280px] md:min-w-0 w-[80%] sm:w-full mx-auto flex-shrink-0"
                 >
                   <CourseCard course={mapToCardProps(course)} />
                 </div>
